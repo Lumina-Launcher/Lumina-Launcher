@@ -1,10 +1,10 @@
-[![Lumina Launcher for Windows in light and dark themes](assets/brand/cover.png)](https://j-chou-911.github.io/Lumina-Launcher/?lang=en)
+[![Lumina Launcher for Windows in light and dark themes](assets/brand/cover.png)](https://jaredchou.github.io/Lumina-Launcher/?lang=en)
 
 <p align="center">
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/?lang=en"><strong>Website</strong></a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/?lang=en#screenshots">Launcher demos</a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/blueprints.html?lang=en">Schematics</a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=en">Rendering</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en"><strong>Website</strong></a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#screenshots">Launcher demos</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en">Schematics</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Rendering</a> ·
   <a href="docs/benchmarks.md">Benchmarks</a> ·
   <a href="docs/README.zh-CN.md">简体中文</a>
 </p>
@@ -17,29 +17,29 @@ Windows 10 has not been verified. The current build does not target Windows 7 or
 
 ## Manage an instance
 
-[![Installed mods and Modrinth search results side by side in Lumina](assets/screenshots/get-mods.webp)](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#get-mods)
+[![Installed mods and Modrinth search results side by side in Lumina](assets/screenshots/get-mods.webp)](https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods)
 
-Search Modrinth by Minecraft version and loader while keeping installed mods in view. [Choose which files to share](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#instance-files) and export a Modrinth `.mrpack` or a CurseForge-format ZIP.
+Search Modrinth by Minecraft version and loader while keeping installed mods in view. [Choose which files to share](https://jaredchou.github.io/Lumina-Launcher/?lang=en#instance-files) and export a Modrinth `.mrpack` or a CurseForge-format ZIP.
 
-[Game setup](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#new-instance) · [Java and memory](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#runtime) · [Installed mods](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#mod-list) · [Themes](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#themes)
+[Game setup](https://jaredchou.github.io/Lumina-Launcher/?lang=en#new-instance) · [Java and memory](https://jaredchou.github.io/Lumina-Launcher/?lang=en#runtime) · [Installed mods](https://jaredchou.github.io/Lumina-Launcher/?lang=en#mod-list) · [Themes](https://jaredchou.github.io/Lumina-Launcher/?lang=en#themes)
 
 ## From schematic to PNG
 
 <p align="center">
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=en">
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">
     <img src="assets/studio/day-light.webp" width="48%" alt="Create warehouse in daylight, rendered with Light">
     <img src="assets/studio/lamps-trace.webp" width="48%" alt="The same warehouse under four local lights, rendered with Trace">
   </a>
   <br>
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=en">Compare Light and Trace with matching lighting</a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Compare Light and Trace with matching lighting</a>
 </p>
 
-[Choose extensions from **+**](https://j-chou-911.github.io/Lumina-Launcher/?lang=en#extension-install). They load on demand. The two lighting options each require Rendering and Export, which in turn requires Blueprints.
+[Choose extensions from **+**](https://jaredchou.github.io/Lumina-Launcher/?lang=en#extension-install). They load on demand. The two lighting options each require Rendering and Export, which in turn requires Blueprints.
 
 | Official extension | What you can do |
 | --- | --- |
-| [Blueprints](https://j-chou-911.github.io/Lumina-Launcher/blueprints.html?lang=en) | Browse local and CMS schematics, rotate Sable structures, inspect layers and check material counts. Open the schematic folder or refresh the list after saving in-game. |
-| [Rendering and Export](https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=en) | Frame the whole build or a close-up, use an instance’s active resource packs and choose a transparent or shaded gray background. Queue PNGs up to 8K. |
+| [Blueprints](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en) | Browse local and CMS schematics, rotate Sable structures, inspect layers and check material counts. Open the schematic folder or refresh the list after saving in-game. |
+| [Rendering and Export](https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en) | Frame the whole build or a close-up, use an instance’s active resource packs and choose a transparent or shaded gray background. Queue PNGs up to 8K. |
 | Light | Preview shadows as you adjust the lighting, then export a shaded image. |
 | Trace | Preview the lighting, then render reflections, refraction and indirect light on a compatible ray-tracing GPU. Compatible packs add surface detail and glowing textures. |
 

@@ -1,10 +1,10 @@
-[![Lumina 启动器的浅色与深色主窗口](../assets/brand/cover.png)](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN)
+[![Lumina 启动器的浅色与深色主窗口](../assets/brand/cover.png)](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN)
 
 <p align="center">
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN"><strong>官网</strong></a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#screenshots">启动器演示</a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN">蓝图预览</a> ·
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=zh-CN">渲染与导出</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN"><strong>官网</strong></a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#screenshots">启动器演示</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN">蓝图预览</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">渲染与导出</a> ·
   <a href="benchmarks.md#简体中文">测试数据</a> ·
   <a href="../README.md">English</a>
 </p>
@@ -17,29 +17,29 @@ Windows 10 尚未验证。当前版本不面向 Windows 7 或 8，也未提供 L
 
 ## 管理游戏实例
 
-[![左侧为实例中已安装的模组，右侧为 Modrinth 搜索结果](../assets/screenshots/get-mods.webp)](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#get-mods)
+[![左侧为实例中已安装的模组，右侧为 Modrinth 搜索结果](../assets/screenshots/get-mods.webp)](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#get-mods)
 
-对照已安装的模组列表，按游戏版本和加载器筛选 Modrinth 搜索结果。[勾选想要分享的文件](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#instance-files)，导出 Modrinth `.mrpack` 或 CurseForge 格式的 ZIP。
+对照已安装的模组列表，按游戏版本和加载器筛选 Modrinth 搜索结果。[勾选想要分享的文件](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#instance-files)，导出 Modrinth `.mrpack` 或 CurseForge 格式的 ZIP。
 
-[游戏安装](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#new-instance) · [Java 与内存](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#runtime) · [模组列表](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#mod-list) · [主题](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#themes)
+[游戏安装](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#new-instance) · [Java 与内存](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#runtime) · [模组列表](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#mod-list) · [主题](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#themes)
 
 ## 从蓝图到成图
 
 <p align="center">
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=zh-CN">
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">
     <img src="../assets/studio/day-light.webp" width="48%" alt="轻量光影渲染的日光下的机械动力仓库">
     <img src="../assets/studio/lamps-trace.webp" width="48%" alt="光追渲染的同一座仓库，使用四盏点光源">
   </a>
   <br>
-  <a href="https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=zh-CN">在相同光照下对比轻量与光追</a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">在相同光照下对比轻量与光追</a>
 </p>
 
-从顶部的「+」[选择扩展](https://j-chou-911.github.io/Lumina-Launcher/?lang=zh-CN#extension-install)，使用时才会加载。先装「蓝图」，再按需添加「渲染与导出」，之后可以分别安装两种光影。
+从顶部的「+」[选择扩展](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#extension-install)，使用时才会加载。先装「蓝图」，再按需添加「渲染与导出」，之后可以分别安装两种光影。
 
 | 官方扩展 | 可以做什么 |
 | --- | --- |
-| [蓝图](https://j-chou-911.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN) | 浏览本地蓝图和 CMS 蓝图站，旋转查看 Sable 结构，逐层检查方块，核对材料清单。可直接打开蓝图文件夹，游戏内保存后点刷新即可查看。 |
-| [渲染与导出](https://j-chou-911.github.io/Lumina-Launcher/studio.html?lang=zh-CN) | 拍全景或放大局部，使用实例中已启用的资源包，选择透明或有明暗过渡的灰色背景。可排队导出最高 8K 的 PNG。 |
+| [蓝图](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN) | 浏览本地蓝图和 CMS 蓝图站，旋转查看 Sable 结构，逐层检查方块，核对材料清单。可直接打开蓝图文件夹，游戏内保存后点刷新即可查看。 |
+| [渲染与导出](https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN) | 拍全景或放大局部，使用实例中已启用的资源包，选择透明或有明暗过渡的灰色背景。可排队导出最高 8K 的 PNG。 |
 | 轻量光影 | 调整光照时预览阴影变化，再导出带光影的图片。 |
 | 光追光影 | 先预览光照，再用支持硬件光追的显卡渲染反射、折射和间接光。兼容的资源包还能提供表面细节和发光效果。 |
 
