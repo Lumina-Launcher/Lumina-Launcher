@@ -1,74 +1,83 @@
-[![Lumina Launcher for Windows in light and dark themes](assets/brand/cover.png)](https://jaredchou.github.io/Lumina-Launcher/?lang=en)
+<p align="right"><strong>English</strong> · <a href="docs/README.zh-CN.md">简体中文</a></p>
+
+<h1 align="center"><img src="assets/brand/lumina.png" width="28" height="28" alt=""> Lumina</h1>
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en"><strong>Website</strong></a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#screenshots">Launcher demos</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en">Schematics</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Rendering</a> ·
-  <a href="docs/benchmarks.md">Benchmarks</a> ·
-  <a href="docs/README.zh-CN.md">简体中文</a>
+  <strong>A Minecraft: Java Edition launcher for Windows</strong><br>
+  Keep your modpacks separate and explore Create schematics before you start the game.
 </p>
-
-**Lumina** is a Minecraft: Java Edition launcher built with Rust and Slint. Keep each instance’s mods and settings separate, find Java automatically, download files in parallel and export modpacks. Optional extensions let you inspect and render Create schematics without starting the game.
-
-> **Invite-only testing on Windows 11 x64.** No public downloads or sign-ups. CurseForge API access is pending. Lumina is free, with no ads or subscriptions.
-
-Windows 10 has not been verified. The current build does not target Windows 7 or 8. No Linux build is available.
-
-## Manage an instance
-
-[![Installed mods and Modrinth search results side by side in Lumina](assets/screenshots/get-mods.webp)](https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods)
-
-Search Modrinth by Minecraft version and loader while keeping installed mods in view. [Choose which files to share](https://jaredchou.github.io/Lumina-Launcher/?lang=en#instance-files) and export a Modrinth `.mrpack` or a CurseForge-format ZIP.
-
-[Game setup](https://jaredchou.github.io/Lumina-Launcher/?lang=en#new-instance) · [Java and memory](https://jaredchou.github.io/Lumina-Launcher/?lang=en#runtime) · [Installed mods](https://jaredchou.github.io/Lumina-Launcher/?lang=en#mod-list) · [Themes](https://jaredchou.github.io/Lumina-Launcher/?lang=en#themes)
-
-## From schematic to PNG
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">
-    <img src="assets/studio/day-light.webp" width="48%" alt="Create warehouse in daylight, rendered with Light">
-    <img src="assets/studio/lamps-trace.webp" width="48%" alt="The same warehouse under four local lights, rendered with Trace">
-  </a>
-  <br>
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Compare Light and Trace with matching lighting</a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en">Website</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#screenshots">Demos</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#create">Schematics</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Renders</a>
 </p>
 
-[Choose extensions from **+**](https://jaredchou.github.io/Lumina-Launcher/?lang=en#extension-install). They load on demand. The two lighting options each require Rendering and Export, which in turn requires Blueprints.
+<p align="center">
+  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods"><img src="assets/screenshots/get-mods.webp" width="49%" alt="Installed mods alongside Modrinth results for Create"></a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#sable"><img src="assets/screenshots/sable-vehicle.webp" width="49%" alt="An off-road vehicle in the schematic viewer, with a layer slider below"></a>
+</p>
 
-| Official extension | What you can do |
+> **Invite-only testing on Windows 11 x64.** Lumina is free, with no ads or subscriptions. Downloads and sign-ups are closed. Anyone can try the demos in a browser.
+
+## Set up a modpack
+
+Use one instance for survival and another for testing Create contraptions. Each keeps its own mods and settings, so you can experiment without changing your survival setup.
+
+**Already have a modpack?** Drag a local Modrinth `.mrpack` or CurseForge `.zip` into Lumina. Check the details in the preview, then confirm the import to create a new instance.
+
+| Demo | What you can do |
 | --- | --- |
-| [Blueprints](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en) | Browse local and CMS schematics, rotate Sable structures, inspect layers and check material counts. Open the schematic folder or refresh the list after saving in-game. |
-| [Rendering and Export](https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en) | Frame the whole build or a close-up, use an instance’s active resource packs and choose a transparent or shaded gray background. Queue PNGs up to 8K. |
-| Light | Preview shadows as you adjust the lighting, then export a shaded image. |
-| Trace | Preview the lighting, then render reflections, refraction and indirect light on a compatible ray-tracing GPU. Compatible packs add surface detail and glowing textures. |
+| [Create an instance](https://jaredchou.github.io/Lumina-Launcher/?lang=en#new-instance) | Pick a Minecraft version and a mod loader. Lumina finds Java automatically. |
+| [Find mods](https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods) | Keep installed mods on the left. On the right, filter Modrinth results by game version and loader. |
+| [Export a pack](https://jaredchou.github.io/Lumina-Launcher/?lang=en#instance-files) | Choose the files to include and export a Modrinth `.mrpack` or a CurseForge-format `.zip`. |
 
-Both lighting modes let you move the sun or place up to four local lights, including spotlights and tubes. Adjust their color, brightness and shadow softness.
+## Inside a Create warehouse
 
-Queue several views and leave the editor. Lumina renders them one at a time in the background while the launcher stays open. Save the finished shots you want from the queue.
+[Move the layer slider](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#create) to look under the roof. This ten-layer build uses **2,952 blocks across 35 block types**. Check the materials list before you start building, or [rotate a Sable vehicle](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#sable) to inspect its chassis.
 
-## Performance
+<p align="center">
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en"><img src="assets/studio/day-light.webp" width="49%" alt="Warehouse in daylight rendered with Light"> <img src="assets/studio/day-trace.webp" width="49%" alt="The same daylight view rendered with Trace"></a>
+  <br>
+  <strong>Light</strong> (left) · <strong>Trace</strong> (right) · <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Drag the divider to compare shadows under the eaves</a>
+</p>
 
-The current launcher executable is **22.23 MiB**. The four optional packages are separate. In one fresh-profile check, the launcher used **32.63 MiB** of resident memory at idle and loaded no optional modules.
+From the [**+** menu](https://jaredchou.github.io/Lumina-Launcher/?lang=en#extension-install), add **Blueprints** to browse local and [CMS schematics](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#cms). Add **Rendering and Export** to use your instance’s resource packs and queue PNGs up to 8K. Leave Lumina open and the queue keeps running after you close the editor.
 
-In an earlier preview test on a Radeon RX 9070 XT, rotating a 248,432-face ship with eight resource packs took a median **2.80 ms** per moving preview frame with Light and **4.81 ms** in Trace preview. These timings cover the reduced-resolution preview and transfer to the launcher. They exclude display time and final rendering.
+**Light** and **Trace** are optional lighting extensions. Both let you position the sun or place up to four lights. Trace adds reflections, refraction and indirect lighting on a compatible ray-tracing GPU.
 
-[Measurements and test conditions](docs/benchmarks.md) · [100 frames per mode](docs/measurements/preview.csv) · [Segmented download test](docs/benchmarks.md#segmented-downloads)
+## Before you play
 
-## Microsoft sign-in
+<details>
+<summary><strong>Do I need to sign in?</strong></summary>
 
-Instance management works while signed out. Playing requires a personal Microsoft account with access to Minecraft: Java Edition. Sign in on Microsoft’s device-code page. Lumina never receives your password.
+You can manage instances while signed out. To play, use a personal Microsoft account with access to Minecraft: Java Edition. Enter the device code on Microsoft’s site. Lumina never receives your password.
 
-Every launch requires an online entitlement check and a matching player profile. Offline and third-party accounts are unsupported.
+Each launch checks your game access and player profile online. Offline and third-party accounts are unsupported.
 
-The batch that included Lumina’s App ID was approved. Sign-in and game launch still need to be tested with a real account.
+</details>
 
-## What this repository contains
+<details>
+<summary><strong>Which systems and download sources are supported?</strong></summary>
 
-This repository hosts the website, [web demos](assets/demo/) and [measurements](docs/measurements/). The launcher and official extensions are closed source. Their installers remain private.
+Testing covers Windows 11 x64. Windows 10 is unverified. There are no builds for Windows 7, Windows 8 or Linux.
 
-AI tools make it easier to produce and repackage modified builds. Keeping official releases under a single publisher helps players verify the source of updates and know who maintains their version. We welcome independently developed extensions. A public plugin API is still in planning.
+The mod browser uses Modrinth. CurseForge API access is pending. You can still export packs in the CurseForge format.
 
-[Repository license](LICENSE) · [Launcher and extension terms](docs/rights.md) · [Third-party extensions](docs/extensions.md)
+</details>
+
+<details>
+<summary><strong>Where can I see the performance measurements?</strong></summary>
+
+[Benchmarks](docs/benchmarks.md) cover startup, memory use, downloads and schematic previews. Each test lists its conditions. The [raw preview data](docs/measurements/preview.csv) includes 100 frames per lighting mode.
+
+</details>
+
+## About the project
+
+Lumina is built with Rust and Slint. This repository hosts the website, [web demos](assets/demo/) and [test data](docs/measurements/). The launcher and official extensions are closed source. You’re welcome to share the website link. Please keep invited builds private.
+
+[Repository license](LICENSE) · [Launcher and extension terms](docs/rights.md#english) · [Community extensions](docs/extensions.md#english)
 
 Lumina is an independent project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.
