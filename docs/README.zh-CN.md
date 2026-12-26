@@ -3,6 +3,13 @@
 <h1 align="center"><img src="../assets/brand/lumina.png" width="28" height="28" alt=""> Lumina</h1>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-444444?style=flat-square">
+  <img src="https://img.shields.io/badge/Rust-CE5225?style=flat-square&logo=rust&logoColor=white">
+  <img src="https://img.shields.io/badge/Slint-CE5225?style=flat-square">
+  <img src="https://img.shields.io/badge/Version-0.1.1-CE5225?style=flat-square">
+</p>
+
+<p align="center">
   <strong>Windows 上的 Minecraft Java 版启动器</strong><br>
   分开管理整合包，进游戏前就能逐层查看机械动力蓝图。
 </p>
