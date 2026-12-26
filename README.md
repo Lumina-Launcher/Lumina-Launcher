@@ -3,6 +3,13 @@
 <h1 align="center"><img src="assets/brand/lumina.png" width="28" height="28" alt=""> Lumina</h1>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Windows-x64-444444?style=flat-square">
+  <img src="https://img.shields.io/badge/Rust-CE5225?style=flat-square&logo=rust&logoColor=white">
+  <img src="https://img.shields.io/badge/Slint-CE5225?style=flat-square">
+  <img src="https://img.shields.io/badge/Version-0.1.1-CE5225?style=flat-square">
+</p>
+
+<p align="center">
   <strong>A Minecraft: Java Edition launcher for Windows</strong><br>
   Keep your modpacks separate and explore Create schematics before you start the game.
 </p>
