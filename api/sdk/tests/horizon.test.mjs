@@ -53,7 +53,7 @@ test("Horizon uses native layers for selection, launch, task cancellation and co
   assert.match(jobs.text, /Harbour textures/);
   assert.equal((await run("cancel.0")).effect.type, "cancel");
   assert.doesNotMatch((await run("refresh")).text, /Harbour textures/);
-  await run("prefs");
+  assert.match((await run("prefs")).text, /Manage, choose Reset home/);
   assert.equal((await run("palette.oled")).effect.key, "theme");
   assert.equal((await run("adaptive", true)).effect.key, "adaptive");
   assert.equal((await run("back")).play, "jobs");

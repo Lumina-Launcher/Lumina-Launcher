@@ -106,7 +106,7 @@ for (const [i, lang] of locales.entries()) {
       else assert.ok(Object.hasOwn(titles, group), url);
     };
     const prose = (...words) => {
-      assert.doesNotMatch(t(...words), /<a\b|\]\(|https:\/\/jaredchou\.github\.io/i);
+      assert.doesNotMatch(t(...words), /<a\b|\]\(|https:\/\/[\w-]+\.github\.io/i);
       return "";
     };
     for (const key of Object.keys(titles)) {

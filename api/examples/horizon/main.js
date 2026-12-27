@@ -239,7 +239,7 @@ async function main(ctx) {
         24, 200, width - 48, 54, { fill: bg, color: ink, stroke: accent }),
       text(t("更改偏好需要在启动器中确认。", "變更偏好需要在啟動器中確認。", "Confirm preference changes in Lumina."),
         24, 282, width - 48, 26, 15, muted),
-      text(t("要退出远山，请用顶部的恢复原版。", "要離開遠山，請使用頂端的還原原版。", "To exit, choose Restore default on the top bar."),
+      text(t("在「管理」中点「还原首页」可保留外观。", "在「管理」中按「還原首頁」可保留外觀。", "In Manage, choose Reset home to keep your style."),
         24, 310, width - 48, 26, 15, muted)
     ];
   }
