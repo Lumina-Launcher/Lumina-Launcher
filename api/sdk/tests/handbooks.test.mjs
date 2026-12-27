@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { localizeMethod, PERMISSIONS, validateManifest } from "../validate.mjs";
 import { examples } from "../examples.mjs";
 import { chapter, remedies, titles } from "../../guides.mjs";
@@ -120,3 +120,32 @@ for (const [i, lang] of locales.entries()) {
     }
   });
 }
+
+test("Markdown guides keep groups of links in tables or navigation lists", () => {
+  const files = ["README.md", ...locales.map(locale => "ai/" + locale + ".md")];
+  for (const dir of readdirSync(new URL("examples/", root), { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    const prefix = "examples/" + dir.name + "/";
+    if (readdirSync(new URL(prefix, root)).includes("README.md")) files.push(prefix + "README.md");
+  }
+  for (const file of files) {
+    const text = read(file).replaceAll("\r\n", "\n").replace(/```[^\n]*\n[\s\S]*?\n```/g, "");
+    const anchors = new Set([
+      ...Array.from(text.matchAll(/^#+ (.+)$/gm), m => m[1].toLowerCase().replaceAll(" ", "-")),
+      ...Array.from(text.matchAll(/<a name="([^"]+)"/g), m => m[1])
+    ]);
+    for (const block of text.split(/\n{2,}/)) {
+      const cells = block.startsWith("|") ? block.split("|") :
+        block.startsWith("- ") ? block.split(/\n- /) : [block];
+      for (const cell of cells) {
+        const links = [...cell.matchAll(/\]\(([^)]+)\)|<a\b[^>]*?\bhref="([^"]+)"/gi)];
+        assert.ok(links.length <= 1, file + " · " + cell.slice(0, 90));
+        for (const link of links) {
+          const target = link[1] || link[2];
+          if (target.startsWith("#")) assert.ok(anchors.has(target.slice(1)), file + " · " + target);
+          else if (!target.startsWith("https://")) assert.ok(existsSync(new URL(target, new URL(file, root))), target);
+        }
+      }
+    }
+  }
+});

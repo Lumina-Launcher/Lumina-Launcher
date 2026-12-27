@@ -1,6 +1,17 @@
 # Party lounge · 伙伴大厅 · 夥伴大廳
 
-[简体中文](#简体中文) · [繁體中文](#繁體中文) · [English](#english) · [本机双人验证 / Local test](#local-test) · [API](#api) · [MIT](../LICENSE)
+<details>
+<summary>目录 · 目錄 · Contents</summary>
+
+- [简体中文](#简体中文)
+- [繁體中文](#繁體中文)
+- [English](#english)
+- [双人验证 · 雙人驗證 · Local test](#local-test)
+- [API](#api)
+- [HTTPS](#https)
+- [MIT](../LICENSE)
+
+</details>
 
 ## 简体中文
 
