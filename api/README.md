@@ -2,9 +2,9 @@
 
 | Language | Developer guide | AI manual |
 | --- | --- | --- |
-| 简体中文 | [开发者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN) | [AI 开发手册](ai/zh-CN.md) |
-| 繁體中文 | [開發者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-TW) | [AI 開發手冊](ai/zh-TW.md) |
-| English | [Developer guide](https://jaredchou.github.io/Lumina-Launcher/api/?lang=en) | [AI manual](ai/en.md) |
+| 简体中文 | [开发者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN) | [AI 开发手册](ai/zh-CN.md) |
+| 繁體中文 | [開發者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-TW) | [AI 開發手冊](ai/zh-TW.md) |
+| English | [Developer guide](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en) | [AI manual](ai/en.md) |
 
 ## 简体中文
 

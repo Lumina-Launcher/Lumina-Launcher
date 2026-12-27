@@ -5,8 +5,8 @@ import { groups as typeGroups, localizeType, matchingTypes, methodTypes } from "
 
 const $ = id => document.getElementById(id);
 const languages = ["zh-CN", "zh-TW", "en"];
-const repo = "https://github.com/JaredChou/Lumina-Launcher";
-const base = "https://jaredchou.github.io/Lumina-Launcher/api/";
+const repo = "https://github.com/Lumina-Launcher/Lumina-Launcher";
+const base = "https://lumina-launcher.github.io/Lumina-Launcher/api/";
 const builtinSections = ["core", "ui", "services", "social"];
 const kits = Object.keys(kitSources).map(name => "kit-" + name);
 const sections = [...builtinSections, ...kits, "design"];

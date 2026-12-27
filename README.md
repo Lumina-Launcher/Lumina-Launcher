@@ -15,16 +15,16 @@
 </p>
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en">Website</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#screenshots">Demos</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#create">Schematics</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Renders</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/api/?lang=en">Extension API</a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=en">Website</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#screenshots">Demos</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en#create">Schematics</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=en">Renders</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en">Extension API</a>
 </p>
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods"><img src="assets/screenshots/get-mods.webp" width="49%" alt="Installed mods alongside Modrinth results for Create"></a>
-  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#sable"><img src="assets/screenshots/sable-vehicle.webp" width="49%" alt="An off-road vehicle in the schematic viewer, with a layer slider below"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#get-mods"><img src="assets/screenshots/get-mods.webp" width="49%" alt="Installed mods alongside Modrinth results for Create"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en#sable"><img src="assets/screenshots/sable-vehicle.webp" width="49%" alt="An off-road vehicle in the schematic viewer, with a layer slider below"></a>
 </p>
 
 > **Invite-only testing on Windows 11 x64.** Lumina is free, with no ads or subscriptions. Downloads and sign-ups are closed. Anyone can try the demos in a browser.
@@ -35,7 +35,7 @@ Design a home screen, build a Minecraft server dashboard or connect a self-hoste
 
 The SDK and examples use the MIT license. Browser previews use simulated data. Installing packages on Windows requires an API 1 build of Lumina. This developer preview does not include a launcher installer.
 
-- [Developer guide and interactive examples](https://jaredchou.github.io/Lumina-Launcher/api/?lang=en)
+- [Developer guide and interactive examples](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en)
 - [AI development manual](api/ai/en.md)
 - [SDK and local quick start](api/README.md)
 
@@ -47,21 +47,21 @@ Use one instance for survival and another for testing Create contraptions. Each 
 
 | Demo | What you can do |
 | --- | --- |
-| [Create an instance](https://jaredchou.github.io/Lumina-Launcher/?lang=en#new-instance) | Pick a Minecraft version and a mod loader. Lumina finds Java automatically. |
-| [Find mods](https://jaredchou.github.io/Lumina-Launcher/?lang=en#get-mods) | Keep installed mods on the left. On the right, filter Modrinth results by game version and loader. |
-| [Export a pack](https://jaredchou.github.io/Lumina-Launcher/?lang=en#instance-files) | Choose the files to include and export a Modrinth `.mrpack` or a CurseForge-format `.zip`. |
+| [Create an instance](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#new-instance) | Pick a Minecraft version and a mod loader. Lumina finds Java automatically. |
+| [Find mods](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#get-mods) | Keep installed mods on the left. On the right, filter Modrinth results by game version and loader. |
+| [Export a pack](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#instance-files) | Choose the files to include and export a Modrinth `.mrpack` or a CurseForge-format `.zip`. |
 
 ## Inside a Create warehouse
 
-[Move the layer slider](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#create) to look under the roof. This ten-layer build uses **2,952 blocks across 35 block types**. Check the materials list before you start building, or [rotate a Sable vehicle](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#sable) to inspect its chassis.
+[Move the layer slider](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en#create) to look under the roof. This ten-layer build uses **2,952 blocks across 35 block types**. Check the materials list before you start building, or [rotate a Sable vehicle](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en#sable) to inspect its chassis.
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en"><img src="assets/studio/day-light.webp" width="49%" alt="Warehouse in daylight rendered with Light"> <img src="assets/studio/day-trace.webp" width="49%" alt="The same daylight view rendered with Trace"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=en"><img src="assets/studio/day-light.webp" width="49%" alt="Warehouse in daylight rendered with Light"> <img src="assets/studio/day-trace.webp" width="49%" alt="The same daylight view rendered with Trace"></a>
   <br>
-  <strong>Light</strong> (left) · <strong>Trace</strong> (right) · <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Drag the divider to compare shadows under the eaves</a>
+  <strong>Light</strong> (left) · <strong>Trace</strong> (right) · <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=en">Drag the divider to compare shadows under the eaves</a>
 </p>
 
-From the [**+** menu](https://jaredchou.github.io/Lumina-Launcher/?lang=en#extension-install), add **Blueprints** to browse local and [CMS schematics](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#cms). Add **Rendering and Export** to use your instance’s resource packs and queue PNGs up to 8K. Leave Lumina open and the queue keeps running after you close the editor.
+From the [**+** menu](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#extension-install), add **Blueprints** to browse local and [CMS schematics](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en#cms). Add **Rendering and Export** to use your instance’s resource packs and queue PNGs up to 8K. Leave Lumina open and the queue keeps running after you close the editor.
 
 **Light** and **Trace** are optional lighting extensions. Both let you position the sun or place up to four lights. Trace adds reflections, refraction and indirect lighting on a compatible ray-tracing GPU.
 

@@ -1,6 +1,6 @@
 # Lumina performance
 
-[Launcher](../README.md) · [简体中文](#简体中文) · [Interactive results](https://jaredchou.github.io/Lumina-Launcher/?lang=en#measurements)
+[Launcher](../README.md) · [简体中文](#简体中文) · [Interactive results](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#measurements)
 
 ## Current invite-only build
 
@@ -72,11 +72,11 @@ Throughput covers the first accepted request to the last response finish on the 
 
 The original browser demos recreate an earlier launcher layout, using an isolated copy of two real instances. Each demo contains only the visible controls, sample text and artwork. Shared icons come from the launcher’s local cache and Modrinth matching. Light, Dark and OLED Black use the native palettes.
 
-The demos do not sign in, install files or launch Minecraft. The [optional plugin](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en) displays rendered views of saved structures without simulating physics. The [rendering demo](https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en) compares six 1600 × 1000 exports from Light and Trace. Each pair uses the same camera, geometry and lighting. The browser displays compressed copies and simulates backgrounds. All timings above come from native software.
+The demos do not sign in, install files or launch Minecraft. The [optional plugin](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en) displays rendered views of saved structures without simulating physics. The [rendering demo](https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=en) compares six 1600 × 1000 exports from Light and Trace. Each pair uses the same camera, geometry and lighting. The browser displays compressed copies and simulates backgrounds. All timings above come from native software.
 
 ## 简体中文
 
-[启动器](README.zh-CN.md) · [官网实测](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#measurements)
+[启动器](README.zh-CN.md) · [官网实测](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#measurements)
 
 ### 当前邀请测试版
 
@@ -148,4 +148,4 @@ The demos do not sign in, install files or launch Minecraft. The [optional plugi
 
 首页的网页演示根据早期版启动器的布局重绘控件。演示取自两个真实实例的隔离副本，仅保留出镜的文字、图标与动作。图标来自启动器本地缓存和 Modrinth 匹配结果，浅色、深色与 OLED 纯黑沿用启动器配色。
 
-演示不会登录、安装文件或启动游戏。[可选插件预览](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN)展示已保存的结构，不模拟游戏内物理效果。[渲染演示](https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN)展示轻量和光追实际导出的六张 1600 × 1000 图片。每组使用相同视角、模型和光照，网页仅显示压缩后的样图并模拟背景。上述计时均来自本机软件测试。
+演示不会登录、安装文件或启动游戏。[可选插件预览](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN)展示已保存的结构，不模拟游戏内物理效果。[渲染演示](https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=zh-CN)展示轻量和光追实际导出的六张 1600 × 1000 图片。每组使用相同视角、模型和光照，网页仅显示压缩后的样图并模拟背景。上述计时均来自本机软件测试。

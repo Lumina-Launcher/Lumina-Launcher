@@ -15,16 +15,16 @@
 </p>
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN">官网</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#screenshots">启动器演示</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#create">蓝图预览</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">光影对比</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN">扩展 API</a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN">官网</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#screenshots">启动器演示</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#create">蓝图预览</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=zh-CN">光影对比</a> ·
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN">扩展 API</a>
 </p>
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#get-mods"><img src="../assets/screenshots/get-mods.webp" width="49%" alt="左侧是已安装的模组，右侧是 Modrinth 上的机械动力搜索结果"></a>
-  <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#sable"><img src="../assets/screenshots/sable-vehicle.webp" width="49%" alt="蓝图预览中的越野车，下方有逐层查看的滑块"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#get-mods"><img src="../assets/screenshots/get-mods.webp" width="49%" alt="左侧是已安装的模组，右侧是 Modrinth 上的机械动力搜索结果"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#sable"><img src="../assets/screenshots/sable-vehicle.webp" width="49%" alt="蓝图预览中的越野车，下方有逐层查看的滑块"></a>
 </p>
 
 > **Windows 11 x64 邀请测试中。** Lumina 免费，无广告、无订阅。暂不开放下载和报名，网页演示随时可看。
@@ -35,8 +35,8 @@
 
 SDK 和示例采用 MIT 许可。浏览器预览使用模拟数据，安装社区扩展需要支持 API 1 的桌面版。这次开发预览不含启动器安装包。
 
-- [开发者百科与交互示例](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN)
-- [繁體中文開發者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-TW)
+- [开发者百科与交互示例](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN)
+- [繁體中文開發者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-TW)
 - [AI 开发手册](../api/ai/zh-CN.md)
 - [SDK 和本地入门](../api/README.md)
 
@@ -48,21 +48,21 @@ SDK 和示例采用 MIT 许可。浏览器预览使用模拟数据，安装社�
 
 | 网页演示 | 在启动器里可以做什么 |
 | --- | --- |
-| [创建实例](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#new-instance) | 选好游戏版本和模组加载器，Lumina 会自动查找 Java。 |
-| [查找模组](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#get-mods) | 左侧看已装模组，右侧按版本和加载器筛选 Modrinth 模组。 |
-| [打包导出](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#instance-files) | 选好要分享的文件，导出 `.mrpack` 或 CurseForge 格式的 `.zip`。 |
+| [创建实例](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#new-instance) | 选好游戏版本和模组加载器，Lumina 会自动查找 Java。 |
+| [查找模组](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#get-mods) | 左侧看已装模组，右侧按版本和加载器筛选 Modrinth 模组。 |
+| [打包导出](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#instance-files) | 选好要分享的文件，导出 `.mrpack` 或 CurseForge 格式的 `.zip`。 |
 
 ## 看看这座机械动力仓库
 
-[拖动层高滑块](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#create)，把屋顶一层层移开。这张蓝图有 10 层，用到了 35 种方块，合计 **2,952 个**。动工前可以先核对材料清单，也可以换成 [Sable 越野车](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#sable)，转到下方看看底盘。
+[拖动层高滑块](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#create)，把屋顶一层层移开。这张蓝图有 10 层，用到了 35 种方块，合计 **2,952 个**。动工前可以先核对材料清单，也可以换成 [Sable 越野车](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#sable)，转到下方看看底盘。
 
 <p align="center">
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN"><img src="../assets/studio/day-light.webp" width="49%" alt="轻量光影渲染的日光下的仓库"> <img src="../assets/studio/day-trace.webp" width="49%" alt="同一视角和日光下的仓库，使用光追光影渲染"></a>
+  <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=zh-CN"><img src="../assets/studio/day-light.webp" width="49%" alt="轻量光影渲染的日光下的仓库"> <img src="../assets/studio/day-trace.webp" width="49%" alt="同一视角和日光下的仓库，使用光追光影渲染"></a>
   <br>
-  左图为<strong>轻量光影</strong>，右图为<strong>光追光影</strong> · <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">拖动分界线，对比屋檐下的阴影</a>
+  左图为<strong>轻量光影</strong>，右图为<strong>光追光影</strong> · <a href="https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=zh-CN">拖动分界线，对比屋檐下的阴影</a>
 </p>
 
-从顶部的[「+」菜单](https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#extension-install)装上**蓝图**，就能浏览本地作品和 [CMS 蓝图站](https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#cms)。想出图时，再装**渲染与导出**，套用实例里的资源包，排队导出最高 8K 的 PNG。只要启动器开着，关掉编辑器也能继续渲染。
+从顶部的[「+」菜单](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#extension-install)装上**蓝图**，就能浏览本地作品和 [CMS 蓝图站](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#cms)。想出图时，再装**渲染与导出**，套用实例里的资源包，排队导出最高 8K 的 PNG。只要启动器开着，关掉编辑器也能继续渲染。
 
 **轻量光影**和**光追光影**可以分别选装。两者都能调整太阳的位置，或摆放最多四盏灯。显卡支持硬件光追时，还能用光追光影渲染反射、折射和间接光。
 
