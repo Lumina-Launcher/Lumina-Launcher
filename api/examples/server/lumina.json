@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "id": "example.server",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "服务器大厅",
+    "zh-TW": "伺服器大廳",
+    "en": "Server lobby"
+  },
+  "description": {
+    "zh-CN": "查看 Java 版服务器的人数、延迟、公告和活动，确认后加入。使用前请替换示例地址。",
+    "zh-TW": "查看 Java 版伺服器的人數、延遲、公告和活動，確認後加入。使用前請替換範例位址。",
+    "en": "Check a Java server’s player count, latency, news and events before joining. Replace the sample addresses first."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": ["servers.status", "network", "game.join", "clipboard.write"],
+  "servers": ["play.example.com"],
+  "origins": ["https://api.example.com"],
+  "refreshMs": 60000
+}

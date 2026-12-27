@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "example.motion-lab",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "动效实验室",
+    "zh-TW": "動效實驗室",
+    "en": "Motion Lab"
+  },
+  "description": {
+    "zh-CN": "让九张纸片展成扇面、逐浪或绽放。调整时长和间隔，试用可复制的动效库。",
+    "zh-TW": "讓九張紙片展成扇面、逐浪或綻放。調整時長和間隔，試用可重複使用的動效庫。",
+    "en": "Turn nine paper strips into a fan, a wave or a blossom. Tune the timing and reuse the animation library in your own project."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": ["ui.scene"]
+}

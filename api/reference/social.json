@@ -1,0 +1,597 @@
+[
+  {
+    "name": "ctx.social",
+    "signature": "ctx.social(origin, session?)",
+    "returns": "LuminaSocial",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "为清单 origins 中的 HTTPS 来源创建社交客户端。首次加入时用 connect 获取访客会话，后续事件只从 ctx.state 传回同一服务的会话令牌。",
+      "為資訊清單 origins 中的 HTTPS 來源建立社交用戶端。初次進入時用 connect 取得訪客工作階段，後續事件只從 ctx.state 傳回同一服務的工作階段權杖。",
+      "Create a social client for an HTTPS origin listed in the manifest’s origins. Call connect on first entry and pass the same service’s guest token from ctx.state on later events."
+    ],
+    "example": "ctx.social(\"https://social.example.com\", ctx.state.session)",
+    "params": [
+      {
+        "name": "origin",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "清单 origins 中的公网 HTTPS 来源，含协议、域名及可选端口。省略路径和末尾斜杠。",
+          "資訊清單 origins 中的公網 HTTPS 來源，包含通訊協定、網域及選用的連接埠。省略路徑與結尾斜線。",
+          "Public HTTPS origin listed in origins, including the scheme, domain and optional port. Omit the path and trailing slash."
+        ]
+      },
+      {
+        "name": "session",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "同一服务的 connect 令牌，长度为 1–256 个 UTF-16 代码单元。首次连接时省略。",
+          "同一服務的 connect 權杖，長度為 1–256 個 UTF-16 程式碼單元。首次連線時省略。",
+          "Token from connect on the same service, 1–256 UTF-16 code units. Omit on the first connection."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "origin_denied",
+      "invalid_url"
+    ],
+    "related": [
+      "social.connect",
+      "social.snapshot",
+      "social.leave",
+      "ctx.net.post"
+    ],
+    "result": [
+      "创建客户端时不会联网或验证会话。每次社交调用最多发送一次 POST，与其他请求共用每次事件 4 次的额度。",
+      "建立用戶端時不會連網或驗證工作階段。每次社交呼叫最多送出一次 POST，與其他請求共用每次事件 4 次的額度。",
+      "Creating the client leaves the session unchecked and makes no network request. Each social method uses at most one POST from the shared limit of four requests per event."
+    ]
+  },
+  {
+    "name": "social.connect",
+    "signature": "social.connect(name)",
+    "returns": "Promise<string>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "用公开昵称创建临时访客会话，返回的令牌只保存在 ctx.state 中。示例服务允许 1 至 20 个字符，须以字母或数字开头，后面还可用空格、下划线和连字符。",
+      "用公開暱稱建立臨時訪客工作階段，傳回的權杖只存放在 ctx.state。範例服務允許 1 至 20 個字元，須以字母或數字開頭，後面也可用空格、底線和連字號。",
+      "Start a guest session with a public nickname and keep the returned token only in ctx.state. The sample service accepts 1–20 characters starting with a letter or digit and also allows spaces, underscores and hyphens after the first character."
+    ],
+    "example": "ctx.state.session = await social.connect(\"Stevie\")",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "示例服务会先做 NFKC 规范化、去除首尾空白并合并连续空格。规范化后的昵称为 1–20 个字符，忽略大小写后须唯一。",
+          "範例服務會先做 NFKC 正規化、移除首尾空白並合併連續空格。正規化後的暱稱為 1–20 個字元，忽略大小寫後須唯一。",
+          "The sample service applies NFKC normalization, trims whitespace and collapses repeated spaces. The resulting nickname must be 1–20 characters and unique regardless of case."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "invalid_name",
+      "name_taken",
+      "full"
+    ],
+    "related": [
+      "ctx.social",
+      "social.snapshot",
+      "social.leave"
+    ],
+    "result": [
+      "返回令牌并让当前客户端进入会话。示例服务最多容纳 64 位访客。请勿把令牌当作访客 ID、显示在界面上或写入日志。",
+      "傳回權杖並讓目前用戶端進入工作階段。範例服務最多容納 64 位訪客。請勿把權杖當作訪客 ID、顯示在介面上或寫入紀錄。",
+      "Returns a token and signs this client into the guest session. The sample service supports 64 guests. Keep tokens out of the UI and logs, and use me.id for identification."
+    ]
+  },
+  {
+    "name": "social.snapshot",
+    "signature": "social.snapshot(channel?)",
+    "returns": "Promise<LuminaSnapshot>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "连接后读取访客、好友、申请和频道中最新的消息，默认频道为 lobby，每次最多返回 24 条。私信频道名由 dm: 和好友 ID 组成，如 dm:pip，读取时示例服务会清零该对话的未读数。",
+      "連線後讀取訪客、好友、申請和頻道中最新的訊息，預設頻道為 lobby，每次最多傳回 24 則。私訊頻道名稱由 dm: 和好友 ID 組成，如 dm:pip，讀取時範例服務會將該對話的未讀數歸零。",
+      "After connecting, read guests, friends, requests and up to 24 recent messages in a channel, defaulting to lobby. Reading a direct message channel such as dm:pip clears its unread count on the sample service."
+    ],
+    "example": "await social.snapshot(\"lobby\")",
+    "params": [
+      {
+        "name": "channel",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "传入 rooms 中的房间名或 dm: 加好友 id。房间名为 1–16 位英文字母、数字、_ 或 -。默认 lobby。",
+          "傳入 rooms 中的房間名稱或 dm: 加好友 id。房間名稱為 1–16 位英文字母、數字、_ 或 -。預設 lobby。",
+          "Use a room from rooms or dm: followed by a friend id. Room names contain 1–16 ASCII letters, digits, underscores or hyphens. Defaults to lobby."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "invalid_channel",
+      "not_friends"
+    ],
+    "related": [
+      "social.send",
+      "social.request",
+      "social.accept",
+      "social.invite"
+    ],
+    "result": [
+      "快照含 me、people、friends、incoming、outgoing、blocked、rooms、channel 和 messages。消息的 at 为 Unix 毫秒时间戳，server 表示联机邀请。好友的未读数 unread 可能省略。",
+      "快照含 me、people、friends、incoming、outgoing、blocked、rooms、channel 和 messages。訊息的 at 為 Unix 毫秒時間戳記，server 代表連線邀請。好友的未讀數 unread 可能省略。",
+      "Read me, people, friends, incoming, outgoing, blocked, rooms, channel and messages. Each message has an at field with a Unix timestamp in milliseconds. A server field marks an invitation. Friends may have an unread count."
+    ]
+  },
+  {
+    "name": "social.request",
+    "signature": "social.request(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "连接后向选中的访客发送好友申请。预览中的 mica 是示例 ID，接入自己的服务时请使用快照 people 中的 id。",
+      "連線後向選取的訪客送出好友申請。預覽中的 mica 是範例 ID，接上自己的服務時請使用快照 people 中的 id。",
+      "Send a friend request to a guest after connecting. The preview uses mica as a sample ID, so use the selected guest’s id from the snapshot’s people list on your service."
+    ],
+    "example": "await social.request(\"mica\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选取 people 中尚未成为好友的访客。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "選取 people 中尚未成為好友的訪客。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Select a visitor from people who is not yet a friend. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.accept",
+      "social.remove"
+    ],
+    "result": [
+      "成功后可在下一次快照的 outgoing 中查看待处理申请。若对方已向你申请，请改用 accept。",
+      "成功後可在下一次快照的 outgoing 中查看待處理申請。若對方已向你申請，請改用 accept。",
+      "After success, look for the pending request in outgoing on the next snapshot. If that guest already requested you, use accept."
+    ]
+  },
+  {
+    "name": "social.accept",
+    "signature": "social.accept(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "在当前访客会话中同意一条好友申请，传入快照 incoming 中申请人的 id。双方成为好友后可以互发私信和联机邀请。",
+      "在目前的訪客工作階段同意一筆好友申請，傳入快照 incoming 中申請人的 id。雙方成為好友後可以互傳私訊和連線邀請。",
+      "Accept an incoming request in the current guest session using the sender’s id from incoming. Both guests can then exchange direct messages and invitations to play."
+    ],
+    "example": "await social.accept(\"fern\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "申请人来自 incoming。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "申請人來自 incoming。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Choose a sender from incoming. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.decline",
+      "social.send",
+      "social.invite"
+    ],
+    "result": [
+      "成功后重新读取 friends。可用 dm: 加上该好友 id 作为私信频道名。",
+      "成功後重新讀取 friends。可用 dm: 加上該好友 id 作為私訊頻道名稱。",
+      "Refresh friends after success. Prefix the friend id with dm: to address a private conversation."
+    ]
+  },
+  {
+    "name": "social.decline",
+    "signature": "social.decline(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "在当前访客会话中拒绝来自指定 id 的待处理申请。示例服务会移除这条申请，对方仍可再次申请。",
+      "在目前的訪客工作階段拒絕來自指定 id 的待處理申請。範例服務會移除這筆申請，對方仍可再次申請。",
+      "Decline a pending request by the sender’s id in the current guest session. The sample service removes the request and lets that guest ask again."
+    ],
+    "example": "await social.decline(\"reed\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "申请人来自 incoming。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "申請人來自 incoming。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Choose a sender from incoming. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.accept",
+      "social.block"
+    ],
+    "result": [
+      "成功后该申请从 incoming 中消失。若对方已撤回申请，请刷新快照。",
+      "成功後該申請會從 incoming 消失。若對方已撤回申請，請更新快照。",
+      "On success the request disappears from incoming. Refresh the snapshot if the sender already withdrew it."
+    ]
+  },
+  {
+    "name": "social.remove",
+    "signature": "social.remove(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "连接后用访客 id 删除好友或撤回已发出的申请。示例服务同时清除双方的私信记录和未读数。",
+      "連線後用訪客 id 刪除好友或撤回已送出的申請。範例服務同時清除雙方的私訊紀錄和未讀數。",
+      "Remove a friend or withdraw an outgoing request by guest id after connecting. The sample service also clears the pair’s direct message history and unread counts."
+    ],
+    "example": "await social.remove(\"pip\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选择 friends 中的好友或 outgoing 中的申请对象。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "選擇 friends 中的好友或 outgoing 中的申請對象。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Choose a friend from friends or a pending recipient from outgoing. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.request",
+      "social.block"
+    ],
+    "result": [
+      "成功后不返回新的好友列表。若正在查看对方的私信，请切回 lobby 再刷新。",
+      "成功後不會傳回新的好友清單。若正在查看對方的私訊，請切回 lobby 再更新。",
+      "The updated friend list is not returned. If that conversation is open, switch to lobby before refreshing."
+    ]
+  },
+  {
+    "name": "social.block",
+    "signature": "social.block(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "在当前访客会话中按 id 屏蔽对方。示例服务会解除好友关系、清除私信和申请，并在公共房间里对双方隐藏彼此的消息。",
+      "在目前的訪客工作階段依 id 封鎖對方。範例服務會解除好友關係、清除私訊和申請，並在公開聊天室中對雙方隱藏彼此的訊息。",
+      "Block a guest by id for the current session. The sample service removes the friendship, messages and requests between you and hides each guest’s room messages from the other."
+    ],
+    "example": "await social.block(\"cove\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选择需要屏蔽的其他访客。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "選擇需要封鎖的其他訪客。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Choose another guest to block. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.unblock",
+      "social.remove"
+    ],
+    "result": [
+      "成功后重新读取 blocked。示例服务把已屏蔽访客的 online 置为 false，以隐藏其在线状态。",
+      "成功後重新讀取 blocked。範例服務把已封鎖訪客的 online 設為 false，以隱藏其上線狀態。",
+      "Refresh blocked after success. The sample service sets online to false for blocked guests to hide their presence."
+    ]
+  },
+  {
+    "name": "social.unblock",
+    "signature": "social.unblock(id)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "从当前访客的屏蔽列表中移除指定 id。示例服务不会恢复以前的好友关系和私信，双方需要重新加好友。",
+      "從目前訪客的封鎖清單中移除指定 id。範例服務不會復原先前的好友關係和私訊，雙方需要重新加好友。",
+      "Remove an id from the current guest’s block list. On the sample service, previous direct messages stay deleted and guests must add each other again."
+    ],
+    "example": "await social.block(\"cove\")\nawait social.unblock(\"cove\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选择 blocked 中的访客。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "選擇 blocked 中的訪客。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Choose a guest from blocked. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "unavailable"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.block",
+      "social.request"
+    ],
+    "result": [
+      "成功后请刷新列表。若对方也屏蔽了你，解除自己的屏蔽后仍可能看不到对方。",
+      "成功後請更新清單。若對方也封鎖了你，解除自己的封鎖後仍可能看不到對方。",
+      "Refresh the list after success. The guest may remain hidden if they have also blocked you."
+    ]
+  },
+  {
+    "name": "social.send",
+    "signature": "social.send(channel, text)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "连接后向房间或好友发送单行消息，私信频道名如 dm:pip。示例服务接受 1 至 240 个字符，请只在用户点击发送或按回车时调用。",
+      "連線後向聊天室或好友傳送單行訊息，私訊頻道名稱如 dm:pip。範例服務接受 1 至 240 個字元，請只在使用者按下傳送或 Enter 時呼叫。",
+      "After connecting, send text to a room or a friend’s channel such as dm:pip. The sample service accepts 1–240 characters on one line, and the client should send only when the user clicks Send or presses Enter."
+    ],
+    "example": "await social.send(\"survival\", \"Meet at the docks!\")",
+    "params": [
+      {
+        "name": "channel",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "传入 rooms 中的房间名或 dm: 加好友 id。房间名为 1–16 位英文字母、数字、_ 或 -。",
+          "傳入 rooms 中的房間名稱或 dm: 加好友 id。房間名稱為 1–16 位英文字母、數字、_ 或 -。",
+          "Use a room from rooms or dm: followed by a friend id. Room names contain 1–16 ASCII letters, digits, underscores or hyphens."
+        ]
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "示例服务去除首尾空白后须有可见内容，最多 240 个 Unicode 码点。禁止换行和控制字符。",
+          "範例服務移除首尾空白後須有可見內容，最多 240 個 Unicode 碼點。禁止換行與控制字元。",
+          "The sample service requires visible text after trimming, up to 240 Unicode code points. Line breaks and control characters are rejected."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "invalid_channel",
+      "not_friends",
+      "invalid_message"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.accept",
+      "social.invite"
+    ],
+    "result": [
+      "发送成功时没有消息对象返回。请在 await 成功后清空输入，再读取同一频道的快照获取消息 id 和发送时间。",
+      "傳送成功時不會傳回訊息物件。請在 await 成功後清空輸入，再讀取同一頻道的快照取得訊息 id 與傳送時間。",
+      "No message object is returned. Clear the draft after a successful await and read the same channel’s snapshot for the message id and timestamp."
+    ]
+  },
+  {
+    "name": "social.invite",
+    "signature": "social.invite(id, server)",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "连接后用好友 ID 和服务允许的游戏服务器地址发送联机邀请。好友点击加入后，拥有 game.join 权限的扩展才能对清单中的地址调用 ctx.game.join，启动器还会请好友确认。",
+      "連線後用好友 ID 和服務允許的遊戲伺服器位址傳送連線邀請。好友按下加入後，具有 game.join 權限的擴充套件才能對資訊清單中的位址呼叫 ctx.game.join，啟動器還會請好友確認。",
+      "Invite a friend in the current session to a server allowed by the service. Joining requires a separate user action, game.join permission, a call to ctx.game.join with a listed address and confirmation in Lumina."
+    ],
+    "example": "await social.invite(\"pip\", \"play.example.com\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "从 friends 中选择收到邀请的好友。取自快照的 id，1–32 位，可用英文字母、数字、_ 和 -。",
+          "從 friends 選擇接收邀請的好友。使用快照中的 id，1–32 位，可用英文字母、數字、_ 和 -。",
+          "Select the recipient from friends. Use the guest id from the snapshot, 1–32 ASCII letters, digits, underscores or hyphens."
+        ]
+      },
+      {
+        "name": "server",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "服务允许的游戏服务器地址，须与扩展的 servers 清单项一致。示例服务默认允许 play.example.com。",
+          "服務允許的遊戲伺服器位址，須與擴充功能的 servers 清單項目一致。範例服務預設允許 play.example.com。",
+          "Game server address accepted by the service. Match an entry in the extension’s servers list. The sample service allows play.example.com by default."
+        ]
+      }
+    ],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired",
+      "not_friends",
+      "invalid_server"
+    ],
+    "related": [
+      "social.snapshot",
+      "social.send",
+      "ctx.game.join",
+      "ctx.servers.status"
+    ],
+    "result": [
+      "请求成功仅表示邀请已发送。接收方可从私信的 server 字段读取地址，并在显示加入按钮前核对清单。",
+      "請求成功只表示邀請已送出。接收方可從私訊的 server 欄位讀取位址，並在顯示加入按鈕前核對資訊清單。",
+      "Success confirms that the invitation was sent. The recipient can check the private message’s server field against the manifest before showing a join button."
+    ]
+  },
+  {
+    "name": "social.leave",
+    "signature": "social.leave()",
+    "returns": "Promise<void>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "退出当前访客会话后，请自行清除 ctx.state 中的令牌。示例服务收到退出请求后会释放昵称并清除该访客的数据，未主动退出的会话在连续 30 分钟无活动后过期。",
+      "結束目前的訪客工作階段後，請自行清除 ctx.state 中的權杖。範例服務收到退出請求後會釋出暱稱並清除該訪客的資料，未主動退出的工作階段在連續 30 分鐘無活動後到期。",
+      "After ending the guest session, delete the token from ctx.state. The sample service releases the nickname and removes guest data on sign-out or after 30 minutes of inactivity."
+    ],
+    "example": "try { await social.leave() } finally { delete ctx.state.session }",
+    "params": [],
+    "errors": [
+      "request_limit",
+      "rate_limited",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_request",
+      "session_expired"
+    ],
+    "related": [
+      "ctx.social",
+      "social.connect",
+      "social.snapshot"
+    ],
+    "result": [
+      "成功后客户端会清除内部会话。若收到 session_expired，也请清除本地令牌并显示重新连接入口。",
+      "成功後用戶端會清除內部工作階段。若收到 session_expired，也請清除本機權杖並顯示重新連線入口。",
+      "The client clears its internal session on success. On session_expired, also discard any local token and show the option to reconnect."
+    ]
+  }
+]

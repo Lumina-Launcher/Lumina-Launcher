@@ -18,7 +18,8 @@
   <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN">官网</a> ·
   <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=zh-CN#screenshots">启动器演示</a> ·
   <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN#create">蓝图预览</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">光影对比</a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=zh-CN">光影对比</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN">扩展 API</a>
 </p>
 
 <p align="center">
@@ -27,6 +28,17 @@
 </p>
 
 > **Windows 11 x64 邀请测试中。** Lumina 免费，无广告、无订阅。暂不开放下载和报名，网页演示随时可看。
+
+## 开发社区扩展
+
+可以重新设计启动器主界面、制作 Minecraft 服务器大厅，或接入自己的访客聊天服务。API 1 提供 Slint 原生模板、清单生成器，以及分别给开发者和 AI 阅读的三语手册。
+
+SDK 和示例采用 MIT 许可。浏览器预览使用模拟数据，安装社区扩展需要支持 API 1 的桌面版。这次开发预览不含启动器安装包。
+
+- [开发者百科与交互示例](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN)
+- [繁體中文開發者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-TW)
+- [AI 开发手册](../api/ai/zh-CN.md)
+- [SDK 和本地入门](../api/README.md)
 
 ## 配一套自己的整合包
 
@@ -83,8 +95,12 @@
 
 ## 关于项目
 
-Lumina 使用 Rust 和 Slint 开发。这里存放官网、[网页演示](../assets/demo/)和[测试数据](measurements/)。启动器与官方扩展保持闭源。欢迎分享官网链接，请勿转发邀请测试版安装包。
+Lumina 使用 Rust 和 Slint 开发。这里存放官网、网页演示、测试数据和扩展 SDK。启动器与官方扩展保持闭源。欢迎分享官网链接，请勿转发邀请测试版安装包。
 
-[仓库许可](../LICENSE) · [启动器与官方扩展许可](rights.md#简体中文) · [社区扩展说明](extensions.md#简体中文)
+| 项目文件 | 使用说明 |
+| --- | --- |
+| [网页演示](../assets/demo/) | [仓库许可](../LICENSE) |
+| [测试数据](measurements/) | [启动器与官方扩展许可](rights.md#简体中文) |
+| [扩展 SDK](../api/sdk/) | [社区扩展说明](extensions.md#简体中文) |
 
 Lumina 是独立项目，非 Minecraft 官方产品，未获 Mojang 或 Microsoft 批准，与两者均无关联。

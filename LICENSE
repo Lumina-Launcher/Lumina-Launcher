@@ -3,7 +3,11 @@ Lumina 官网与公开仓库许可
 
 简体中文
 
-本仓库用于展示 Lumina，包含网站、网页演示、文档和测试数据。各权利人保留对其原创内容未明确授予的权利。
+本仓库包含 Lumina 网站、网页演示、文档、测试数据、扩展开发工具与示例。各权利人保留对其原创内容未明确授予的权利。
+
+本项目的扩展 SDK、工具、模板和示例采用 MIT 许可。适用范围为 api/sdk/、api/examples/、SDK 配套的接口与类型数据（api/reference/、api/types/、api/ai/index.json）及 API 1 手册内的示例代码。SDK 与配套文件适用 api/sdk/LICENSE，示例目录适用 api/examples/LICENSE。下文对复用、修改和分发的限制不适用于这些 MIT 文件。启动器、官方扩展、商标和其他网站内容不包含在该授权中。
+
+本專案提供的開發工具、範本及範例採用 MIT 授權。api/sdk/、api/reference/、api/types/、api/ai/index.json 與 API 1 手冊內的範例程式碼適用 api/sdk/LICENSE。api/examples/ 適用該目錄的 MIT 授權。網站其餘內容、啟動器、官方擴充功能及商標不在此授權範圍內。
 
 欢迎浏览网站、体验演示、分享官方链接，以及在标明来源的情况下引用公开的测试结果。使用 GitHub 时，用户可以在平台条款允许的范围内查看并在 GitHub 上创建仓库副本（Fork）。
 
@@ -13,7 +17,9 @@ Lumina 官网与公开仓库许可
 
 English
 
-This repository presents Lumina through its website, interactive demos, documentation and test data. The respective rights holders reserve all rights in their original contributions that are not expressly granted.
+This repository contains the Lumina website, interactive demos, documentation, test data, developer tools and examples. The respective rights holders reserve all rights in their original contributions that are not expressly granted.
+
+The project’s SDK, tools, templates and examples use the MIT license. The SDK license in api/sdk/LICENSE covers api/sdk/, the supporting API and type data in api/reference/, api/types/ and api/ai/index.json, and code examples in the API 1 manuals. The examples in api/examples/ use the MIT license in that directory. The reuse, modification and distribution restrictions below do not apply to those MIT files. This grant excludes the launcher, official extensions, trademarks and the rest of the website.
 
 You may visit the site, try the demos, share official links and cite the published measurements with attribution. You may view and fork this repository on GitHub to the extent permitted by GitHub’s terms.
 

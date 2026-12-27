@@ -1,0 +1,28 @@
+{
+  "api": 1,
+  "id": "example.horizon",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "远山",
+    "zh-TW": "遠山",
+    "en": "Horizon"
+  },
+  "description": {
+    "zh-CN": "用 Slint 原生图层重绘启动器。选择实例、查看任务、切换主题，在搜索时查询 Modrinth。",
+    "zh-TW": "以 Slint 原生圖層重繪啟動器。選擇實例、查看工作、切換佈景主題，在搜尋時查詢 Modrinth。",
+    "en": "A native Slint launcher with instance selection, tasks, theme switching and on-demand Modrinth search."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": [
+    "ui.scene",
+    "instances.read",
+    "instances.select",
+    "game.launch",
+    "catalog.read",
+    "tasks.read",
+    "tasks.cancel",
+    "settings.read",
+    "settings.write"
+  ]
+}

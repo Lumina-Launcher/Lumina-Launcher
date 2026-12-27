@@ -1,0 +1,585 @@
+[
+  {
+    "name": "LuminaMarkup",
+    "description": [
+      "由 html 模板或辅助函数生成的片段。不能手写内部标记。",
+      "由 html 範本或輔助函式產生的片段。無法手寫內部標記。",
+      "Opaque fragment created by the html tag or its helpers. Do not fabricate it."
+    ],
+    "syntax": "declare const fragment: LuminaMarkup",
+    "example": "html.badge(\"Ready\")",
+    "fields": []
+  },
+  {
+    "name": "LuminaChildren",
+    "description": [
+      "可嵌入模板的片段、文本、数值或嵌套数组。动态文本自动转义。",
+      "可放入範本的片段、文字、數值或巢狀陣列。動態文字自動跳脫。",
+      "Fragments, text, numbers or nested arrays used in a template. Dynamic text is escaped."
+    ],
+    "syntax": "type LuminaChildren = LuminaMarkup | string | number | boolean | null | undefined | readonly LuminaChildren[]",
+    "example": "[\"Room\", html.badge(\"Ready\")]",
+    "fields": []
+  },
+  {
+    "name": "LuminaIcon",
+    "description": [
+      "html.icon 的内置图标名。",
+      "html.icon 的內建圖示名稱。",
+      "Built-in icon name for html.icon."
+    ],
+    "syntax": "type LuminaIcon = \"home\" | \"settings\" | \"plus\" | \"minus\" | \"check\" | \"close\" | \"refresh\" |\n  \"play\" | \"pause\" | \"search\" | \"server\" | \"users\" | \"chat\" | \"star\" | \"arrow\" | \"download\" |\n  \"upload\" | \"folder\" | \"box\" | \"heart\" | \"sun\" | \"moon\" | \"menu\" | \"trash\" | \"bell\"",
+    "example": "\"folder\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaScreen",
+    "description": [
+      "ui.webview2 生成的页面描述。",
+      "ui.webview2 產生的頁面描述。",
+      "Screen metadata produced by ui.webview2."
+    ],
+    "syntax": "interface LuminaScreen {\n  readonly title: string\n  readonly html: string\n  readonly actions: string[]\n  readonly inputs: string[]\n}",
+    "example": "ui.webview2(html.card(\"Home\")).screen",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页面标题，最长 120 字。",
+          "頁面標題，最長 120 字。",
+          "Screen title, up to 120 characters."
+        ]
+      },
+      {
+        "name": "html",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "生成的标记，最长 128 KiB。",
+          "產生的標記，最多 128 KiB。",
+          "Generated markup up to 128 KiB."
+        ]
+      },
+      {
+        "name": "actions",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "页面声明的动作 ID，最多 256 个。",
+          "頁面宣告的動作 ID，最多 256 個。",
+          "Declared action IDs, up to 256."
+        ]
+      },
+      {
+        "name": "inputs",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "表单字段名，最多 64 个。",
+          "表單欄位名稱，最多 64 個。",
+          "Names of form inputs, up to 64."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaScreenOptions",
+    "description": [
+      "网页扩展页面选项。",
+      "網頁擴充功能的頁面選項。",
+      "Options for the returned web view."
+    ],
+    "syntax": "interface LuminaScreenOptions {\n  title?: string\n  page?: string\n  className?: string\n  motion?: \"none\" | \"fade\" | \"rise\" | \"slide\"\n}",
+    "example": "({ page: \"rooms\", motion: \"fade\" })",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "默认用本地化的扩展名。",
+          "預設使用在地化的擴充功能名稱。",
+          "Defaults to the localized extension name."
+        ]
+      },
+      {
+        "name": "page",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "默认 main。换一个键让新页面从顶部开始。",
+          "預設 main。更換識別碼讓新頁面從頂端開始。",
+          "Defaults to main. Change it to scroll a new page to the top."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加的本地 CSS 类名。",
+          "附加的本機 CSS 類別名稱。",
+          "Extra CSS classes from the extension."
+        ]
+      },
+      {
+        "name": "motion",
+        "type": "\"none\" | \"fade\" | \"rise\" | \"slide\"",
+        "optional": true,
+        "description": [
+          "页面切换动画，默认淡入。",
+          "頁面切換動畫，預設淡入。",
+          "Page transition. Defaults to fade."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignButton",
+    "description": [
+      "网页按钮的交互和外观。",
+      "網頁按鈕的互動與外觀。",
+      "Interaction and appearance of a web button."
+    ],
+    "syntax": "interface LuminaDesignButton {\n  variant?: \"primary\" | \"secondary\" | \"danger\" | \"quiet\"\n  value?: string | number\n  disabled?: boolean\n  className?: string\n  title?: string\n}",
+    "example": "({ variant: \"primary\", value: 3 })",
+    "fields": [
+      {
+        "name": "variant",
+        "type": "\"primary\" | \"secondary\" | \"danger\" | \"quiet\"",
+        "optional": true,
+        "description": [
+          "按钮样式，危险操作请同时写清结果。",
+          "按鈕樣式，危險操作請同時寫清楚結果。",
+          "Visual style. Explain the consequences of a destructive action in its label."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "string | number",
+        "optional": true,
+        "description": [
+          "以字符串送到 ctx.event.value。",
+          "以字串送至 ctx.event.value。",
+          "Delivered to ctx.event.value as a string."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 禁用操作。",
+          "設為 true 停用操作。",
+          "Set true to disable interaction."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加的本地 CSS 类名。",
+          "附加的本機 CSS 類別名稱。",
+          "Extra CSS classes from the extension."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "悬停提示。",
+          "滑鼠停留時顯示的提示。",
+          "Tooltip text."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignField",
+    "description": [
+      "输入、勾选、范围和下拉控件的共用选项。",
+      "輸入、核取、範圍和下拉控制項的共用選項。",
+      "Shared options for inputs, checkboxes, ranges and selectors."
+    ],
+    "syntax": "interface LuminaDesignField {\n  action?: string\n  disabled?: boolean\n  className?: string\n  label?: string\n}",
+    "example": "({ action: \"search\", label: \"Search\" })",
+    "fields": [
+      {
+        "name": "action",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "交互触发的动作 ID，默认使用控件名称。",
+          "互動觸發的動作 ID，預設為控制項名稱。",
+          "Action ID. Defaults to the field name."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 禁用操作。",
+          "設為 true 停用操作。",
+          "Set true to disable interaction."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加的本地 CSS 类名。",
+          "附加的本機 CSS 類別名稱。",
+          "Extra CSS classes from the extension."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "辅助功能名称。用 html.field 增加可见标签。",
+          "無障礙名稱。使用 html.field 加入可見標籤。",
+          "Accessible name. Use html.field for a visible label."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignBounds",
+    "description": [
+      "数字输入框和范围控件的边界。",
+      "數字輸入框及範圍控制項的界限。",
+      "Bounds for numeric and range controls."
+    ],
+    "syntax": "interface LuminaDesignBounds {\n  min?: number\n  max?: number\n  step?: number\n}",
+    "example": "({ min: 0, max: 100, step: 5 })",
+    "fields": [
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "可选的数值下限。",
+          "選用的數值下限。",
+          "Lower bound of the numeric control."
+        ]
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "可选的数值上限。",
+          "選用的數值上限。",
+          "Upper bound of the numeric control."
+        ]
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每次调整的增量，使用正数。",
+          "每次調整的增量，請使用正數。",
+          "Positive increment for each adjustment."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignInput",
+    "description": [
+      "html.input 的输入方式、提示与默认值。",
+      "html.input 的輸入方式、提示和預設值。",
+      "Input behavior, hint and initial value for html.input."
+    ],
+    "syntax": "interface LuminaDesignInput extends LuminaDesignField, LuminaDesignBounds {\n  type?: \"text\" | \"search\" | \"number\" | \"tel\"\n  value?: string | number\n  placeholder?: string\n}",
+    "example": "({ type: \"search\", placeholder: \"Search\", label: \"Mods\" })",
+    "fields": [
+      {
+        "name": "action",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "交互触发的动作 ID，默认使用控件名称。",
+          "互動觸發的動作 ID，預設為控制項名稱。",
+          "Action ID. Defaults to the field name."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 禁用操作。",
+          "設為 true 停用操作。",
+          "Set true to disable interaction."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加的本地 CSS 类名。",
+          "附加的本機 CSS 類別名稱。",
+          "Extra CSS classes from the extension."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "辅助功能名称。用 html.field 增加可见标签。",
+          "無障礙名稱。使用 html.field 加入可見標籤。",
+          "Accessible name. Use html.field for a visible label."
+        ]
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "可选的数值下限。",
+          "選用的數值下限。",
+          "Lower bound of the numeric control."
+        ]
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "可选的数值上限。",
+          "選用的數值上限。",
+          "Upper bound of the numeric control."
+        ]
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每次调整的增量，使用正数。",
+          "每次調整的增量，請使用正數。",
+          "Positive increment for each adjustment."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "\"text\" | \"search\" | \"number\" | \"tel\"",
+        "optional": true,
+        "description": [
+          "输入模式，默认 text。",
+          "輸入模式，預設 text。",
+          "Input mode. Defaults to text."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "string | number",
+        "optional": true,
+        "description": [
+          "初始值，提交后从 ctx.form 取文本。",
+          "初始值，送出後從 ctx.form 取得文字。",
+          "Initial value. Read submitted text from ctx.form."
+        ]
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "为空时显示的提示。",
+          "空白時顯示的提示。",
+          "Hint displayed for an empty field."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignOption",
+    "description": [
+      "下拉菜单中的一个选项。",
+      "下拉選單中的單一選項。",
+      "One option in a selector."
+    ],
+    "syntax": "interface LuminaDesignOption { value: string | number; label: string | number; disabled?: boolean }",
+    "example": "({ value: \"oak\", label: \"Oak\" })",
+    "fields": [
+      {
+        "name": "value",
+        "type": "string | number",
+        "optional": false,
+        "description": [
+          "选项的值，表单中按字符串读取。",
+          "選項值，在表單內以字串讀取。",
+          "Option value. Read it as a string in the form."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string | number",
+        "optional": false,
+        "description": [
+          "向玩家展示的选项名。",
+          "向玩家顯示的選項名稱。",
+          "Option label shown to the player."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 禁用操作。",
+          "設為 true 停用操作。",
+          "Set true to disable interaction."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDesignTab",
+    "description": [
+      "html.tabs 的一个标签。",
+      "html.tabs 的一個分頁。",
+      "One tab passed to html.tabs."
+    ],
+    "syntax": "interface LuminaDesignTab { id: string; label: LuminaChildren; disabled?: boolean }",
+    "example": "({ id: \"room\", label: \"Room\" })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选择该标签时触发的动作 ID。",
+          "選取分頁時觸發的動作 ID。",
+          "Action ID when the player selects the tab."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "标签中的可见内容。",
+          "分頁標籤的可見內容。",
+          "Visible tab content."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 禁用操作。",
+          "設為 true 停用操作。",
+          "Set true to disable interaction."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaHTML",
+    "description": [
+      "仅在声明 ui.webview2 的项目内可用的模板函数及构建工具。",
+      "僅限宣告 ui.webview2 專案的範本函式及建構工具。",
+      "Template tag and helpers available to extensions that request ui.webview2."
+    ],
+    "syntax": "declare const html: LuminaHTML",
+    "example": "html",
+    "fields": []
+  },
+  {
+    "name": "LuminaCSS",
+    "description": [
+      "CSS 属性字典。支持驼峰命名和自定义变量。",
+      "CSS 屬性物件。支援駝峰命名與自訂變數。",
+      "CSS property map. Supports camelCase names and custom variables."
+    ],
+    "syntax": "type LuminaCSS = Record<string, string | number>",
+    "example": "({ color: \"#13634A\", fontSize: \"16px\" })",
+    "fields": []
+  },
+  {
+    "name": "LuminaAnimation",
+    "description": [
+      "WebView2 中 CSS 动画的时间与重复规则。",
+      "WebView2 中 CSS 動畫的時間及重複規則。",
+      "CSS timing and repetition for WebView2."
+    ],
+    "syntax": "interface LuminaAnimation {\n  duration?: number\n  delay?: number\n  easing?: string\n  iterations?: number | \"infinite\"\n  direction?: \"normal\" | \"reverse\" | \"alternate\" | \"alternate-reverse\"\n  fill?: \"none\" | \"backwards\" | \"forwards\" | \"both\"\n}",
+    "example": "({ duration: 240, easing: \"ease-out\" })",
+    "fields": [
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每次播放 0–60000 毫秒，默认 240。",
+          "每次播放 0–60000 毫秒，預設 240。",
+          "Milliseconds per iteration, 0–60000. Defaults to 240."
+        ]
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "开始前等待 0–60000 毫秒，默认 0。",
+          "開始前等待 0–60000 毫秒，預設 0。",
+          "Delay before playback in milliseconds, 0–60000. Defaults to 0."
+        ]
+      },
+      {
+        "name": "easing",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "CSS 时间函数，默认 ease-out。",
+          "CSS 時間函式，預設 ease-out。",
+          "CSS timing function. Defaults to ease-out."
+        ]
+      },
+      {
+        "name": "iterations",
+        "type": "number | \"infinite\"",
+        "optional": true,
+        "description": [
+          "播放 1–10000 次或持续循环，默认一次。",
+          "播放 1–10000 次或持續循環，預設一次。",
+          "Repeat 1–10000 times or indefinitely. Defaults to once."
+        ]
+      },
+      {
+        "name": "direction",
+        "type": "\"normal\" | \"reverse\" | \"alternate\" | \"alternate-reverse\"",
+        "optional": true,
+        "description": [
+          "播放方向，默认正向。",
+          "播放方向，預設正向。",
+          "Playback direction. Defaults to normal."
+        ]
+      },
+      {
+        "name": "fill",
+        "type": "\"none\" | \"backwards\" | \"forwards\" | \"both\"",
+        "optional": true,
+        "description": [
+          "动画前后是否保留关键帧样式，默认 both。",
+          "動畫前後是否保留關鍵影格樣式，預設 both。",
+          "When to keep keyframe styles outside playback. Defaults to both."
+        ]
+      }
+    ]
+  }
+]

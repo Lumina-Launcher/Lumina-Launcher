@@ -1,0 +1,29 @@
+{
+  "api": 1,
+  "id": "example.appearance",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "青瓷",
+    "zh-TW": "青瓷",
+    "en": "Celadon"
+  },
+  "description": {
+    "zh-CN": "将实例栏放在右边，调整启动区位置、配色、圆角和动效。仅在点击「应用外观」后生效。",
+    "zh-TW": "將實例列移到右方，調整啟動區位置、配色、圓角和動畫。按下「套用外觀」後才會生效。",
+    "en": "Move the instance rail to the right and change colors, placement, corner radius and motion. Select Apply style to enable."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": [
+    "appearance",
+    "storage"
+  ],
+  "appearance": {
+    "accentLight": "#11685B",
+    "accentDark": "#80D0B9",
+    "radius": 12,
+    "motionScale": 0.7,
+    "railSide": "right",
+    "homeAlign": "left"
+  }
+}

@@ -1,0 +1,35 @@
+# Lumina Extension API 1
+
+> Developer preview for community extensions. Use the public SDK, TypeScript declarations and tested examples. Desktop installation requires a compatible Lumina build. Browser previews use simulated data.
+
+## Start with one locale
+
+- [简体中文](https://jaredchou.github.io/Lumina-Launcher/api/ai/zh-CN.md)
+- [繁體中文](https://jaredchou.github.io/Lumina-Launcher/api/ai/zh-TW.md)
+- [English](https://jaredchou.github.io/Lumina-Launcher/api/ai/en.md)
+
+## Resolve a method
+
+- [Machine index](https://jaredchou.github.io/Lumina-Launcher/api/ai/index.json) lists every method, section file, optional kit and template.
+- [Repository](https://github.com/JaredChou/Lumina-Launcher/tree/main/api) contains the CLI, contracts, samples and tests.
+- [Human guide](https://jaredchou.github.io/Lumina-Launcher/api/?lang=en) includes interactive demos and manifest generation. Use #m/ctx.game.join for a direct method link.
+
+From the repository root use Node.js 22.13 or later.
+
+```sh
+node api/sdk/cli.mjs docs ui.scene --lang en --json
+node api/sdk/cli.mjs types LuminaStatus --lang en --json
+node api/sdk/cli.mjs docs --lang zh-CN --json
+node api/sdk/cli.mjs docs curveKit.wave --lang zh-TW --json
+```
+
+Without Node, resolve index paths against https://jaredchou.github.io/Lumina-Launcher/api/ and select the row by exact name. Use `sections` for methods and `dictionary` for data types and fields. Raw localized arrays use [zh-CN, zh-TW, en]. Read params, result, permission, gesture, errors and library requirements before using the example.
+
+## Contracts
+
+- [Context and host](https://jaredchou.github.io/Lumina-Launcher/api/sdk/lumina.d.ts)
+- [Native scenes](https://jaredchou.github.io/Lumina-Launcher/api/sdk/scene.d.ts)
+- [Source manifest](https://jaredchou.github.io/Lumina-Launcher/api/sdk/manifest.schema.json)
+- [Self-hosted guest service](https://github.com/JaredChou/Lumina-Launcher/tree/main/api/examples/social-service)
+
+Default to Slint ui.page or ui.scene. Only use WebView2 on explicit author request. A library can combine capabilities within a project. It cannot grant new host permissions. Keep player confirmations and recovery controls. Never request account secrets or official API keys.

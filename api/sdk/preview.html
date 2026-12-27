@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-skin="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'self'; frame-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Lumina · Preview</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./preview.css">
+  <link rel="stylesheet" href="./native.css">
+  <script src="./simulator.js" defer></script>
+  <script type="module" src="./preview.mjs"></script>
+</head>
+<body>
+  <header class="tools">
+    <div class="brand"><svg aria-hidden="true" viewBox="0 0 32 32"><rect x="1" y="1" width="13" height="13" rx="3" fill="currentColor"/><rect x="17" y="1" width="13" height="13" rx="3" fill="currentColor" opacity=".7"/><rect x="1" y="17" width="13" height="13" rx="3" fill="currentColor" opacity=".44"/><path stroke="currentColor" stroke-width="3" d="M23 18v11m-5.5-5.5h11"/></svg>
+      <strong>Lumina</strong><span id="mode"></span></div>
+    <strong id="appName"></strong>
+    <nav>
+      <select id="language" aria-label="Language">
+        <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option>
+      </select>
+      <select id="theme" aria-label="Theme"><option value="light"></option><option value="dark"></option><option value="oled">OLED</option></select>
+      <select id="viewport" aria-label="Viewport"><option value="fit"></option><option value="desktop">1080 × 680</option><option value="small">820 × 480</option><option value="phone">360 × 640</option></select>
+      <button id="refresh"></button><button id="restart"></button>
+    </nav>
+  </header>
+  <main id="playground">
+    <div id="viewportShell">
+      <div id="native" hidden></div>
+      <iframe id="surface" title="Lumina" sandbox="allow-scripts" hidden></iframe>
+      <div id="diagnostic" role="alert" hidden></div>
+    </div>
+  </main>
+  <footer class="tools">
+    <span id="note"></span>
+    <output id="status" role="status"></output>
+    <button id="logToggle" aria-expanded="false" aria-controls="events"></button>
+    <button id="download" hidden></button>
+  </footer>
+  <section id="events" hidden>
+    <header><strong id="logTitle"></strong><button id="closeLog"></button></header>
+    <ol id="log"></ol>
+  </section>
+</body>
+</html>

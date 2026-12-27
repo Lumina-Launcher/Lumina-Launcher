@@ -1,0 +1,1220 @@
+[
+  {
+    "name": "ctx.t",
+    "signature": "ctx.t(label)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "从多语言文案中取出当前语言的文本，缺少时依次尝试 en、zh-CN、zh-TW。直接传入字符串会原样返回。",
+      "從多語文字中取出目前語言的內容，缺少時依序嘗試 en、zh-CN、zh-TW。直接傳入字串會原樣傳回。",
+      "Pick the text for the current language, falling back to en, zh-CN and then zh-TW. A plain string passes through unchanged."
+    ],
+    "example": "ctx.t({ \"zh-CN\": \"设置\", \"zh-TW\": \"設定\", en: \"Settings\" })",
+    "params": [
+      {
+        "name": "label",
+        "type": "LuminaLabel",
+        "optional": false,
+        "description": [
+          "原文或按 zh-CN、zh-TW、en 提供的文本对象。至少提供一条译文。",
+          "原文或依 zh-CN、zh-TW、en 提供的文字物件。至少提供一筆譯文。",
+          "Plain text or an object with at least one translation keyed by zh-CN, zh-TW or en."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.has",
+      "ui.heading",
+      "ui.text"
+    ],
+    "result": [
+      "返回选中的字符串，可直接传给界面控件。空字符串也算已提供译文。",
+      "傳回選用的字串，可直接傳給介面控制項。空字串也算已提供譯文。",
+      "Pass the selected string directly to a UI control. An empty string counts as a translation."
+    ]
+  },
+  {
+    "name": "ctx.has",
+    "signature": "ctx.has(permission)",
+    "returns": "boolean",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "检查当前扩展是否拥有指定权限。可根据结果隐藏不可用的控件或显示替代内容，检查本身不会申请权限。",
+      "檢查目前擴充套件是否具有指定權限。可依結果隱藏無法使用的控制項或顯示替代內容，檢查本身不會申請權限。",
+      "Check whether this extension has a permission before showing a control or choosing a fallback. The check never requests access."
+    ],
+    "example": "ctx.has(\"instances.read\")",
+    "params": [
+      {
+        "name": "permission",
+        "type": "LuminaPermission",
+        "optional": false,
+        "description": [
+          "清单 permissions 中的权限名，如 storage 或 network，区分大小写。",
+          "資訊清單 permissions 中的權限名稱，如 storage 或 network，區分大小寫。",
+          "Case-sensitive permission name from the manifest, such as storage or network."
+        ]
+      }
+    ],
+    "errors": [],
+    "related": [
+      "ctx.storage.get",
+      "ctx.net.get",
+      "ctx.servers.status"
+    ],
+    "result": [
+      "拥有该权限时返回 true。网络来源和游戏服务器仍须分别在清单中声明。",
+      "具有該權限時傳回 true。網路來源和遊戲伺服器仍須分別列在資訊清單中。",
+      "Returns true when the extension has this permission. Network origins and game servers still need separate allowlist entries."
+    ]
+  },
+  {
+    "name": "ctx.navigate",
+    "signature": "ctx.navigate(target)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "在用户操作中请求打开启动器的指定页面，如 home、browse、tasks 或 settings。每次操作只能请求一个启动器动作，扩展内部切换页面可用 ctx.router.go。",
+      "在使用者操作時要求開啟啟動器的指定頁面，例如 home、browse、tasks 或 settings。每次操作只能要求一個啟動器動作，擴充套件內切換頁面可用 ctx.router.go。",
+      "Request a launcher page such as home, browse, tasks or settings during a user action. Each action allows one launcher command, so use ctx.router.go for pages inside the extension."
+    ],
+    "example": "ctx.navigate(\"settings\")",
+    "params": [
+      {
+        "name": "target",
+        "type": "LuminaRoute",
+        "optional": false,
+        "description": [
+          "启动器目标可选 home、browse、settings、extensions、blueprints、accounts、tasks、create、import、community。overview、mods、export、instanceSettings 需要选中实例。",
+          "啟動器目標可選 home、browse、settings、extensions、blueprints、accounts、tasks、create、import、community。overview、mods、export、instanceSettings 需要選取實例。",
+          "Choose home, browse, settings, extensions, blueprints, accounts, tasks, create, import or community. The overview, mods, export and instanceSettings destinations require a selected instance."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "gesture_required",
+      "effect_limit",
+      "no_instance"
+    ],
+    "related": [
+      "ctx.router.go",
+      "ctx.instances.current",
+      "ctx.toast"
+    ],
+    "result": [
+      "只提交导航请求。若目标需要实例而当前未选择，启动器会显示 no_instance。",
+      "僅送出導覽請求。若目標需要實例而目前未選取，啟動器會顯示 no_instance。",
+      "Queues navigation. The launcher reports no_instance if the destination needs an instance and none is selected."
+    ]
+  },
+  {
+    "name": "ctx.toast",
+    "signature": "ctx.toast(message)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "在用户操作后显示一条短提示。每次操作最多一条，内容须非空且不超过 200 个字符，可和一个启动器动作一起使用。",
+      "在使用者操作後顯示一則簡短提示。每次操作最多一則，內容須非空且不超過 200 個字元，可與一個啟動器動作一起使用。",
+      "Show a brief notification after a user action. Each action can include one nonempty message of up to 200 characters alongside one launcher command."
+    ],
+    "example": "ctx.toast(ctx.t({ \"zh-CN\": \"已更新\", \"zh-TW\": \"已更新\", en: \"Updated\" }))",
+    "params": [
+      {
+        "name": "message",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "提示正文，最多 200 个字符，不能全为空白。",
+          "提示文字，最多 200 個字元，不能全是空白。",
+          "Message of up to 200 characters with at least one non-whitespace character."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "gesture_required",
+      "effect_limit"
+    ],
+    "related": [
+      "ctx.t",
+      "ctx.navigate",
+      "ui.text"
+    ],
+    "result": [
+      "提示随本次页面返回一起提交。若有信息需要长期保留，请显示在页面内。",
+      "提示會隨本次頁面一併送出。需要持續顯示的資訊請放在頁面內。",
+      "The message is queued with this event’s view. Put longer-lived information in the page itself."
+    ]
+  },
+  {
+    "name": "ctx.storage.get",
+    "signature": "ctx.storage.get(key, fallback?)",
+    "returns": "T",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "从当前扩展的存储中按键读取值。键不存在时返回 fallback，未指定默认值时返回 undefined。",
+      "從目前擴充套件的儲存空間依鍵讀取值。鍵不存在時傳回 fallback，未指定預設值時傳回 undefined。",
+      "Read a value from this extension’s storage by key. A missing key returns the supplied fallback or undefined if no fallback was provided."
+    ],
+    "example": "ctx.storage.get(\"compact\", false)",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "存储键。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "儲存鍵。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Storage key. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "fallback",
+        "type": "T",
+        "optional": true,
+        "description": [
+          "缺少该键时使用的值，省略时为 undefined。",
+          "找不到該鍵時使用的值，省略時為 undefined。",
+          "Value to use when the key is absent. Defaults to undefined."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_id"
+    ],
+    "related": [
+      "ctx.storage.has",
+      "ctx.storage.set",
+      "ctx.storage.update"
+    ],
+    "result": [
+      "读取不会写入默认值。已有键保存的 null、false 或 0 会原样返回。",
+      "讀取不會寫入預設值。已儲存的 null、false 或 0 會原樣傳回。",
+      "Reading does not save the fallback. Stored null, false and 0 values are returned unchanged."
+    ]
+  },
+  {
+    "name": "ctx.storage.set",
+    "signature": "ctx.storage.set(key, value)",
+    "returns": "void",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "在当前扩展中保存或替换一个 JSON 值，适合记录偏好设置。全部存储序列化后最多 64 KiB，请勿存放密码、密钥或会话令牌。",
+      "在目前擴充套件中儲存或取代一個 JSON 值，適合記錄偏好設定。全部資料序列化後最多 64 KiB，請勿存放密碼、金鑰或工作階段權杖。",
+      "Save or replace a JSON value such as a preference for this extension. The entire serialized store is limited to 64 KiB and should never contain passwords, keys or session tokens."
+    ],
+    "example": "ctx.storage.set(\"compact\", true)",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "存储键。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "儲存鍵。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Storage key. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "LuminaJSON",
+        "optional": false,
+        "description": [
+          "可序列化的 JSON 值，允许 null。请勿传入 undefined、函数或循环引用。",
+          "可序列化的 JSON 值，允許 null。請勿傳入 undefined、函式或循環參照。",
+          "JSON value, including null. Omit functions, undefined and circular references."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_id",
+      "invalid_argument",
+      "quota_exceeded"
+    ],
+    "related": [
+      "ctx.storage.get",
+      "ctx.storage.update",
+      "ctx.storage.delete"
+    ],
+    "result": [
+      "写入后在本次事件中即可读取。启动器在检查整个存储对象时才会报告 quota_exceeded。",
+      "寫入後在本次事件中即可讀取。啟動器檢查整個儲存物件時才會回報 quota_exceeded。",
+      "The value is readable immediately. The launcher checks the whole storage object for quota_exceeded at the end of the event."
+    ]
+  },
+  {
+    "name": "ctx.storage.has",
+    "signature": "ctx.storage.has(key)",
+    "returns": "boolean",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "判断当前扩展是否保存了指定键。即使值是 false、0 或 null，只要键存在就返回 true。",
+      "判斷目前擴充套件是否儲存了指定鍵。即使值是 false、0 或 null，只要鍵存在就傳回 true。",
+      "Check whether this extension has a stored key. The result is true even when the stored value is false, zero or null."
+    ],
+    "example": "ctx.storage.has(\"compact\")",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "存储键。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "儲存鍵。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Storage key. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_id"
+    ],
+    "related": [
+      "ctx.storage.get",
+      "ctx.storage.keys",
+      "ctx.storage.delete"
+    ],
+    "result": [
+      "返回布尔值，可据此决定是否初始化设置。检查不会创建新键。",
+      "傳回布林值，可據此決定是否初始化設定。檢查不會建立新鍵。",
+      "Use the boolean to decide whether to initialize a setting. Checking a key leaves storage unchanged."
+    ]
+  },
+  {
+    "name": "ctx.storage.update",
+    "signature": "ctx.storage.update(key, fn, fallback?)",
+    "returns": "T",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "把已有值传给同步函数，保存并返回函数计算出的新 JSON 值。键不存在时先用 fallback，适合累加计数或切换开关。",
+      "將既有值傳給同步函式，儲存並傳回函式算出的新 JSON 值。鍵不存在時先用 fallback，適合累加計數或切換開關。",
+      "Pass the saved value to a synchronous function, then store and return the new JSON value. Supply a fallback for the first update of a counter or toggle."
+    ],
+    "example": "ctx.storage.update(\"visits\", (n = 0) => n + 1)",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "存储键。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "儲存鍵。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Storage key. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "fn",
+        "type": "(current: T) => T",
+        "optional": false,
+        "description": [
+          "同步接收当前值或默认值，返回新的 JSON 值。T 须符合 LuminaJSON。",
+          "同步接收目前值或預設值，傳回新的 JSON 值。T 須符合 LuminaJSON。",
+          "Synchronous callback that receives the current value or fallback and returns a new value. T must satisfy LuminaJSON."
+        ]
+      },
+      {
+        "name": "fallback",
+        "type": "T",
+        "optional": true,
+        "description": [
+          "缺少该键时使用的值，省略时为 undefined。",
+          "找不到該鍵時使用的值，省略時為 undefined。",
+          "Value to use when the key is absent. Defaults to undefined."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_id",
+      "invalid_argument",
+      "quota_exceeded"
+    ],
+    "related": [
+      "ctx.storage.get",
+      "ctx.storage.set",
+      "ctx.storage.has"
+    ],
+    "result": [
+      "返回写入后的值，可直接用来更新显示。未提供默认值时，回调须能处理缺少键时的 undefined。",
+      "傳回寫入後的值，可直接用來更新畫面。未提供預設值時，回呼須能處理缺少鍵時的 undefined。",
+      "Use the returned value to refresh the display. Without a fallback, handle undefined in the callback for a missing key."
+    ]
+  },
+  {
+    "name": "ctx.storage.delete",
+    "signature": "ctx.storage.delete(key)",
+    "returns": "boolean",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "删除当前扩展中的一个键，保留其他数据。键原本不存在时也会返回 true，若需区分请先调用 ctx.storage.has。",
+      "刪除目前擴充套件中的一個鍵，保留其他資料。鍵原本不存在時也會傳回 true，若需區分請先呼叫 ctx.storage.has。",
+      "Delete one key while keeping the other stored values. This also returns true for a missing key, so call ctx.storage.has first if the distinction matters."
+    ],
+    "example": "ctx.storage.delete(\"compact\")",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "存储键。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "儲存鍵。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Storage key. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_id"
+    ],
+    "related": [
+      "ctx.storage.has",
+      "ctx.storage.clear",
+      "ctx.storage.keys"
+    ],
+    "result": [
+      "返回值表示删除操作成功。再次读取这个键将得到默认值或 undefined。",
+      "傳回值表示刪除操作成功。再次讀取此鍵將取得預設值或 undefined。",
+      "The boolean indicates successful deletion. A later read uses the fallback or returns undefined."
+    ]
+  },
+  {
+    "name": "ctx.storage.clear",
+    "signature": "ctx.storage.clear()",
+    "returns": "void",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "清空当前扩展保存的全部键值，保留本次页面的 ctx.state。建议只在用户明确选择重置后调用。",
+      "清空目前擴充套件儲存的所有鍵值，保留本次頁面的 ctx.state。建議只在使用者明確選擇重設後呼叫。",
+      "Clear all saved keys for this extension while keeping the current page’s ctx.state. Use this after the user explicitly chooses to reset saved data."
+    ],
+    "example": "ctx.storage.clear()",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.storage.keys",
+      "ctx.storage.delete"
+    ],
+    "result": [
+      "不返回已删除的内容。调用后本次事件中的 keys() 返回空数组。",
+      "不會傳回已刪除的內容。呼叫後本次事件中的 keys() 傳回空陣列。",
+      "Removed values are discarded. An immediate call to keys() returns an empty array."
+    ]
+  },
+  {
+    "name": "ctx.storage.keys",
+    "signature": "ctx.storage.keys()",
+    "returns": "string[]",
+    "permission": "storage",
+    "gesture": false,
+    "description": [
+      "列出当前扩展保存的所有键名，没有数据时返回空数组。可用于列出配置项，再用 ctx.storage.get 逐一读取。",
+      "列出目前擴充套件儲存的所有鍵名，沒有資料時傳回空陣列。可用來列出設定項目，再用 ctx.storage.get 逐一讀取。",
+      "List all keys stored by this extension, or an empty array if none exist. Read each value with ctx.storage.get when building a preferences list."
+    ],
+    "example": "ctx.storage.keys().map(key => [key, ctx.storage.get(key)])",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.storage.get",
+      "ctx.storage.has",
+      "ctx.storage.clear"
+    ],
+    "result": [
+      "返回新的字符串数组。排序或移除数组元素不会更改存储。",
+      "傳回新的字串陣列。排序或移除陣列元素不會變更儲存內容。",
+      "Returns a new array of key names. Sorting or removing entries from that array leaves storage untouched."
+    ]
+  },
+  {
+    "name": "ctx.format.bytes",
+    "signature": "ctx.format.bytes(value)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把非负的有限字节数换算成 B、KiB、MiB、GiB 或 TiB，最多保留一位小数。遇到文件大小为 null 时请先显示占位文字。",
+      "把非負的有限位元組數換算成 B、KiB、MiB、GiB 或 TiB，最多保留一位小數。檔案大小為 null 時請先顯示替代文字。",
+      "Format a finite, nonnegative byte count in B, KiB, MiB, GiB or TiB with up to one decimal place. Show a placeholder first if a file size is null."
+    ],
+    "example": "ctx.format.bytes(1572864)",
+    "params": [
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "字节数，须为大于或等于 0 的有限数。",
+          "位元組數，須為大於或等於 0 的有限數。",
+          "Finite, non-negative byte count."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.content.list",
+      "ctx.catalog.files",
+      "ui.metric"
+    ],
+    "result": [
+      "每 1024 倍换一个单位，如 1536 得到 1.5 KiB。排序时请用原始字节数。",
+      "每 1024 倍換一個單位，例如 1536 得到 1.5 KiB。排序時請使用原始位元組數。",
+      "Units advance by powers of 1024. For example, 1536 gives 1.5 KiB. Sort by the original byte count."
+    ]
+  },
+  {
+    "name": "ctx.format.duration",
+    "signature": "ctx.format.duration(seconds)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "将非负的有限秒数转成时分秒文本，舍去不足一秒的部分。小时数可以超过 24，适合显示长任务的用时。",
+      "將非負的有限秒數轉成時分秒文字，捨去不足一秒的部分。小時數可以超過 24，適合顯示長時間工作的耗時。",
+      "Format finite, nonnegative seconds as HH:MM:SS, discarding fractional seconds. Hours can exceed 24 for long-running tasks."
+    ],
+    "example": "ctx.format.duration(3661)",
+    "params": [
+      {
+        "name": "seconds",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "非负有限秒数。若原值为毫秒，请先除以 1000。",
+          "非負有限秒數。若原值為毫秒，請先除以 1000。",
+          "Finite, non-negative seconds. Divide milliseconds by 1000 before calling."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.format.percent",
+      "ui.metric"
+    ],
+    "result": [
+      "返回至少两位小时数的 HH:MM:SS 文本，如 3661.9 得到 01:01:01。",
+      "傳回小時至少兩位的 HH:MM:SS 文字，例如 3661.9 得到 01:01:01。",
+      "Returns HH:MM:SS with at least two hour digits. For example, 3661.9 gives 01:01:01."
+    ]
+  },
+  {
+    "name": "ctx.format.percent",
+    "signature": "ctx.format.percent(value, digits?)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把有限数值乘以 100 并加上百分号，digits 为 0 至 4 的整数，默认 0。任务的 percent 已是百分数，传入前请先除以 100 并处理 null。",
+      "將有限數值乘以 100 並加上百分號，digits 為 0 至 4 的整數，預設 0。工作的 percent 已是百分數，傳入前請先除以 100 並處理 null。",
+      "Multiply a finite value by 100 and append a percent sign, with 0–4 decimal places and a default of zero. For a task’s percent field, check for null and divide by 100 first."
+    ],
+    "example": "ctx.format.percent(0.625, 1)",
+    "params": [
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "表示比例的有限数，如 0.25 表示四分之一。",
+          "表示比例的有限數，如 0.25 表示四分之一。",
+          "Finite fraction, such as 0.25 for one quarter."
+        ]
+      },
+      {
+        "name": "digits",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "小数位数，0–4 的整数，默认 0。",
+          "小數位數，0–4 的整數，預設 0。",
+          "Number of decimal places, an integer from 0 to 4. Defaults to 0."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.tasks.list",
+      "ui.progress",
+      "ui.metric"
+    ],
+    "result": [
+      "返回附带 % 的文本，保留指定的小数位。负数和超过 100% 的结果会照常显示。",
+      "傳回附帶 % 的文字，保留指定的小數位。負數與超過 100% 的結果會照常顯示。",
+      "Returns text with a % sign and the requested decimal places. Negative values and results above 100% are preserved."
+    ]
+  },
+  {
+    "name": "ctx.format.server",
+    "signature": "ctx.format.server(address)",
+    "returns": "{ host: string, port: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "将清单 servers 中的完整地址拆成主机名和端口，未注明端口时使用 25565。只解析文本，地址未列入清单时会报 server_denied。",
+      "將資訊清單 servers 中的完整位址拆成主機名稱和連接埠，未註明連接埠時使用 25565。只解析文字，位址未列入資訊清單時會回報 server_denied。",
+      "Split an exact address from the manifest’s servers list into a host and port, defaulting to 25565. This local parser reports server_denied for an unlisted address."
+    ],
+    "example": "ctx.format.server(\"play.example.com\")",
+    "params": [
+      {
+        "name": "address",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "与清单 servers 完全一致的公网地址。端口为 1–65535，省略时用 25565。IPv6 地址加方括号。",
+          "與資訊清單 servers 完全一致的公網位址。連接埠為 1–65535，省略時用 25565。IPv6 位址加方括號。",
+          "Public address exactly as listed in servers. Use brackets around IPv6 and a port from 1 to 65535, defaulting to 25565."
+        ]
+      }
+    ],
+    "errors": [
+      "server_denied"
+    ],
+    "related": [
+      "ctx.servers.status",
+      "ctx.game.join"
+    ],
+    "result": [
+      "host 为去掉方括号的主机名或 IP，port 为数字。查询或加入服务器时仍请传原始地址。",
+      "host 為去掉方括號的主機名或 IP，port 為數字。查詢或加入伺服器時仍請傳入原始位址。",
+      "The host field omits IPv6 brackets and port is a number. Keep the original address for status queries and joining."
+    ]
+  },
+  {
+    "name": "ctx.router.current",
+    "signature": "ctx.router.current()",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "读取扩展当前页面的路由名，尚未建立历史时返回 home。可据此高亮自己的导航按钮。",
+      "讀取擴充套件目前頁面的路由名稱，尚未建立歷程時傳回 home。可據此標示自己的導覽按鈕。",
+      "Read the current page key inside the extension. It defaults to home before any history exists, so you can highlight the active navigation button."
+    ],
+    "example": "ctx.router.current()",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.router.render",
+      "ctx.router.params",
+      "ctx.router.go"
+    ],
+    "result": [
+      "返回的名称就是 render 查找页面函数时使用的键。在首次导航前也可直接读取。",
+      "傳回的名稱就是 render 尋找頁面函式時使用的鍵。首次導覽前也可直接讀取。",
+      "Returns the key used by render to find the page function. Safe to read before the first navigation."
+    ]
+  },
+  {
+    "name": "ctx.router.params",
+    "signature": "ctx.router.params()",
+    "returns": "LuminaParams",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "读取打开当前扩展页面时携带的 JSON 参数对象。未传参数时返回空对象，适合用来读取详情页的项目 ID。",
+      "讀取開啟目前擴充套件頁面時附帶的 JSON 參數物件。未傳參數時傳回空物件，適合用來讀取詳細頁面的專案 ID。",
+      "Read the JSON parameter object supplied when opening the current extension page, such as a project ID. An empty object is returned when no parameters were passed."
+    ],
+    "example": "ctx.router.go(\"detail\", { id: \"harbour\" })\nctx.router.params().id",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.router.current",
+      "ctx.router.replace",
+      "ctx.router.render"
+    ],
+    "result": [
+      "结果包含当前记录的参数。读取可选字段时请处理缺失值，更新时可用 replace。",
+      "結果包含目前紀錄的參數。讀取選填欄位時請處理缺漏值，更新時可用 replace。",
+      "Returns the current route’s parameters. Handle missing properties and use replace to update the route."
+    ]
+  },
+  {
+    "name": "ctx.router.go",
+    "signature": "ctx.router.go(key, params?)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "打开扩展内部页面并保留返回路径，可附带一个 JSON 参数对象。最近 32 条路由记录保存在 ctx.state 中，和其他页面状态共用 64 KiB。",
+      "開啟擴充套件內部頁面並保留返回路徑，可附帶一個 JSON 參數物件。最近 32 筆路由紀錄儲存在 ctx.state，與其他頁面狀態共用 64 KiB。",
+      "Open a page inside the extension and keep a way back, optionally passing a JSON object. The last 32 route entries share the 64 KiB ctx.state budget with other page state."
+    ],
+    "example": "ctx.router.go(\"detail\", { id: \"harbour\" })",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "扩展页面名称。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "擴充功能的頁面名稱。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Extension page name. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "params",
+        "type": "LuminaParams",
+        "optional": true,
+        "description": [
+          "传给目标页的 JSON 键值对象，默认 {}。计入 ctx.state 的 64 KiB 总额。",
+          "傳給目標頁的 JSON 鍵值物件，預設 {}。計入 ctx.state 的 64 KiB 總額。",
+          "JSON object passed to the target page. Defaults to {} and counts toward the 64 KiB ctx.state limit."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_argument",
+      "quota_exceeded"
+    ],
+    "related": [
+      "ctx.router.render",
+      "ctx.router.back",
+      "ctx.router.replace"
+    ],
+    "result": [
+      "路由会立即更新。随后调用 render 绘制目标页，首次 go 可返回 home。",
+      "路由會立即更新。接著呼叫 render 繪製目標頁，首次 go 可返回 home。",
+      "The route changes immediately. Call render to draw it. The first go from the initial page lets the user return to home."
+    ]
+  },
+  {
+    "name": "ctx.router.replace",
+    "signature": "ctx.router.replace(key, params?)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用新页面和参数替换当前路由，保留更早的历史记录。适合在同一页面切换筛选条件，避免用户返回时逐项撤销。",
+      "以新頁面和參數取代目前路由，保留更早的歷程紀錄。適合在同一頁面切換篩選條件，讓使用者返回時無須逐項復原。",
+      "Replace the current page and its parameters while keeping earlier history. Use this for filter changes that should take only one Back action to leave."
+    ],
+    "example": "ctx.router.replace(\"library\", { filter: \"enabled\" })",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "扩展页面名称。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "擴充功能的頁面名稱。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Extension page name. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "params",
+        "type": "LuminaParams",
+        "optional": true,
+        "description": [
+          "传给目标页的 JSON 键值对象，默认 {}。计入 ctx.state 的 64 KiB 总额。",
+          "傳給目標頁的 JSON 鍵值物件，預設 {}。計入 ctx.state 的 64 KiB 總額。",
+          "JSON object passed to the target page. Defaults to {} and counts toward the 64 KiB ctx.state limit."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_argument",
+      "quota_exceeded"
+    ],
+    "related": [
+      "ctx.router.go",
+      "ctx.router.params",
+      "ctx.router.back"
+    ],
+    "result": [
+      "新参数完整替换旧参数。需要保留部分筛选条件时，请先从 params() 读取并合并。",
+      "新參數會完整取代舊參數。需要保留部分篩選條件時，請先從 params() 讀取並合併。",
+      "The new parameters replace all previous ones. Merge in fields from params() first to retain selected filters."
+    ]
+  },
+  {
+    "name": "ctx.router.back",
+    "signature": "ctx.router.back()",
+    "returns": "boolean",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "退回扩展的上一页并返回 true。没有上一页时返回 false，当前页面保持不变。",
+      "返回擴充套件的上一頁並傳回 true。沒有上一頁時傳回 false，目前頁面維持不變。",
+      "Return to the previous extension page and report true. With no earlier page, the current page stays in place and the result is false."
+    ],
+    "example": "ctx.router.go(\"detail\")\nctx.router.back()",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.router.canGoBack",
+      "ctx.router.current",
+      "ctx.router.render"
+    ],
+    "result": [
+      "成功时同时恢复上一页参数。可根据布尔结果决定是否重新绘制页面。",
+      "成功時同時還原上一頁參數。可依布林結果決定是否重新繪製頁面。",
+      "A successful return restores the previous parameters. Use the boolean to decide whether to redraw."
+    ]
+  },
+  {
+    "name": "ctx.router.canGoBack",
+    "signature": "ctx.router.canGoBack()",
+    "returns": "boolean",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "检查当前扩展是否还有上一页可返回，调用后页面保持不变。可直接用这个结果控制返回按钮是否启用。",
+      "檢查目前擴充套件是否還有上一頁可返回，呼叫後頁面維持不變。可直接用這個結果控制返回按鈕是否啟用。",
+      "Check whether the extension has a previous page without moving through the history. Use the result to enable or disable a Back button."
+    ],
+    "example": "ui.button(\"back\", \"Back\", \"secondary\", ctx.router.canGoBack())",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.router.back",
+      "ui.button"
+    ],
+    "result": [
+      "有至少两条历史记录时返回 true。调用 reset 后会返回 false。",
+      "至少有兩筆歷史紀錄時傳回 true。呼叫 reset 後會傳回 false。",
+      "Returns true with at least two history entries and false after reset."
+    ]
+  },
+  {
+    "name": "ctx.router.reset",
+    "signature": "ctx.router.reset(key?, params?)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "清除扩展内部的导航历史，只保留指定页面和参数。省略页面名时回到 home，ctx.state 中的其他字段会保留。",
+      "清除擴充套件內的導覽歷程，只保留指定頁面和參數。省略頁面名稱時回到 home，ctx.state 中的其他欄位會保留。",
+      "Clear the extension’s navigation history and keep just the specified page and parameters. The page defaults to home and other fields in ctx.state are preserved."
+    ],
+    "example": "ctx.router.reset(\"home\")",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "新起始页，默认 home。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "新起始頁，預設 home。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "New starting page, defaulting to home. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "params",
+        "type": "LuminaParams",
+        "optional": true,
+        "description": [
+          "传给目标页的 JSON 键值对象，默认 {}。计入 ctx.state 的 64 KiB 总额。",
+          "傳給目標頁的 JSON 鍵值物件，預設 {}。計入 ctx.state 的 64 KiB 總額。",
+          "JSON object passed to the target page. Defaults to {} and counts toward the 64 KiB ctx.state limit."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_argument",
+      "quota_exceeded"
+    ],
+    "related": [
+      "ctx.router.go",
+      "ctx.router.canGoBack",
+      "ctx.router.render"
+    ],
+    "result": [
+      "当前页面立即成为新的起点。back() 无法回到重置前的页面。",
+      "目前頁面立即成為新的起點。back() 無法回到重設前的頁面。",
+      "The selected page becomes the new starting point. A call to back() cannot restore the previous history."
+    ]
+  },
+  {
+    "name": "ctx.router.render",
+    "signature": "ctx.router.render(pages)",
+    "returns": "T",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按当前路由名从 pages 对象中找到页面函数，传入 ctx 和当前参数，再返回函数结果。路由没有对应函数时会报 unknown_route。",
+      "依目前路由名稱從 pages 物件找到頁面函式，傳入 ctx 和目前參數，再傳回函式結果。路由沒有對應函式時會回報 unknown_route。",
+      "Find the current route’s function in the pages object, call it with ctx and the current parameters, and return its result. A missing page function raises unknown_route."
+    ],
+    "example": "ctx.router.replace(\"detail\", { title: \"Harbour\" })\nreturn ctx.router.render({\n  detail: (page, params) => ui.page(String(params.title), [ui.text(page.locale)])\n})",
+    "params": [
+      {
+        "name": "pages",
+        "type": "Record<string, (ctx: LuminaContext, params: LuminaParams) => T>",
+        "optional": false,
+        "description": [
+          "每个键对应一个页面函数，参数依次为当前上下文和路由参数。初始页用 home。",
+          "每個鍵對應一個頁面函式，參數依序為目前的執行環境與路由參數。初始頁用 home。",
+          "Map each route key to a function taking the current context and route parameters. Use home for the initial page."
+        ]
+      }
+    ],
+    "errors": [
+      "unknown_route"
+    ],
+    "related": [
+      "ctx.router.current",
+      "ctx.router.params",
+      "ctx.router.go",
+      "ui.page"
+    ],
+    "result": [
+      "同步页面会返回页面对象，异步页面会返回 Promise。两者都可以直接从 main 返回。",
+      "同步頁面會傳回頁面物件，非同步頁面會傳回 Promise。兩者都能直接從 main 傳回。",
+      "A synchronous page yields its view and an async page yields a Promise. Both can be returned directly from main."
+    ]
+  },
+  {
+    "name": "lumina.define",
+    "signature": "lumina.define(key, factory)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "为当前扩展注册一个可复用的库，首次调用 lumina.use 时才执行同步工厂函数。每次事件最多注册 128 个库，名称不能重复，工厂函数需要返回可用的对象或函数。",
+      "為目前擴充套件註冊可重複使用的函式庫，首次呼叫 lumina.use 時才執行同步工廠函式。每次事件最多註冊 128 個函式庫，名稱不可重複，工廠函式需傳回可用的物件或函式。",
+      "Register a library in this extension using a synchronous factory that runs on first use. Register up to 128 unique libraries per event and have each factory return a usable object or function."
+    ],
+    "example": "lumina.define(\"labels\", page => ({ title: page.extension.name }))",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次事件内唯一的库名。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "本次事件內唯一的程式庫名稱。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Unique library key for this event. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "factory",
+        "type": "(ctx: LuminaContext, registry: LuminaRegistry) => T",
+        "optional": false,
+        "description": [
+          "接收当前上下文与注册表的同步函数。请返回可复用的对象或函数，不能返回 Promise。",
+          "接收目前執行環境與登錄表的同步函式。請傳回可重用的物件或函式，不能傳回 Promise。",
+          "Synchronous factory given the current context and registry. Return a reusable object or function and avoid Promises."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_registration"
+    ],
+    "related": [
+      "lumina.use",
+      "lumina.libraries"
+    ],
+    "result": [
+      "注册后可用 libraries() 检查名称。首次 use 才会检查工厂的返回值。",
+      "登錄後可用 libraries() 檢查名稱。首次 use 才會檢查工廠的回傳值。",
+      "The key appears in libraries() immediately. The first call to use checks the factory’s return value."
+    ]
+  },
+  {
+    "name": "lumina.use",
+    "signature": "lumina.use(key)",
+    "returns": "T",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按名称取得已注册的库，同一事件中重复调用会复用首次初始化的结果。请在每次事件运行的代码中注册依赖，缺失或循环引用会报错。",
+      "依名稱取得已註冊的函式庫，在同一事件中重複呼叫會沿用初次初始化的結果。請在每次事件都會執行的程式碼中註冊相依項目，缺少項目或循環參照會回報錯誤。",
+      "Get a registered library by name and reuse its initialized value throughout this event. Register dependencies in code that runs on every event, since missing or circular dependencies raise errors."
+    ],
+    "example": "lumina.define(\"labels\", page => ({ title: page.extension.name }))\nlumina.use(\"labels\").title",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已用 lumina.define 注册的库名，区分大小写。",
+          "已用 lumina.define 登錄的程式庫名稱，區分大小寫。",
+          "Case-sensitive key registered with lumina.define."
+        ]
+      }
+    ],
+    "errors": [
+      "missing_library",
+      "circular_library",
+      "invalid_registration"
+    ],
+    "related": [
+      "lumina.define",
+      "lumina.libraries"
+    ],
+    "result": [
+      "返回工厂产生的值。事件结束后缓存失效，跨事件数据请保存在 ctx.state。",
+      "傳回工廠產生的值。事件結束後快取失效，跨事件資料請保存在 ctx.state。",
+      "Returns the factory’s value. Its cache expires at the end of this event. Keep cross-event data in ctx.state."
+    ]
+  },
+  {
+    "name": "lumina.libraries",
+    "signature": "lumina.libraries()",
+    "returns": "string[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "列出本次事件中注册的库名，包含尚未初始化的库。读取列表时不会执行库的工厂函数。",
+      "列出本次事件中註冊的函式庫名稱，包含尚未初始化的函式庫。讀取清單時不會執行工廠函式。",
+      "List library names registered for the current event, including libraries that have yet to initialize. Listing names does not run their factories."
+    ],
+    "example": "lumina.define(\"labels\", () => ({ title: \"Harbour\" }))\nlumina.libraries()",
+    "params": [],
+    "errors": [],
+    "related": [
+      "lumina.define",
+      "lumina.use"
+    ],
+    "result": [
+      "返回按注册顺序排列的名称数组。可用 includes 检查可选依赖是否存在。",
+      "傳回依登錄順序排列的名稱陣列。可用 includes 檢查選用的程式庫是否存在。",
+      "Returns names in registration order. Use includes to check for an optional library."
+    ]
+  },
+  {
+    "name": "lumina.register",
+    "signature": "lumina.register(key, fn)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把一个函数注册为扩展内部的命令，方便不同页面按名称调用。每次事件最多注册 128 个命令，重复使用同一个名称会报 invalid_registration。",
+      "將一個函式註冊為擴充套件內的命令，方便不同頁面依名稱呼叫。每次事件最多註冊 128 個命令，重複使用相同名稱會回報 invalid_registration。",
+      "Register a function as a command that other pages in this extension can call by name. Each event allows up to 128 commands, and duplicate names raise invalid_registration."
+    ],
+    "example": "lumina.register(\"double\", value => value * 2)",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次事件内唯一的命令名。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "本次事件內唯一的命令名稱。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Unique command key for this event. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "fn",
+        "type": "(...args: any[]) => unknown",
+        "optional": false,
+        "description": [
+          "命令处理函数，按顺序接收 call 提供的参数，可同步或异步执行。",
+          "命令處理函式，依序接收 call 提供的參數，可同步或非同步執行。",
+          "Sync or async command handler that receives arguments in the order supplied to call."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_registration"
+    ],
+    "related": [
+      "lumina.call",
+      "lumina.commands"
+    ],
+    "result": [
+      "注册后即可用 call 执行。命令只对本次事件有效。",
+      "登錄後即可用 call 執行。命令只在本次事件中有效。",
+      "The command is immediately available through call and lasts for this event."
+    ]
+  },
+  {
+    "name": "lumina.call",
+    "signature": "lumina.call(key, ...args)",
+    "returns": "T",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把参数依次传给已注册的命令并返回执行结果，异步命令可用 await 等待。名称未注册时会报 unknown_command。",
+      "將參數依序傳給已註冊的命令並傳回執行結果，非同步命令可用 await 等待。名稱未註冊時會回報 unknown_command。",
+      "Pass arguments to a registered command and return its result. Use await for asynchronous commands, and expect unknown_command if the name is missing."
+    ],
+    "example": "lumina.register(\"double\", value => value * 2)\nlumina.call(\"double\", 7)",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已用 lumina.register 注册的命令名，区分大小写。",
+          "已用 lumina.register 登錄的命令名稱，區分大小寫。",
+          "Case-sensitive key registered with lumina.register."
+        ]
+      },
+      {
+        "name": "args",
+        "type": "any[]",
+        "optional": false,
+        "description": [
+          "按命令签名依次传入零个或多个参数。",
+          "依命令簽章順序傳入零個或多個參數。",
+          "Pass zero or more positional arguments in the order the handler expects."
+        ]
+      }
+    ],
+    "errors": [
+      "unknown_command"
+    ],
+    "related": [
+      "lumina.register",
+      "lumina.commands"
+    ],
+    "result": [
+      "原样返回命令的结果或 Promise。处理函数抛出的错误会传回调用方。",
+      "原樣傳回命令的結果或 Promise。處理函式擲出的錯誤會傳給呼叫端。",
+      "Returns the handler’s value or Promise unchanged. Handler errors propagate to the caller."
+    ]
+  },
+  {
+    "name": "lumina.commands",
+    "signature": "lumina.commands()",
+    "returns": "string[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "列出本次事件中可调用的扩展命令名称。可在调用可选功能前检查名称是否存在。",
+      "列出本次事件中可呼叫的擴充套件命令名稱。可在呼叫選用功能前檢查名稱是否存在。",
+      "List this extension’s registered command names for the current event. Check for an optional command before calling it."
+    ],
+    "example": "lumina.register(\"refreshList\", () => ctx.router.reset())\nlumina.commands().includes(\"refreshList\")",
+    "params": [],
+    "errors": [],
+    "related": [
+      "lumina.register",
+      "lumina.call"
+    ],
+    "result": [
+      "返回按注册顺序排列的名称数组。读取列表不会执行命令。",
+      "傳回依登錄順序排列的名稱陣列。讀取清單不會執行命令。",
+      "Returns command keys in registration order without executing their handlers."
+    ]
+  },
+  {
+    "name": "lumina.on",
+    "signature": "lumina.on(type, fn)",
+    "returns": "() => boolean",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "注册接收事件数据和 ctx 的监听函数，并返回可取消监听的函数。每个事件名最多绑定 32 个监听函数，若要接收自动触发的事件，请在 main 外的顶层代码中注册。",
+      "註冊接收事件資料和 ctx 的監聽函式，並傳回可取消監聽的函式。每個事件名稱最多綁定 32 個監聽函式，若要接收自動觸發的事件，請在 main 外的頂層程式碼註冊。",
+      "Register a listener that receives the event payload and ctx, and get a function that removes it. Each event name allows up to 32 listeners, and listeners for automatic events belong at the top level before main runs."
+    ],
+    "example": "const off = lumina.on(\"selected\", (value, page) => { page.state.choice = value })\nawait lumina.emit(\"selected\", \"harbour\")\noff()",
+    "params": [
+      {
+        "name": "type",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "可监听 open、action、action:按钮ID、context、refresh、tick 或自定义事件。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "可監聽 open、action、action:按鈕ID、context、refresh、tick 或自訂事件。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
+          "Use open, action, action:buttonId, context, refresh, tick or a custom event. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "fn",
+        "type": "(payload: T, ctx: LuminaContext) => unknown",
+        "optional": false,
+        "description": [
+          "先接收事件数据，再接收 ctx。T 默认为 LuminaEvent，监听函数可异步执行。",
+          "先接收事件資料，再接收 ctx。T 預設為 LuminaEvent，監聽函式可非同步執行。",
+          "Receives the payload followed by ctx. T defaults to LuminaEvent. The listener may be async."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_registration"
+    ],
+    "related": [
+      "lumina.emit",
+      "ui.button"
+    ],
+    "result": [
+      "返回取消监听的函数，成功移除时返回 true。每次事件最多注册 128 种事件名，下一次事件需重新注册。",
+      "傳回取消監聽的函式，成功移除時傳回 true。每次事件最多登錄 128 種事件名稱，下次事件需重新登錄。",
+      "Returns an unsubscribe function that reports true on removal. Up to 128 event names can be registered per run. Register again on the next run."
+    ]
+  },
+  {
+    "name": "lumina.emit",
+    "signature": "lumina.emit(type, payload?)",
+    "returns": "Promise<void>",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在当前扩展内触发事件，并按注册顺序等待每个监听函数完成。自定义事件不会获得额外的用户操作权限。",
+      "在目前擴充套件內觸發事件，並依註冊順序等待每個監聽函式完成。自訂事件不會取得額外的使用者操作權限。",
+      "Emit an event inside this extension and await its listeners in registration order. Emitting a custom event grants no additional user action privileges."
+    ],
+    "example": "lumina.on(\"selected\", (value, page) => { page.state.choice = value })\nawait lumina.emit(\"selected\", \"harbour\")",
+    "params": [
+      {
+        "name": "type",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "要通知的事件名，须与 on 监听的名称完全一致。",
+          "要通知的事件名稱，須與 on 監聽的名稱完全一致。",
+          "Event name to dispatch. Match the name used with on exactly."
+        ]
+      },
+      {
+        "name": "payload",
+        "type": "unknown",
+        "optional": true,
+        "description": [
+          "作为第一个参数传给每个监听函数的值，默认 undefined。",
+          "作為第一個參數傳給每個監聽函式的值，預設 undefined。",
+          "First argument for each listener. Defaults to undefined."
+        ]
+      }
+    ],
+    "errors": [],
+    "related": [
+      "lumina.on",
+      "lumina.call"
+    ],
+    "result": [
+      "全部监听完成或无人监听时 Promise 正常结束。若有监听函数报错，后续监听停止，Promise 拒绝。",
+      "所有監聽完成或無人監聽時 Promise 正常完成。若有監聽函式出錯，後續監聽停止，Promise 會被拒絕。",
+      "Resolves after all listeners finish or immediately if there are none. A failing listener stops dispatch and rejects the Promise."
+    ]
+  }
+]

@@ -1,0 +1,610 @@
+[
+  {
+    "name": "dataKit.search",
+    "signature": "dataKit.search(items, text, pick?)",
+    "returns": "T[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按空白分词，所有词都要命中，可分散在 pick 返回的不同字段中，忽略大小写和全角 ASCII 字符差异。最多搜索 16,384 行，每行至多 64 个字段，查询限 32 个不同词和 2,048 个 UTF-16 单元，字段文本合计限 1,048,576 个单元。",
+      "依空白分詞，所有詞都要符合，可分散在 pick 傳回的不同欄位中，忽略大小寫和全形 ASCII 字元差異。最多搜尋 16,384 列，每列至多 64 個欄位，查詢限 32 個不同詞及 2,048 個 UTF-16 單元，欄位文字合計限 1,048,576 個單元。",
+      "Match every whitespace-separated term across the fields returned by pick, ignoring case and full-width ASCII differences. Search up to 16,384 rows with 64 fields each, 32 distinct terms, 2,048 UTF-16 units in the query and 1,048,576 units in all field text combined."
+    ],
+    "example": "dataKit.search([{ name: \"Harbour\", loader: \"Fabric\" }], \"fab har\", row => [row.name, row.loader])",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "最多 16,384 项。搜索对象列表时，用 pick 指定字段。",
+          "最多 16,384 筆。搜尋物件清單時，用 pick 指定欄位。",
+          "Up to 16,384 items. Supply pick to search fields of object records."
+        ]
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "查询内容，最多 2,048 个 UTF-16 单元，按空白分隔，最多 32 个不同词。",
+          "查詢內容，最多 2,048 個 UTF-16 單元，以空白分隔，最多 32 個不同詞。",
+          "Query of up to 2,048 UTF-16 units and 32 distinct whitespace-separated terms."
+        ]
+      },
+      {
+        "name": "pick",
+        "type": "(item: T) => Field | readonly Field[]",
+        "optional": true,
+        "description": [
+          "默认直接搜索每项。可返回至多 64 个字段，支持字符串、有限数值和布尔值，null 和 undefined 视为空。",
+          "預設直接搜尋每筆資料。可傳回最多 64 個欄位，支援字串、有限數值和布林值，null 和 undefined 視為空白。",
+          "Defaults to the item itself. Return one field or up to 64 strings, finite numbers or booleans. Null and undefined count as empty."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.sortBy",
+      "dataKit.page",
+      "dataKit.select"
+    ],
+    "result": [
+      "按原顺序返回匹配项。空白查询会浅拷贝整个列表，不调用 pick。",
+      "依原順序傳回符合的項目。查詢為空白時會淺複製整份清單，不呼叫 pick。",
+      "Matches retain their original order. A blank query returns a shallow copy of the list without calling pick."
+    ]
+  },
+  {
+    "name": "dataKit.sortBy",
+    "signature": "dataKit.sortBy(items, key, direction?)",
+    "returns": "T[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按 key 函数返回的值稳定排序，默认升序 asc，传入 desc 可降序，值相等时保持原顺序，null 和 undefined 始终排在最后。最多 16,384 行，文本键忽略大小写和全角 ASCII 字符差异，合计限 1,048,576 个 UTF-16 单元。",
+      "依 key 函式傳回的值穩定排序，預設升冪 asc，傳入 desc 可改為降冪，值相等時保留原順序，null 和 undefined 一律排在最後。最多 16,384 列，文字鍵忽略大小寫及全形 ASCII 字元差異，合計限 1,048,576 個 UTF-16 單元。",
+      "Sort by the value returned by key, using asc by default or desc for descending order, keeping ties in source order and missing values last. Up to 16,384 rows are supported, with case and full-width ASCII folded for text keys totaling at most 1,048,576 UTF-16 units."
+    ],
+    "example": "dataKit.sortBy([{ bytes: 30 }, { bytes: null }, { bytes: 90 }], row => row.bytes, \"desc\")",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "待处理的列表，最多 16,384 项。",
+          "待處理的清單，最多 16,384 筆。",
+          "Input list of up to 16,384 items."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => Field",
+        "optional": false,
+        "description": [
+          "每项调用一次，返回字符串、有限数值或布尔值。null 和 undefined 表示缺失。",
+          "每筆呼叫一次，傳回字串、有限數值或布林值。null 和 undefined 代表缺值。",
+          "Called once per item. Return a string, finite number or boolean. Null and undefined are missing values."
+        ]
+      },
+      {
+        "name": "direction",
+        "type": "\"asc\" | \"desc\"",
+        "optional": true,
+        "description": [
+          "默认 asc 升序，可选 desc 降序。",
+          "預設 asc 遞增，可選 desc 遞減。",
+          "Use asc for ascending order (default) or desc for descending order."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.search",
+      "dataKit.page",
+      "dataKit.groupBy"
+    ],
+    "result": [
+      "返回新的有序列表，原列表不变。可把结果传给 page，让各页保持同一排序。",
+      "傳回新的有序清單，原清單不變。可把結果傳給 page，讓各頁維持相同排序。",
+      "Returns a sorted copy. Pass it to page to keep the ordering consistent across pages."
+    ]
+  },
+  {
+    "name": "dataKit.uniqueBy",
+    "signature": "dataKit.uniqueBy(items, key)",
+    "returns": "T[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按 key 函数返回的键去重，每个键只保留最早出现的一行，原列表保持不变。最多处理 16,384 行，键可以是字符串、有限数值或布尔值。",
+      "依 key 函式傳回的鍵移除重複項目，每個鍵只保留最早出現的一列，原清單維持不變。最多處理 16,384 列，鍵可為字串、有限數值或布林值。",
+      "Keep the first row for each key without changing the input list. Process up to 16,384 rows using strings, finite numbers or booleans as keys."
+    ],
+    "example": "dataKit.uniqueBy([{ id: \"a\", stars: 2 }, { id: \"a\", stars: 5 }], row => row.id)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "待处理的列表，最多 16,384 项。",
+          "待處理的清單，最多 16,384 筆。",
+          "Input list of up to 16,384 items."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => Key",
+        "optional": false,
+        "description": [
+          "为每项取键，返回字符串、有限数值或布尔值。",
+          "為每筆資料取鍵，傳回字串、有限數值或布林值。",
+          "Return a string, finite number or boolean as the key for each item."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.groupBy",
+      "dataKit.indexBy",
+      "dataKit.mergeBy"
+    ],
+    "result": [
+      "返回去重后的新列表，保留原记录。数字 1 和字符串 \"1\" 属于不同的键。",
+      "傳回去除重複項目的新清單，保留原始記錄。數字 1 與字串 \"1\" 是不同的鍵。",
+      "Returns a new list of the original records. The number 1 and the string \"1\" count as distinct keys."
+    ]
+  },
+  {
+    "name": "dataKit.groupBy",
+    "signature": "dataKit.groupBy(items, key)",
+    "returns": "{ key: K, items: T[] }[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按键把最多 16,384 行分组，每组包含 key 和 items，可直接用于分段显示。分组按键首次出现的顺序排列，组内保留原顺序。",
+      "依鍵將最多 16,384 列分組，每組包含 key 和 items，可直接用於分段顯示。群組依鍵首次出現的順序排列，組內保留原順序。",
+      "Group up to 16,384 rows into sections with a key and an items list. Groups appear in the order their keys first occur, and rows keep their order within each group."
+    ],
+    "example": "dataKit.groupBy([\"Atlas.jar\", \"Clouds.zip\", \"Boat.jar\"], name => name.endsWith(\".jar\") ? \"mods\" : \"packs\")",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "待处理的列表，最多 16,384 项。",
+          "待處理的清單，最多 16,384 筆。",
+          "Input list of up to 16,384 items."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => K",
+        "optional": false,
+        "description": [
+          "为每项取键，返回字符串、有限数值或布尔值。",
+          "為每筆資料取鍵，傳回字串、有限數值或布林值。",
+          "Return a string, finite number or boolean as the key for each item."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.indexBy",
+      "dataKit.sortBy",
+      "dataKit.stats"
+    ],
+    "result": [
+      "每组的 key 可作标题，items 是该组的原始记录数组。空列表返回 []。",
+      "每組的 key 可作標題，items 是該組的原始記錄陣列。空清單傳回 []。",
+      "Each group has a key for its heading and an items array of matching records. Empty input gives []."
+    ]
+  },
+  {
+    "name": "dataKit.indexBy",
+    "signature": "dataKit.indexBy(items, key)",
+    "returns": "Map<K, T>",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "为最多 16,384 行建立按唯一键查找的 Map，遇到重复键会抛出 RangeError。用 get 查找记录，未命中时返回 undefined，请将索引留在当前事件中，避免写入 JSON 状态。",
+      "為最多 16,384 列建立依唯一鍵查詢的 Map，遇到重複鍵會拋出 RangeError。用 get 查詢紀錄，找不到時傳回 undefined，請將索引留在目前事件中，避免寫入 JSON 狀態。",
+      "Build a Map for up to 16,384 rows with unique keys, raising RangeError on duplicates. Its get method returns undefined for a missing key, and the Map belongs in the current event because JSON state cannot preserve it."
+    ],
+    "example": "dataKit.indexBy([{ id: \"harbour\", name: \"Harbour\" }], row => row.id).get(\"harbour\")?.name",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "待处理的列表，最多 16,384 项。",
+          "待處理的清單，最多 16,384 筆。",
+          "Input list of up to 16,384 items."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => K",
+        "optional": false,
+        "description": [
+          "返回字符串、有限数值或布尔值，同一列表内不可重复。",
+          "傳回字串、有限數值或布林值，同一清單內不可重複。",
+          "Return a string, finite number or boolean that is unique within each list."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.uniqueBy",
+      "dataKit.groupBy",
+      "dataKit.select"
+    ],
+    "result": [
+      "返回 Map，可用 has(key) 判断是否存在，再用 get(key) 取原记录。需要保留首项时可先调用 uniqueBy。",
+      "傳回 Map，可用 has(key) 判斷是否存在，再用 get(key) 取得原始記錄。若要保留第一筆，可先呼叫 uniqueBy。",
+      "Use has(key) to check membership and get(key) to read the original item. Call uniqueBy first if the first duplicate should win."
+    ]
+  },
+  {
+    "name": "dataKit.page",
+    "signature": "dataKit.page(items, page?, size?)",
+    "returns": "{ items: T[], page: number, size: number, total: number, pages: number, hasPrev: boolean, hasNext: boolean }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "从第 1 页开始，每页默认 10 项，页码越界时自动调整到有效范围，空列表返回第 1 页且总页数为 1。每页可设 1 至 16,384 项，超大列表只复制当前页。",
+      "從第 1 頁開始，每頁預設 10 項，頁碼超出範圍時自動調整至有效範圍，空清單會傳回第 1 頁且總頁數為 1。每頁可設 1 至 16,384 項，超大清單只複製目前頁面。",
+      "Pages start at 1 with 10 rows by default, and out-of-range page numbers are clamped to a valid page. Empty lists have one empty page, and even very large source lists copy only the requested slice of 1–16,384 rows."
+    ],
+    "example": "dataKit.page([\"Harbour\", \"Garden\", \"Cove\"], 2, 2)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "要分页的列表，可以超过 16,384 项。",
+          "要分頁的清單，可以超過 16,384 筆。",
+          "List to paginate. It may contain more than 16,384 items."
+        ]
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "请求页码，须为安全整数，默认 1。超出范围时取最近的有效页。",
+          "要求的頁碼，須為安全整數，預設為 1。超出範圍時取最接近的有效頁。",
+          "Requested page as a safe integer, default 1. Out-of-range values select the nearest valid page."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页最多显示的项数，整数 1–16,384，默认 10。",
+          "每頁最多顯示的筆數，整數 1–16,384，預設為 10。",
+          "Maximum items per page, an integer from 1 to 16,384. Defaults to 10."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.search",
+      "dataKit.sortBy",
+      "dataKit.select"
+    ],
+    "result": [
+      "items 是当前页，page 和 pages 是实际页码与总页数，size 和 total 是每页上限与总项数。用 hasPrev、hasNext 控制翻页按钮。",
+      "items 是目前頁面，page 和 pages 是實際頁碼與總頁數，size 和 total 是每頁上限與總筆數。用 hasPrev、hasNext 控制翻頁按鈕。",
+      "Read items for the current page, page and pages for the page numbers, and size and total for the page limit and full count. Use hasPrev and hasNext to enable navigation."
+    ]
+  },
+  {
+    "name": "dataKit.toggle",
+    "signature": "dataKit.toggle(keys, id)",
+    "returns": "K[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "返回新的选择列表，已选 ID 会被移除，未选 ID 会追加到末尾。重复键只保留第一次出现的位置，输入和结果各限 16,384 个键。",
+      "傳回新的選取清單，已選取的 ID 會移除，未選取的 ID 會加入末尾。重複鍵只保留第一次出現的位置，輸入和結果各限 16,384 個鍵。",
+      "Return a new selection with the given ID removed if present or appended if absent. Duplicate keys keep their first position, and both input and output have a limit of 16,384 keys."
+    ],
+    "example": "dataKit.toggle([\"harbour\", \"garden\"], \"garden\")",
+    "params": [
+      {
+        "name": "keys",
+        "type": "readonly K[]",
+        "optional": false,
+        "description": [
+          "已选键列表，最多 16,384 个字符串、有限数值或布尔值。",
+          "已選鍵清單，最多 16,384 個字串、有限數值或布林值。",
+          "Up to 16,384 selected keys, each a string, finite number or boolean."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "K",
+        "optional": false,
+        "description": [
+          "要切换的键，类型应与列表中的键一致。",
+          "要切換的鍵，型別應與清單中的鍵一致。",
+          "Key to toggle. Use the same key type as the current selection."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.select",
+      "dataKit.uniqueBy"
+    ],
+    "result": [
+      "把返回的新数组保存为当前选择，再传给 select 获取对应记录。输入数组保持不变。",
+      "把傳回的新陣列儲存為目前的選取結果，再傳給 select 取得對應記錄。輸入陣列保持不變。",
+      "Store the returned array as the new selection and pass it to select to retrieve the records. The input stays unchanged."
+    ]
+  },
+  {
+    "name": "dataKit.select",
+    "signature": "dataKit.select(items, keys, key)",
+    "returns": "T[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "从 items 中取出键在选择列表 keys 里的所有行，保留原列表顺序，忽略已经失效的选择。行数和选择键数量各限 16,384。",
+      "從 items 取出鍵在選取清單 keys 中的所有列，保留原清單順序，忽略已失效的選取項目。列數和選取鍵數量各限 16,384。",
+      "Keep rows whose key appears in the selected keys, preserving source order and ignoring stale selections. The row list and key list may each contain up to 16,384 entries."
+    ],
+    "example": "dataKit.select([{ id: \"harbour\" }, { id: \"garden\" }], [\"garden\"], row => row.id)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "待处理的列表，最多 16,384 项。",
+          "待處理的清單，最多 16,384 筆。",
+          "Input list of up to 16,384 items."
+        ]
+      },
+      {
+        "name": "keys",
+        "type": "readonly K[]",
+        "optional": false,
+        "description": [
+          "已选键列表，最多 16,384 个字符串、有限数值或布尔值。",
+          "已選鍵清單，最多 16,384 個字串、有限數值或布林值。",
+          "Up to 16,384 selected keys, each a string, finite number or boolean."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => K",
+        "optional": false,
+        "description": [
+          "为每项取键，返回字符串、有限数值或布尔值。",
+          "為每筆資料取鍵，傳回字串、有限數值或布林值。",
+          "Return a string, finite number or boolean as the key for each item."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.toggle",
+      "dataKit.indexBy",
+      "dataKit.page"
+    ],
+    "result": [
+      "返回所有选中的原始记录。同一键命中多行时全部保留，选择列表里的重复键不会让同一行重复出现。",
+      "傳回所有選取的原始記錄。同一鍵符合多筆時全部保留，選取清單中的重複鍵不會使同一筆資料重複出現。",
+      "All rows sharing a selected key are included. Repeated keys in the selection never duplicate a row."
+    ]
+  },
+  {
+    "name": "dataKit.mergeBy",
+    "signature": "dataKit.mergeBy(items, updates, key)",
+    "returns": "T[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按键用 updates 中的整行替换旧记录，保留已有行的位置，并按更新顺序追加新行。两个输入列表各自的键必须唯一，输入和合并结果各限 16,384 行。",
+      "依鍵用 updates 中的整列取代舊紀錄，保留既有列的位置，並依更新順序加入新列。兩份輸入清單各自的鍵必須唯一，輸入和合併結果各限 16,384 列。",
+      "Replace matching rows in full, keeping their positions and appending new rows in update order. Each input list must have unique keys, and each input and the merged output are limited to 16,384 rows."
+    ],
+    "example": "dataKit.mergeBy([{ id: \"a\", count: 1 }], [{ id: \"a\", count: 2 }, { id: \"b\", count: 1 }], row => row.id)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "原列表，最多 16,384 项，决定已有记录的顺序。",
+          "原清單，最多 16,384 筆，決定既有記錄的順序。",
+          "Original list of up to 16,384 items. Its order sets the positions of existing records."
+        ]
+      },
+      {
+        "name": "updates",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "最多 16,384 条完整的新记录或替换记录。省略的旧字段不会自动保留。",
+          "最多 16,384 筆完整的新增或替換記錄。省略的舊欄位不會自動保留。",
+          "Up to 16,384 complete additions or replacements. Fields omitted from a replacement are discarded."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => Key",
+        "optional": false,
+        "description": [
+          "返回字符串、有限数值或布尔值，同一列表内不可重复。",
+          "傳回字串、有限數值或布林值，同一清單內不可重複。",
+          "Return a string, finite number or boolean that is unique within each list."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.diff",
+      "dataKit.indexBy",
+      "dataKit.uniqueBy"
+    ],
+    "result": [
+      "返回合并后的新列表。未出现在 updates 中的旧记录仍在，传入空更新可得到原列表的浅拷贝。",
+      "傳回合併後的新清單。未出現在 updates 中的舊記錄仍會保留，傳入空更新可取得原清單的淺複本。",
+      "The new list keeps original records absent from updates. Empty updates produce a shallow copy of the input."
+    ]
+  },
+  {
+    "name": "dataKit.diff",
+    "signature": "dataKit.diff(before, after, key, same?)",
+    "returns": "{ added: T[], removed: T[], changed: { before: T, after: T }[] }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按唯一键比较两个各不超过 16,384 行的快照，返回新增、删除和变更记录，忽略纯排序变化。默认只比较顶层字段，嵌套数据可传入 same 函数，两行等价时返回 true。",
+      "依唯一鍵比較兩份各不超過 16,384 列的快照，傳回新增、移除和變更紀錄，忽略單純的排序變化。預設只比較最上層欄位，巢狀資料可傳入 same 函式，兩列等價時傳回 true。",
+      "Compare two snapshots of up to 16,384 rows each by unique key and return additions, removals and changes, ignoring reordering. The default comparison is shallow, so provide a same function returning true for equivalent rows when comparing nested data."
+    ],
+    "example": "dataKit.diff([{ id: \"a\", online: false }], [{ id: \"a\", online: true }], row => row.id)",
+    "params": [
+      {
+        "name": "before",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "更新前的快照，最多 16,384 项。",
+          "更新前的快照，最多 16,384 筆。",
+          "Earlier snapshot, up to 16,384 items."
+        ]
+      },
+      {
+        "name": "after",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "更新后的快照，最多 16,384 项。",
+          "更新後的快照，最多 16,384 筆。",
+          "Later snapshot, up to 16,384 items."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "(item: T) => Key",
+        "optional": false,
+        "description": [
+          "返回字符串、有限数值或布尔值，同一列表内不可重复。",
+          "傳回字串、有限數值或布林值，同一清單內不可重複。",
+          "Return a string, finite number or boolean that is unique within each list."
+        ]
+      },
+      {
+        "name": "same",
+        "type": "(before: T, after: T) => boolean",
+        "optional": true,
+        "description": [
+          "判断同键的两项是否等价。默认逐个浅比较顶层字段，嵌套对象按引用比较。",
+          "判斷同鍵的兩筆資料是否等價。預設逐一淺比較頂層欄位，巢狀物件依參照比較。",
+          "Return true for equal records with the same key. The default compares top-level fields and uses identity for nested objects."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.mergeBy",
+      "dataKit.indexBy",
+      "dataKit.uniqueBy"
+    ],
+    "result": [
+      "added 和 changed 按新快照排序，removed 按旧快照排序。每个 changed 项都含 before 和 after，便于并排显示差异。",
+      "added 和 changed 依新快照排序，removed 依舊快照排序。每個 changed 項目都有 before 和 after，方便並排顯示差異。",
+      "added and changed follow the newer snapshot. removed follows the older one. Each changed entry contains before and after for a side-by-side comparison."
+    ]
+  },
+  {
+    "name": "dataKit.stats",
+    "signature": "dataKit.stats(items, pick?)",
+    "returns": "{ count: number, missing: number, min: number | null, max: number | null, total: number, average: number | null }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "一次扫描最多 1,048,576 项，统计有限数值的数量、最小值、最大值、总和与平均值，null 和 undefined 单独计入 missing。没有数值时 total 为 0，min、max 和 average 为 null。",
+      "一次掃描最多 1,048,576 項，統計有限數值的數量、最小值、最大值、總和與平均值，null 和 undefined 另計入 missing。沒有數值時 total 為 0，min、max 和 average 為 null。",
+      "Scan up to 1,048,576 entries once to count and summarize finite numbers, tracking null and undefined separately as missing. With no numbers, total is zero and min, max and average are null."
+    ],
+    "example": "dataKit.stats([{ bytes: 2048 }, { bytes: null }, { bytes: 1024 }], row => row.bytes)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "optional": false,
+        "description": [
+          "最多 1,048,576 项，支持空列表。",
+          "最多 1,048,576 筆，可使用空清單。",
+          "Up to 1,048,576 items. An empty list is valid."
+        ]
+      },
+      {
+        "name": "pick",
+        "type": "(item: T) => number | null | undefined",
+        "optional": true,
+        "description": [
+          "默认使用每项本身。返回有限数值，或用 null、undefined 标记缺失，不接受数字字符串。",
+          "預設使用每筆資料本身。傳回有限數值，或以 null、undefined 表示缺值，不接受數字字串。",
+          "Defaults to the item itself. Return a finite number or use null or undefined for missing data. Numeric strings are rejected."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "dataKit.groupBy",
+      "dataKit.select",
+      "scene.sparkline"
+    ],
+    "result": [
+      "count 只统计有效数值，missing 统计缺失项。average 用 total 除以 count，显示 min、max、average 前应先检查 count 是否为 0。",
+      "count 只統計有效數值，missing 統計缺值。average 以 total 除以 count，顯示 min、max、average 前應先檢查 count 是否為 0。",
+      "count excludes missing entries, which are counted in missing. average is total divided by count. Check count before displaying min, max or average."
+    ]
+  }
+]

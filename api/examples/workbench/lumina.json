@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "example.workbench",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "模组工作台",
+    "zh-TW": "模組工作臺",
+    "en": "Mod workbench"
+  },
+  "description": {
+    "zh-CN": "按文件名和启用状态查找当前实例的模组。复用搜索框、分页和分行动画。",
+    "zh-TW": "依檔名與啟用狀態尋找目前實例的模組。重用搜尋框、分頁與逐列動畫。",
+    "en": "Find mods by filename and status in the selected instance. Reuse native search, pagination and staggered rows."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": ["ui.scene", "instances.read", "content.read"]
+}

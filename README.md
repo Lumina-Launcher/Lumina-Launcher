@@ -18,7 +18,8 @@
   <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en">Website</a> ·
   <a href="https://jaredchou.github.io/Lumina-Launcher/?lang=en#screenshots">Demos</a> ·
   <a href="https://jaredchou.github.io/Lumina-Launcher/blueprints.html?lang=en#create">Schematics</a> ·
-  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Renders</a>
+  <a href="https://jaredchou.github.io/Lumina-Launcher/studio.html?lang=en">Renders</a> ·
+  <a href="https://jaredchou.github.io/Lumina-Launcher/api/?lang=en">Extension API</a>
 </p>
 
 <p align="center">
@@ -27,6 +28,16 @@
 </p>
 
 > **Invite-only testing on Windows 11 x64.** Lumina is free, with no ads or subscriptions. Downloads and sign-ups are closed. Anyone can try the demos in a browser.
+
+## Develop a community extension
+
+Design a home screen, build a Minecraft server dashboard or connect a self-hosted guest chat. API 1 includes native Slint templates, a manifest builder and separate guides for people and coding assistants.
+
+The SDK and examples use the MIT license. Browser previews use simulated data. Installing packages on Windows requires an API 1 build of Lumina. This developer preview does not include a launcher installer.
+
+- [Developer guide and interactive examples](https://jaredchou.github.io/Lumina-Launcher/api/?lang=en)
+- [AI development manual](api/ai/en.md)
+- [SDK and local quick start](api/README.md)
 
 ## Set up a modpack
 
@@ -83,8 +94,12 @@ The mod browser uses Modrinth. CurseForge API access is pending. You can still e
 
 ## About the project
 
-Lumina is built with Rust and Slint. This repository hosts the website, [web demos](assets/demo/) and [test data](docs/measurements/). The launcher and official extensions are closed source. You’re welcome to share the website link. Please keep invited builds private.
+Lumina is built with Rust and Slint. This repository hosts the website, web demos, measurements and extension SDK. The launcher and official extensions are closed source. You’re welcome to share the website link. Please keep invited builds private.
 
-[Repository license](LICENSE) · [Launcher and extension terms](docs/rights.md#english) · [Community extensions](docs/extensions.md#english)
+| Project files | Terms |
+| --- | --- |
+| [Web demos](assets/demo/) | [Repository license](LICENSE) |
+| [Test data](docs/measurements/) | [Launcher and extension terms](docs/rights.md#english) |
+| [Extension SDK](api/sdk/) | [Community extensions](docs/extensions.md#english) |
 
 Lumina is an independent project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.

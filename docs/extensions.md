@@ -1,67 +1,88 @@
-# Lumina · 第三方扩展
+# Lumina · Community extensions
 
-[English](#english) · [项目介绍](README.zh-CN.md) · [使用与分享](rights.md)
+| Language | Developer guide | AI manual |
+| --- | --- | --- |
+| 简体中文 | [开发者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-CN) | [AI 开发手册](../api/ai/zh-CN.md) |
+| 繁體中文 | [開發者百科](https://jaredchou.github.io/Lumina-Launcher/api/?lang=zh-TW) | [AI 開發手冊](../api/ai/zh-TW.md) |
+| English | [Developer guide](https://jaredchou.github.io/Lumina-Launcher/api/?lang=en) | [AI manual](../api/ai/en.md) |
 
 ## 简体中文
 
-**当前状态：接口规划中。** 邀请测试版的「+」页只接受指定的官方扩展。暂未发布第三方开发工具包、可运行的示例或通用安装入口。现有的官方扩展安装包不适合作为开发模板。
+**API 1 开发预览。** 可以直接在浏览器里试用示例，数据由本机模拟。桌面安装需要支持 API 1 的 Lumina。若「+」页只有官方扩展，请先使用预览。
 
-### 插件怎样与启动器协作
+### 从哪个项目开始
 
-API 是插件与启动器约定好的一组操作。比如，用户同意后，插件可以询问「当前蓝图需要哪些材料」，启动器只返回材料名称和数量等必要数据。这样，作者可以做一个材料统计工具，无须接触账户信息或了解整个启动器的内部结构。
+| 目标 | 起点 | 可以先改这里 |
+| --- | --- | --- |
+| 重新设计整个启动器主界面 | `horizon` | 主页、导航、搜索、任务和设置 |
+| 做自己的原生控件和动效 | `workbench` | 搜索、分页和分批入场时间 |
+| 查询自己的 Minecraft 服务器 | `server` | 游戏地址、公告来源和返回格式 |
+| 加好友、聊天、邀请联机 | `social` | 自建访客服务与邀请地址 |
+| 统计蓝图材料 | `materials` | 按方块来源归类、导出文本 |
 
-计划首先验证本机接口，离线也能使用。接口说明、示例和开发工具可以独立发布。启动器、官方扩展、渲染器的实现继续单独维护。公开接口所用许可会随相应文件提供。
+### 安装和退出
 
-### 设想中的第一个教程
+1. 在示例库下载扩展包，或按开发手册打包得到 `*.lumina.json`。
+2. 打开「+」→「社区扩展」→「安装社区扩展」。核对来源、权限和网络地址，确认后启用。
+3. 从顶部导航打开。整页扩展可设为主界面。点「管理」可还原首页或停用扩展。
+4. 若界面无法操作，完全退出后用 `Lumina.exe --native-ui` 启动，进入管理页停用问题扩展。
 
-**按模组整理材料清单**。以下是预期体验，暂时无法在测试版中操作。
+原生页面和整页布局由 Slint 渲染。第三方作者可以显式申请 WebView2，获准后仅在返回网页界面时加载。启动、加入游戏和敏感操作仍由启动器处理。访客服务需要自行部署，不提供官方好友账号或网络穿透。
 
-1. 玩家选中一张蓝图，在扩展菜单选择「按模组归类」。
-2. 启动器说明插件需要读取这张蓝图的材料清单。玩家拒绝后，插件拿不到数据。
-3. 玩家允许后，插件按模组汇总所需方块，启动器把结果显示成表格。
-4. 玩家选择导出时，由启动器打开保存窗口。选择取消就不会写入文件。
+SDK 与示例采用 MIT 许可，复用时保留版权与许可声明。作者可以为自己的原创作品选择许可。启动器和官方扩展保持闭源。
 
-### 开放前需要准备什么
+## 繁體中文
 
-| 文档 | 作者能查到什么 |
-| --- | --- |
-| 入门教程与最小示例 | 从创建项目、测试、打包、安装到卸载的完整过程 |
-| 扩展清单规范 | 唯一标识、作者、版本、入口、依赖、权限和许可的写法 |
-| 接口参考 | 每个操作的输入、返回结果、错误处理和取消办法 |
-| 权限与资源 | 授权与撤销、数据范围、运行时限、内存预算及异常退出 |
-| 界面规范 | 主题、简体中文与英文、键盘操作、进度和错误提示 |
-| 发布与兼容性 | 版本协商、升级、弃用周期、故障排查和反馈渠道 |
+**API 1 開發預覽。** 可在瀏覽器試用範例，資料由本機模擬。桌面安裝需要支援 API 1 的 Lumina。若「+」頁僅有官方擴充功能，請先使用預覽。
 
-作者可自行选择原创扩展的许可。发布时请标明作者、支持版本及反馈渠道，勿捆绑官方程序。详见[第三方扩展说明](licenses/community-extensions.txt)。
+### 選擇起點
+
+| 目標 | 起點 | 可以先改這裡 |
+| --- | --- | --- |
+| 重新設計整個啟動器主介面 | `horizon` | 首頁、導覽、搜尋、工作與設定 |
+| 自訂原生控制項與動畫 | `workbench` | 搜尋、分頁與進場間隔 |
+| 查詢自己的 Minecraft 伺服器 | `server` | 遊戲位址、公告來源及回傳格式 |
+| 加好友、聊天、邀請連線 | `social` | 自架訪客服務與邀請位址 |
+| 統計藍圖材料 | `materials` | 依方塊來源分類、匯出文字 |
+
+### 安裝與離開
+
+1. 從範例庫下載套件，或依開發手冊封裝成 `*.lumina.json`。
+2. 開啟「+」→「社群擴充功能」→「安裝社群擴充功能」。核對來源、權限與網路位址，確認後啟用。
+3. 從頂端導覽列開啟。整頁套件可設為主介面。按「管理」可還原首頁或停用套件。
+4. 若介面無法操作，完全結束後以 `Lumina.exe --native-ui` 啟動，再到管理頁停用問題套件。
+
+原生頁面和整頁版面由 Slint 繪製。第三方作者可明確申請 WebView2，核准後只在回傳網頁介面時載入。啟動、加入遊戲及敏感操作仍由啟動器處理。訪客服務需要自行部署，不提供官方好友帳號或網路穿透。
+
+SDK 與範例採用 MIT 授權，重用時保留著作權及授權聲明。作者可為原創作品選擇授權。啟動器與官方擴充功能維持閉源。
 
 ## English
 
-**Status — proposal.** The invite-only build accepts designated official extensions through the **+** menu. A public SDK, runnable third-party example and general installation path are still pending. The official packages are private and unsuitable as templates.
+**API 1 developer preview.** Try examples in a browser using simulated data. Installing an extension requires a Lumina build with API 1 support. If the **+** page only lists official extensions, use the preview for now.
 
-### How an extension could work
+### Choose a starting point
 
-An API is a set of operations agreed on by an extension and the launcher. For example, a player could allow an extension to request a schematic’s material list. Lumina would return only the necessary data, such as material names and counts. The author could build a reporting tool without accessing player accounts or the launcher’s internal code.
+| Goal | Template | What to edit |
+| --- | --- | --- |
+| Replace the launcher home screen | `horizon` | Navigation, search, tasks and settings |
+| Build native controls and animations | `workbench` | Search, pagination and timing |
+| Connect your Minecraft server | `server` | Game address, news origin and response format |
+| Add friends, chat and invites | `social` | Self-hosted guest service and invite address |
+| Report blueprint supplies | `materials` | Group by block namespace and export text |
 
-The first proposal is a local interface that works offline. Its documentation, examples and tools can be published separately, each with its own terms. Lumina would continue to maintain the launcher, official extensions and rendering engines privately.
+### Install and exit
 
-### Proposed first tutorial
+1. Download a package from the examples gallery or build a `*.lumina.json` file using the SDK.
+2. Open **+ → Community extensions → Install extension**. Check the source, permissions and network addresses before enabling it.
+3. Open it from the navigation bar. A full-screen extension can become your home. Choose **Manage** to reset the home screen or disable the extension.
+4. If the interface becomes unusable, quit Lumina completely. Start `Lumina.exe --native-ui` and disable the problem extension.
 
-**Group materials by mod.** This example describes the intended experience. It cannot be run in the current build.
+Slint renders native pages and layouts. Third-party authors may explicitly request WebView2. After approval it loads only when their extension returns a web view. Lumina retains control of launch, join and sensitive actions. Guest chat requires a self-hosted server. It does not provide official social identities or NAT traversal.
 
-1. A player selects a schematic and chooses **Group by mod** in the extension menu.
-2. Lumina explains the request to read this schematic’s material list. Declining leaves the extension without access.
-3. On approval, the extension groups the blocks by mod. Lumina displays the totals in a table.
-4. Lumina opens a save dialog when the player chooses to export. Canceling leaves the file system unchanged.
+The SDK and examples use the MIT license. Retain the copyright and license notices when reusing them. Authors can choose terms for their original work. The launcher and official extensions remain closed source.
 
-### Documentation planned before opening the interface
+## Files
 
-| Guide | Coverage |
-| --- | --- |
-| Getting started and a minimal example | Create, test, package, install and remove an extension |
-| Package manifest | Identifier, author, version, entry point, dependencies, permissions and license |
-| API reference | Inputs, results, errors and cancellation for each operation |
-| Permissions and resources | Consent, revocation, data scope, time and memory limits, abnormal exits |
-| Interface guidelines | Themes, Simplified Chinese and English, keyboard use, progress and errors |
-| Publishing and compatibility | Version negotiation, updates, deprecations, troubleshooting and support |
-
-Authors may choose a license for their own work. Identify the author, supported versions and feedback channel. Keep official binaries separate. See the [third-party extension policy](licenses/community-extensions.txt).
+- [SDK and examples](../api/README.md)
+- [Community extension policy](licenses/community-extensions.txt)
+- [MIT license](../api/sdk/LICENSE)

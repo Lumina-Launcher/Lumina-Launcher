@@ -1,0 +1,1045 @@
+[
+  {
+    "name": "LuminaInstance",
+    "description": [
+      "ctx.instances 返回的实例概况。切换实例时使用 id，各字段反映本次事件的状态。",
+      "ctx.instances 傳回的實例概況。切換實例時請用 id，各欄位反映這次事件的狀態。",
+      "A snapshot from ctx.instances. Use id to select an instance and read its status again on later events."
+    ],
+    "syntax": "interface LuminaInstance {\n  id: string\n  name: string\n  mcVersion: string\n  loader: string\n  running: boolean\n}",
+    "example": "({ id: \"harbour\", name: \"Harbour\", mcVersion: \"1.21.1\", loader: \"Fabric\", running: false })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "启动器中的实例标识，可传给 ctx.instances.get 或 select。",
+          "啟動器中的實例識別碼，可傳給 ctx.instances.get 或 select。",
+          "Launcher instance ID accepted by ctx.instances.get and ctx.instances.select."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "玩家看到的实例名称，可能重名。",
+          "玩家看到的實例名稱，可能重複。",
+          "Display name. Several instances may share it."
+        ]
+      },
+      {
+        "name": "mcVersion",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "此实例配置的 Minecraft 版本，如 1.21.1。",
+          "這個實例設定的 Minecraft 版本，例如 1.21.1。",
+          "Minecraft version configured for this instance, such as 1.21.1."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "加载器名称，如 Fabric。原版实例可能显示 Vanilla 或空字符串。",
+          "載入器名稱，例如 Fabric。原版實例可能顯示 Vanilla 或空字串。",
+          "Loader name, such as Fabric. A vanilla instance can report Vanilla or an empty string."
+        ]
+      },
+      {
+        "name": "running",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "为 true 时，启动器检测到该实例正在运行。",
+          "為 true 時，啟動器偵測到這個實例正在執行。",
+          "True when the launcher sees this instance running."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaContentKind",
+    "description": [
+      "ctx.content.list 要列出的内容。mods 为模组，resourcepacks 为资源包，shaderpacks 为光影包，worlds 为存档。默认选 mods。",
+      "指定 ctx.content.list 要列出的內容。mods 是模組，resourcepacks 是資源包，shaderpacks 是光影包，worlds 是存檔。預設為 mods。",
+      "Selects mods, resource packs, shader packs or saved worlds for ctx.content.list. The default is mods."
+    ],
+    "syntax": "type LuminaContentKind = \"mods\" | \"resourcepacks\" | \"shaderpacks\" | \"worlds\"",
+    "example": "\"resourcepacks\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaContent",
+    "description": [
+      "当前实例中的一个文件或目录。ctx.content.list 只提供清单信息。",
+      "目前實例中的一個檔案或目錄。ctx.content.list 只提供清單資訊。",
+      "One file or directory in the selected instance. ctx.content.list returns metadata only."
+    ],
+    "syntax": "interface LuminaContent { name: string; enabled: boolean; bytes: number | null }",
+    "example": "({ name: \"Lantern-Trails.jar.disabled\", enabled: false, bytes: 60112 })",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "文件名或目录名，保留 .disabled 后缀，不含完整路径。",
+          "檔名或目錄名稱，保留 .disabled 後綴，不含完整路徑。",
+          "File or directory name, including any .disabled suffix, without the full path."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "名称带 .disabled 后缀时为 false。为 true 也不能确认游戏已加载该项。",
+          "名稱帶有 .disabled 後綴時為 false。即使為 true，也無法確認遊戲已載入該項目。",
+          "False for a .disabled suffix. True does not guarantee that the game loaded this item."
+        ]
+      },
+      {
+        "name": "bytes",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "文件大小，单位为字节。目录为 null，统计时可跳过。",
+          "檔案大小，以位元組計。目錄為 null，加總時可略過。",
+          "File size in bytes. Directories have null size and can be skipped when adding sizes."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMaterial",
+    "description": [
+      "从蓝图材料页带入的一项材料。没有可用清单时，ctx.blueprints.materials() 返回空数组。",
+      "從藍圖材料頁帶入的一項材料。沒有可用清單時，ctx.blueprints.materials() 會傳回空陣列。",
+      "One entry from the blueprint materials page. ctx.blueprints.materials() returns an empty array when no list is available."
+    ],
+    "syntax": "interface LuminaMaterial { id: string; name: string; count: number }",
+    "example": "({ id: \"minecraft:oak_planks\", name: \"Oak planks\", count: 132 })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "材料标识，如 minecraft:oak_planks。跨语言匹配时用此字段。",
+          "材料識別碼，例如 minecraft:oak_planks。跨語言比對時請用這個欄位。",
+          "Material ID, such as minecraft:oak_planks. Use this to match entries across languages."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "蓝图材料页显示的名称。",
+          "藍圖材料頁顯示的名稱。",
+          "Name displayed on the blueprint materials page."
+        ]
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "清单中需要的数量，以单个材料为单位。",
+          "清單中的需求數量，以單個材料為單位。",
+          "Quantity required by the blueprint, counted in individual units."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaStatus",
+    "description": [
+      "ctx.servers.status 成功查询 Java 版服务器后返回的状态。查询失败时会抛出错误，请单独处理。",
+      "ctx.servers.status 成功查詢 Java 版伺服器後傳回的狀態。查詢失敗會拋出錯誤，請另外處理。",
+      "Result of a successful Java Edition status query. Handle a failed ctx.servers.status call by catching the error."
+    ],
+    "syntax": "interface LuminaStatus {\n  address: string\n  online: true\n  players: { online: number | null; max: number | null }\n  version: string\n  protocol: number | null\n  motd: string\n  latencyMs: number\n}",
+    "example": "({ address: \"play.example.com\", online: true, players: { online: 7, max: 24 }, version: \"1.21.1\", protocol: 767, motd: \"Harbour · Welcome aboard!\", latencyMs: 34 })",
+    "fields": [
+      {
+        "name": "address",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "查询时使用的服务器地址，保留清单中的端口写法。",
+          "查詢時使用的伺服器位址，保留資訊清單中的連接埠寫法。",
+          "Address used for the query, including the port if one was declared."
+        ]
+      },
+      {
+        "name": "online",
+        "type": "true",
+        "optional": false,
+        "description": [
+          "成功响应中固定为 true，不能据此判断玩家能否加入。",
+          "成功回應中固定為 true，無法據此判斷玩家能否加入。",
+          "Always true on success. A status reply does not guarantee that a player can join."
+        ]
+      },
+      {
+        "name": "players",
+        "type": "{ online: number | null; max: number | null }",
+        "optional": false,
+        "description": [
+          "online 是当前在线人数，max 是人数上限。两者都可能单独为 null，0 表示已知数值。",
+          "online 是目前在線人數，max 是人數上限。兩者都可能單獨為 null，0 表示已知數值。",
+          "online is the current player count and max is the capacity. Either can be null independently. Zero is a known count."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "服务器报告的版本文本，最多 96 个字符。缺失时为空字符串。",
+          "伺服器回報的版本文字，最多 96 個字元。缺少時為空字串。",
+          "Server version label, up to 96 characters. Empty when unavailable."
+        ]
+      },
+      {
+        "name": "protocol",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "服务器协议号。缺失或无效时为 null。",
+          "伺服器通訊協定編號。缺少或無效時為 null。",
+          "Protocol number, or null if missing or invalid."
+        ]
+      },
+      {
+        "name": "motd",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "服务器公告的纯文本，最多 512 个字符。没有可显示内容时为空字符串。",
+          "伺服器公告的純文字，最多 512 個字元。沒有可顯示內容時為空字串。",
+          "Plain-text server greeting, up to 512 characters. Empty when no text is available."
+        ]
+      },
+      {
+        "name": "latencyMs",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "查询延迟，单位为毫秒。从连接建立后发出查询时算起，到收到回包为止。",
+          "查詢延遲，以毫秒計。從連線建立後送出查詢開始，到收到回應為止。",
+          "Query latency in milliseconds, from sending the request to receiving its reply on an established connection."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPeer",
+    "description": [
+      "聊天服务中的一位访客。好友列表和消息发送者使用同一种结构。",
+      "聊天服務中的一位訪客。好友名單與訊息傳送者使用相同的結構。",
+      "A guest on the chat service. Friend lists and message senders use the same structure."
+    ],
+    "syntax": "interface LuminaPeer { id: string; name: string; online: boolean; unread?: number }",
+    "example": "({ id: \"pip\", name: \"Pip\", online: true, unread: 1 })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "服务分配的访客标识，长 1–32 个字符。添加好友或发出邀请时使用。",
+          "服務分配的訪客識別碼，長 1–32 個字元。加好友或發出邀請時使用。",
+          "Service-assigned guest ID of 1–32 characters. Use it for friend requests and invitations."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "服务显示的昵称，最多 20 个字符。",
+          "服務顯示的暱稱，最多 20 個字元。",
+          "Display name on this service, up to 20 characters."
+        ]
+      },
+      {
+        "name": "online",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "服务报告的在线状态，与 Minecraft 是否正在运行无关。",
+          "服務回報的上線狀態，與 Minecraft 是否正在執行無關。",
+          "Presence on the chat service, independent of whether Minecraft is running."
+        ]
+      },
+      {
+        "name": "unread",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "与此人的未读私信数，范围为 0–999。省略时服务未提供计数。",
+          "與這位訪客的未讀私訊數，範圍為 0–999。省略時代表服務未提供數量。",
+          "Unread direct messages from this guest, from 0 to 999. Omitted when no count is supplied."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMessage",
+    "description": [
+      "聊天快照中的一条消息。先检查 server，再决定显示联机邀请还是普通文本。",
+      "聊天快照中的一則訊息。先檢查 server，再決定顯示連線邀請或一般文字。",
+      "One chat message in a snapshot. Check server to decide whether to display a game invitation or plain text."
+    ],
+    "syntax": "interface LuminaMessage { id: string; from: LuminaPeer; text: string; at: number; server?: string }",
+    "example": "({ id: \"welcome\", from: { id: \"pip\", name: \"Pip\", online: true }, text: \"\", at: 1767225600000, server: \"play.example.com\" })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "消息标识，长 1–32 个字符，可用来去除同一频道的重复消息。",
+          "訊息識別碼，長 1–32 個字元，可用來排除同一頻道的重複訊息。",
+          "Message ID of 1–32 characters. Use it to remove duplicates within the channel."
+        ]
+      },
+      {
+        "name": "from",
+        "type": "LuminaPeer",
+        "optional": false,
+        "description": [
+          "发送者的访客资料，用 from.id 判断是否由自己发出。",
+          "傳送者的訪客資料，用 from.id 判斷是否由自己傳送。",
+          "Sender profile. Compare from.id with me.id to identify your own messages."
+        ]
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "消息正文，最多 240 个字符。联机邀请的正文可以为空。",
+          "訊息內容，最多 240 個字元。連線邀請的內容可以留空。",
+          "Message body of up to 240 characters. An invitation can have an empty body."
+        ]
+      },
+      {
+        "name": "at",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "从 Unix 纪元起算的毫秒数，可用 new Date(message.at) 转为日期。",
+          "從 Unix 紀元起算的毫秒數，可用 new Date(message.at) 轉為日期。",
+          "Milliseconds since the Unix epoch. Pass this number directly to the Date constructor."
+        ]
+      },
+      {
+        "name": "server",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "邀请中的服务器地址，普通消息可省略。提供加入按钮前，先与清单 servers 精确匹配。",
+          "邀請中的伺服器位址，一般訊息可省略。提供加入按鈕前，先與資訊清單的 servers 精確比對。",
+          "Server address in an invitation. Usually absent on text messages. Match it exactly against the manifest’s servers before offering a Join button."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSnapshot",
+    "description": [
+      "一次 snapshot 查询返回的聊天状态。好友、收到申请、发出申请和屏蔽四组共用最多 64 个互不重复的访客 ID。",
+      "一次 snapshot 查詢傳回的聊天狀態。好友、收到的邀請、送出的邀請和封鎖名單合計最多 64 個不重複的訪客 ID。",
+      "Chat state returned by snapshot. The friends, incoming, outgoing and blocked lists together hold at most 64 distinct guest IDs."
+    ],
+    "syntax": "interface LuminaSnapshot {\n  me: LuminaPeer\n  channel: string\n  rooms: string[]\n  people: LuminaPeer[]\n  friends: LuminaPeer[]\n  incoming: LuminaPeer[]\n  outgoing: LuminaPeer[]\n  blocked: LuminaPeer[]\n  messages: LuminaMessage[]\n}",
+    "example": "({ me: { id: \"guest\", name: \"Kai\", online: true }, channel: \"lobby\", rooms: [\"lobby\"], people: [], friends: [], incoming: [], outgoing: [], blocked: [], messages: [] })",
+    "fields": [
+      {
+        "name": "me",
+        "type": "LuminaPeer",
+        "optional": false,
+        "description": [
+          "本次会话对应的访客。",
+          "這次工作階段的訪客。",
+          "Guest associated with the current session."
+        ]
+      },
+      {
+        "name": "channel",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前房间 ID 或私信频道，如 dm:pip。默认房间为 lobby。",
+          "目前的房間 ID 或私訊頻道，例如 dm:pip。預設房間是 lobby。",
+          "Current room ID or direct channel such as dm:pip. The default room is lobby."
+        ]
+      },
+      {
+        "name": "rooms",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "最多 4 个互不重复的房间 ID，包含 lobby。每个 ID 最长 16 个字符。",
+          "最多 4 個不重複的房間 ID，包含 lobby。每個 ID 最長 16 個字元。",
+          "Up to four distinct room IDs, including lobby. Each ID is at most 16 characters long."
+        ]
+      },
+      {
+        "name": "people",
+        "type": "LuminaPeer[]",
+        "optional": false,
+        "description": [
+          "服务列出的可见访客，最多 64 人。用 online 判断是否在线。",
+          "服務列出的可見訪客，最多 64 人。用 online 判斷是否上線。",
+          "Up to 64 guests visible to this session. Check each online flag for presence."
+        ]
+      },
+      {
+        "name": "friends",
+        "type": "LuminaPeer[]",
+        "optional": false,
+        "description": [
+          "已成为好友的访客。私信频道名由前缀 dm: 和好友 ID 组成。",
+          "已成為好友的訪客。私訊頻道名稱由前綴 dm: 和好友 ID 組成。",
+          "Accepted friends. Prefix a friend’s ID with dm: to address a direct channel."
+        ]
+      },
+      {
+        "name": "incoming",
+        "type": "LuminaPeer[]",
+        "optional": false,
+        "description": [
+          "等待自己处理的好友申请，可用申请人的 ID 接受或拒绝。",
+          "等待自己處理的好友邀請，可用邀請人的 ID 接受或拒絕。",
+          "Pending requests you received. Use the sender’s ID to accept or decline."
+        ]
+      },
+      {
+        "name": "outgoing",
+        "type": "LuminaPeer[]",
+        "optional": false,
+        "description": [
+          "已发出、等待对方处理的好友申请。",
+          "已送出、等待對方處理的好友邀請。",
+          "Guests who have yet to respond to your friend requests."
+        ]
+      },
+      {
+        "name": "blocked",
+        "type": "LuminaPeer[]",
+        "optional": false,
+        "description": [
+          "自己屏蔽的访客，可用其 ID 解除屏蔽。",
+          "自己封鎖的訪客，可用對方的 ID 解除封鎖。",
+          "Guests you blocked. Pass their ID to unblock."
+        ]
+      },
+      {
+        "name": "messages",
+        "type": "LuminaMessage[]",
+        "optional": false,
+        "description": [
+          "当前频道中最多 24 条消息。没有可见消息时为空数组。",
+          "目前頻道中最多 24 則訊息。沒有可見訊息時為空陣列。",
+          "Up to 24 messages for the current channel. Empty when no messages are visible."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSocial",
+    "description": [
+      "声明 network 权限后，将聊天服务的 HTTPS 来源传给 ctx.social。示例假设首个来源就是该服务。创建客户端不会联网。",
+      "宣告 network 權限後，將聊天服務的 HTTPS 來源傳給 ctx.social。範例假設第一個來源就是這項服務。建立用戶端不會連網。",
+      "With network permission, pass the chat service’s declared HTTPS origin to ctx.social. The example assumes it is the first origin. Creating the client sends no requests."
+    ],
+    "syntax": "interface LuminaSocial {\n  connect(name: string): Promise<string>\n  snapshot(channel?: string): Promise<LuminaSnapshot>\n  request(id: string): Promise<void>\n  accept(id: string): Promise<void>\n  decline(id: string): Promise<void>\n  remove(id: string): Promise<void>\n  block(id: string): Promise<void>\n  unblock(id: string): Promise<void>\n  send(channel: string, text: string): Promise<void>\n  invite(id: string, server: string): Promise<void>\n  leave(): Promise<void>\n}",
+    "example": "ctx.social(ctx.extension.origins[0])",
+    "fields": []
+  },
+  {
+    "name": "LuminaProjectType",
+    "description": [
+      "Modrinth 资源类别。mod 为模组，modpack 为整合包，resourcepack 为资源包，shader 为光影包。",
+      "Modrinth 資源類別。mod 是模組，modpack 是整合包，resourcepack 是資源包，shader 是光影包。",
+      "Modrinth project category. Choose a mod, modpack, resource pack or shader pack."
+    ],
+    "syntax": "type LuminaProjectType = \"mod\" | \"modpack\" | \"resourcepack\" | \"shader\"",
+    "example": "\"mod\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaSide",
+    "description": [
+      "项目对客户端或服务端的要求。required 必需，optional 可选，unsupported 不支持，unknown 表示来源标为未知。缺失或无法识别时为 null。",
+      "專案對用戶端或伺服器端的要求。required 必要，optional 可選，unsupported 不支援，unknown 代表來源標為未知。缺少或無法辨識時為 null。",
+      "Indicates whether a project is required, optional or unsupported on the client or server. unknown is an explicit label. Missing or unrecognized values become null."
+    ],
+    "syntax": "type LuminaSide = \"required\" | \"optional\" | \"unsupported\" | \"unknown\" | null",
+    "example": "\"optional\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaProject",
+    "description": [
+      "搜索和查询项目详情时返回的资料。用户点击时，可将 id 和 type 传给 ctx.catalog.open 打开项目详情。",
+      "搜尋或查詢專案詳情時傳回的資料。使用者按下按鈕時，可將 id 和 type 傳給 ctx.catalog.open 開啟專案詳情。",
+      "Project metadata from ctx.catalog.search or ctx.catalog.project. On a user action, pass id and type to ctx.catalog.open to show native details."
+    ],
+    "syntax": "interface LuminaProject {\n  source: \"modrinth\"\n  id: string\n  slug: string\n  type: LuminaProjectType\n  title: string\n  summary: string\n  author: string | null\n  downloads: number\n  categories: string[]\n  clientSide: LuminaSide\n  serverSide: LuminaSide\n  updatedAt: string | null\n}",
+    "example": "({ source: \"modrinth\", id: \"mapDemo\", slug: \"harbour-map\", type: \"mod\", title: \"Harbour Map\", summary: \"Mark docks and trails.\", author: \"Harbour Club\", downloads: 24318, categories: [\"utility\", \"adventure\"], clientSide: \"required\", serverSide: \"optional\", updatedAt: \"2026-03-15T12:00:00Z\" })",
+    "fields": [
+      {
+        "name": "source",
+        "type": "\"modrinth\"",
+        "optional": false,
+        "description": [
+          "项目来源，当前固定为 modrinth。",
+          "專案來源，目前固定為 modrinth。",
+          "Project source. Currently always modrinth."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "项目 ID，适合传给 ctx.catalog.project、files 或 open。",
+          "專案 ID，可傳給 ctx.catalog.project、files 或 open。",
+          "Project ID accepted by ctx.catalog.project, files and open."
+        ]
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "便于阅读的项目短名，也可用于查询项目。",
+          "便於閱讀的專案短名，也可用來查詢專案。",
+          "Human-readable project identifier that also works for lookups."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": false,
+        "description": [
+          "资源类别。打开项目时传入此值可保留正确的类别。",
+          "資源類別。開啟專案時傳入這個值可保留正確的類別。",
+          "Resource type. Pass this when opening the project to select the right category."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "显示标题，最多 120 个字符。没有可用标题时使用 slug。",
+          "顯示標題，最多 120 個字元。沒有可用標題時使用 slug。",
+          "Display title of up to 120 characters. Falls back to slug."
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "纯文本简介，最多 480 个字符，可能为空。",
+          "純文字簡介，最多 480 個字元，可能為空。",
+          "Plain-text summary of up to 480 characters. May be empty."
+        ]
+      },
+      {
+        "name": "author",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "作者显示名，最多 80 个字符。没有可用名称时为 null。",
+          "作者顯示名稱，最多 80 個字元。沒有可用名稱時為 null。",
+          "Author display name, up to 80 characters or null if unavailable."
+        ]
+      },
+      {
+        "name": "downloads",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "整个项目的累计下载次数。",
+          "整個專案的累計下載次數。",
+          "Total downloads across the project."
+        ]
+      },
+      {
+        "name": "categories",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "最多 32 个不重复的分类标识，可用于显示标签。",
+          "最多 32 個不重複的分類識別碼，可用來顯示標籤。",
+          "Up to 32 distinct category IDs suitable for display as tags."
+        ]
+      },
+      {
+        "name": "clientSide",
+        "type": "LuminaSide",
+        "optional": false,
+        "description": [
+          "客户端的安装要求。缺失或无法识别时为 null。",
+          "用戶端的安裝需求。缺少或無法辨識時為 null。",
+          "Client installation requirement, or null if missing or unrecognized."
+        ]
+      },
+      {
+        "name": "serverSide",
+        "type": "LuminaSide",
+        "optional": false,
+        "description": [
+          "服务端的安装要求。缺失或无法识别时为 null。",
+          "伺服器端的安裝需求。缺少或無法辨識時為 null。",
+          "Server installation requirement, or null if missing or unrecognized."
+        ]
+      },
+      {
+        "name": "updatedAt",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "项目最近更新时间，采用 RFC 3339 格式。缺失或无效时为 null。",
+          "專案上次更新時間，採 RFC 3339 格式。缺少或無效時為 null。",
+          "Last project update as an RFC 3339 timestamp, or null if missing or invalid."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCompatibility",
+    "description": [
+      "搜索项目和列出版本通用的兼容性筛选条件。省略的字段不参与筛选，同时设置两项时必须都匹配。",
+      "搜尋專案與列出版本共用的相容性篩選條件。省略的欄位不參與篩選，同時設定兩項時必須全部符合。",
+      "Compatibility filters shared by project searches and version listings. Omit either filter to leave it unrestricted. When both are set, both must match."
+    ],
+    "syntax": "interface LuminaCompatibility { gameVersion?: string; loader?: string }",
+    "example": "({ gameVersion: \"1.21.1\", loader: \"fabric\" })",
+    "fields": [
+      {
+        "name": "gameVersion",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "Minecraft 版本，长 1–64 个字符。以英文字母或数字开头，还可用点、下划线、加号和连字符。",
+          "Minecraft 版本，長 1–64 個字元。以英文字母或數字開頭，也可含點、底線、加號和連字號。",
+          "Minecraft version of 1–64 characters. Start with an ASCII letter or digit. Dots, underscores, plus signs and hyphens may follow."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "加载器标识，如 fabric。长 1–32 个字符，以小写英文字母或数字开头，还可用下划线和连字符。",
+          "載入器識別碼，例如 fabric。長 1–32 個字元，以小寫英文字母或數字開頭，也可含底線和連字號。",
+          "Loader ID such as fabric. Use 1–32 lowercase ASCII letters or digits, with underscores and hyphens allowed after the first character."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSearch",
+    "description": [
+      "ctx.catalog.search 的第二个参数。关键词单独传入第一个参数，筛选、排序和分页都放在这里。",
+      "ctx.catalog.search 的第二個參數。關鍵字另外傳入第一個參數，篩選、排序與分頁都放在這裡。",
+      "Second argument to ctx.catalog.search. Pass the search text separately as the first argument and put filters, sorting and pagination here."
+    ],
+    "syntax": "interface LuminaSearch extends LuminaCompatibility {\n  type?: LuminaProjectType\n  categories?: string[]\n  sort?: \"relevance\" | \"downloads\" | \"follows\" | \"newest\" | \"updated\"\n  offset?: number\n  limit?: number\n}",
+    "example": "({ type: \"mod\", gameVersion: \"1.21.1\", loader: \"fabric\", categories: [\"utility\"], sort: \"downloads\", offset: 0, limit: 10 })",
+    "fields": [
+      {
+        "name": "gameVersion",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "Minecraft 版本，长 1–64 个字符。以英文字母或数字开头，还可用点、下划线、加号和连字符。",
+          "Minecraft 版本，長 1–64 個字元。以英文字母或數字開頭，也可含點、底線、加號和連字號。",
+          "Minecraft version of 1–64 characters. Start with an ASCII letter or digit. Dots, underscores, plus signs and hyphens may follow."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "加载器标识，如 fabric。长 1–32 个字符，以小写英文字母或数字开头，还可用下划线和连字符。",
+          "載入器識別碼，例如 fabric。長 1–32 個字元，以小寫英文字母或數字開頭，也可含底線和連字號。",
+          "Loader ID such as fabric. Use 1–32 lowercase ASCII letters or digits, with underscores and hyphens allowed after the first character."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": true,
+        "description": [
+          "要搜索的资源类别，默认为 mod。",
+          "要搜尋的資源類別，預設為 mod。",
+          "Resource type to search. Defaults to mod."
+        ]
+      },
+      {
+        "name": "categories",
+        "type": "string[]",
+        "optional": true,
+        "description": [
+          "最多 8 个不重复的分类标识，匹配任一即可。每个最长 48 个字符，可从 ctx.catalog.categories 获取。",
+          "最多 8 個不重複的分類識別碼，符合任一項即可。每個最長 48 個字元，可從 ctx.catalog.categories 取得。",
+          "Match any of up to eight distinct category IDs, each up to 48 characters. Get valid IDs from ctx.catalog.categories."
+        ]
+      },
+      {
+        "name": "sort",
+        "type": "\"relevance\" | \"downloads\" | \"follows\" | \"newest\" | \"updated\"",
+        "optional": true,
+        "description": [
+          "默认按相关性排序，关键词为空时改按下载量。也可按关注数、发布时间或更新时间排序。",
+          "預設依相關性排序，關鍵字為空時改依下載量。也可依關注數、發佈時間或更新時間排序。",
+          "Defaults to relevance, which uses download count for an empty query. Other choices rank by downloads, follower count, publication date or last update."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过的项目数，整数 0–10000，默认为 0。更换条件后从 0 开始。",
+          "略過的專案數，整數 0–10000，預設為 0。更換條件後從 0 開始。",
+          "Number of projects to skip. Use an integer from 0 to 10000, default 0. Reset it when filters change."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页最多返回的项目数，整数 1–20，默认为 10。",
+          "每頁最多傳回的專案數，整數 1–20，預設為 10。",
+          "Maximum projects per page. Use an integer from 1 to 20, default 10."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaResults",
+    "description": [
+      "ctx.catalog.search 返回的一页项目和分页信息。翻页时保留原来的关键词和筛选条件。",
+      "ctx.catalog.search 傳回的一頁專案與分頁資訊。翻頁時保留原來的關鍵字與篩選條件。",
+      "One page from ctx.catalog.search. Keep the original search text and filters when requesting the next page."
+    ],
+    "syntax": "interface LuminaResults { items: LuminaProject[]; total: number; offset: number; limit: number }",
+    "example": "({ items: [], total: 0, offset: 0, limit: 10 })",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaProject[]",
+        "optional": false,
+        "description": [
+          "当前页的项目，数量不超过 limit。没有结果时为空数组。",
+          "目前這頁的專案，數量不超過 limit。沒有結果時為空陣列。",
+          "Projects on this page, at most limit entries. Empty if the page has no results."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "符合条件的项目总数，包含其他页的项目。",
+          "符合條件的專案總數，包含其他頁的專案。",
+          "Total matching projects across all pages."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "当前页起点，从 0 开始。下一页通常从 offset + limit 开始，起点不能超过 10000。",
+          "目前頁面的起點，從 0 開始。下一頁通常從 offset + limit 開始，起點不能超過 10000。",
+          "Zero-based starting position. The next page usually starts at offset + limit, up to a maximum offset of 10000."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本次请求的每页上限，实际返回数量请看 items.length。",
+          "這次請求的每頁上限，實際傳回數量請看 items.length。",
+          "Requested page size. Read items.length for the actual count."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFile",
+    "description": [
+      "ctx.catalog.files 返回的单个发布版本，最多列出 32 个匹配版本。下载和安装由启动器的项目详情页处理。",
+      "ctx.catalog.files 傳回的單一發佈版本，最多列出 32 個相符版本。下載與安裝由啟動器的專案詳情頁處理。",
+      "One published version from ctx.catalog.files, which lists up to 32 matching versions. The launcher’s project page handles downloads and installation."
+    ],
+    "syntax": "interface LuminaFile {\n  id: string\n  projectId: string\n  name: string\n  version: string\n  releaseType: \"release\" | \"beta\" | \"alpha\"\n  loaders: string[]\n  gameVersions: string[]\n  bytes: number\n  downloads: number | null\n  publishedAt: string | null\n}",
+    "example": "({ id: \"mapDemo-2\", projectId: \"mapDemo\", name: \"Harbour Map · 1.21.1\", version: \"1.1.0\", releaseType: \"release\", loaders: [\"fabric\"], gameVersions: [\"1.21.1\"], bytes: 617280, downloads: 12159, publishedAt: \"2026-03-15T12:00:00Z\" })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次发布的版本 ID，用于区分同一项目的不同版本。",
+          "這次發佈的版本 ID，用來區分同一專案的不同版本。",
+          "ID of this release. Use it to distinguish versions of the same project."
+        ]
+      },
+      {
+        "name": "projectId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "所属项目的 ID。即使用短名查询，这里仍返回项目 ID。",
+          "所屬專案的 ID。即使用短名查詢，這裡仍會傳回專案 ID。",
+          "Parent project ID, even when the query used a slug."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "版本显示名，最多 120 个字符。没有可用名称时使用版本 ID。",
+          "版本顯示名稱，最多 120 個字元。沒有可用名稱時使用版本 ID。",
+          "Release name of up to 120 characters. Falls back to the version ID."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "作者填写的版本号，最多 96 个字符。缺失时使用版本 ID，格式不一定符合语义化版本规范。",
+          "作者填寫的版本號，最多 96 個字元。缺少時使用版本 ID，格式不一定符合語意化版本規範。",
+          "Author’s version label of up to 96 characters, with the version ID as a fallback. It may not follow semantic versioning."
+        ]
+      },
+      {
+        "name": "releaseType",
+        "type": "\"release\" | \"beta\" | \"alpha\"",
+        "optional": false,
+        "description": [
+          "发布阶段，release 为正式版，beta 和 alpha 为测试版。",
+          "發佈階段，release 是正式版，beta 和 alpha 是測試版。",
+          "Release stage. release is stable, while beta and alpha indicate test builds."
+        ]
+      },
+      {
+        "name": "loaders",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "该版本适用的加载器标识，最多 16 个。",
+          "這個版本適用的載入器識別碼，最多 16 個。",
+          "Up to 16 loader IDs supported by this version."
+        ]
+      },
+      {
+        "name": "gameVersions",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "兼容的 Minecraft 版本标识，最多 64 个。",
+          "相容的 Minecraft 版本識別碼，最多 64 個。",
+          "Up to 64 compatible Minecraft version IDs."
+        ]
+      },
+      {
+        "name": "bytes",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "主文件的大小，以字节计。未指定主文件时采用首个文件的大小。",
+          "主檔案的大小，以位元組計。未指定主檔案時採用第一個檔案的大小。",
+          "Primary file size in bytes. If no primary file is marked, the first file supplies the size."
+        ]
+      },
+      {
+        "name": "downloads",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "该版本的下载次数。来源未提供时为 null。",
+          "這個版本的下載次數。來源未提供時為 null。",
+          "Downloads of this version, or null when the source provides no count."
+        ]
+      },
+      {
+        "name": "publishedAt",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "版本发布时间，采用 RFC 3339 格式。缺失或无效时为 null。",
+          "版本發佈時間，採 RFC 3339 格式。缺少或無效時為 null。",
+          "Publication time as an RFC 3339 timestamp, or null if missing or invalid."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaTask",
+    "description": [
+      "ctx.tasks 提供的启动器任务快照。列表最多包含 128 项，请在下一次事件中重新读取进度。",
+      "ctx.tasks 提供的啟動器工作快照。清單最多包含 128 項，請在下一次事件中重新讀取進度。",
+      "One task from the launcher’s snapshot of up to 128 entries. Read ctx.tasks again on a later event for updated progress."
+    ],
+    "syntax": "interface LuminaTask {\n  id: string\n  title: string\n  status: \"running\" | \"completed\" | \"failed\"\n  percent: number | null\n  speed: string\n  size: string\n}",
+    "example": "({ id: \"packs\", title: \"Harbour textures\", status: \"running\", percent: 62, speed: \"4.8 MiB/s\", size: \"120 MiB\" })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "任务标识，仅在本次启动器运行期间有效。原样传给 ctx.tasks.get 或 cancel。",
+          "工作識別碼，只在這次啟動器執行期間有效。原樣傳給 ctx.tasks.get 或 cancel。",
+          "Opaque task ID valid for this launcher process. Pass it unchanged to ctx.tasks.get or cancel."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "任务显示标题，可能只显示通用名称。",
+          "工作的顯示標題，可能只顯示通用名稱。",
+          "Task title for display. A generic label may be used."
+        ]
+      },
+      {
+        "name": "status",
+        "type": "\"running\" | \"completed\" | \"failed\"",
+        "optional": false,
+        "description": [
+          "running 表示运行中，completed 表示已完成，failed 表示失败。",
+          "running 表示執行中，completed 表示已完成，failed 表示失敗。",
+          "Current state of the task. You can request cancellation only while it is running."
+        ]
+      },
+      {
+        "name": "percent",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "进度百分比，范围为 0–100，进度未知时为 null。传给 ui.progress 前先除以 100。",
+          "進度百分比，範圍為 0–100，進度未知時為 null。傳給 ui.progress 前先除以 100。",
+          "Progress from 0 to 100 percent, or null when indeterminate. Divide a known value by 100 for ui.progress."
+        ]
+      },
+      {
+        "name": "speed",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已带单位的速度文本，可能为空，可直接显示。",
+          "已含單位的速度文字，可能為空，可直接顯示。",
+          "Formatted transfer speed with units, or an empty string when unavailable."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已带单位的大小或传输量文本，可能为空。",
+          "已含單位的大小或傳輸量文字，可能為空。",
+          "Formatted size or transferred amount, including units. May be empty."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaTheme",
+    "description": [
+      "ctx.theme 是当前实际显示的配色。light 为浅色，dark 为深色，oled 为纯黑主题。跟随系统时也会返回具体配色。",
+      "ctx.theme 是目前實際顯示的配色。light 是淺色，dark 是深色，oled 是純黑佈景主題。跟隨系統時也會傳回具體配色。",
+      "ctx.theme gives the active light, dark or OLED black palette. Even when the preference is system, the value is a concrete theme."
+    ],
+    "syntax": "type LuminaTheme = \"light\" | \"dark\" | \"oled\"",
+    "example": "ctx.theme",
+    "fields": []
+  },
+  {
+    "name": "LuminaSettings",
+    "description": [
+      "ctx.settings.get() 返回启动器的偏好副本。更改偏好需要调用相应的设置方法并由用户确认。",
+      "ctx.settings.get() 會傳回啟動器偏好設定的副本。變更偏好需呼叫對應的設定方法，並由使用者確認。",
+      "Copy of launcher preferences returned by ctx.settings.get(). To change a preference, call its setter and let the user confirm."
+    ],
+    "syntax": "interface LuminaSettings {\n  theme: LuminaTheme | \"system\"\n  locale: \"zh-CN\" | \"en-US\" | \"system\"\n  adaptive: boolean\n  rememberSize: boolean\n  minimizeToTray: boolean\n}",
+    "example": "({ theme: \"system\", locale: \"system\", adaptive: true, rememberSize: true, minimizeToTray: false })",
+    "fields": [
+      {
+        "name": "theme",
+        "type": "LuminaTheme | \"system\"",
+        "optional": false,
+        "description": [
+          "主题偏好。system 表示跟随系统，当前实际配色见 ctx.theme。",
+          "佈景主題偏好。system 表示跟隨系統，目前實際配色請看 ctx.theme。",
+          "Theme preference. system follows the operating system. Read ctx.theme for the active palette."
+        ]
+      },
+      {
+        "name": "locale",
+        "type": "\"zh-CN\" | \"en-US\" | \"system\"",
+        "optional": false,
+        "description": [
+          "启动器语言偏好，可选简体中文、英语或跟随系统。扩展当前语言请读 ctx.locale。",
+          "啟動器語言偏好，可選簡體中文、英文或跟隨系統。擴充功能目前的語言請讀取 ctx.locale。",
+          "Launcher language preference for Simplified Chinese, English or the system language. Read ctx.locale for the extension language."
+        ]
+      },
+      {
+        "name": "adaptive",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "为 true 时，启动器会根据屏幕条件调整界面。",
+          "為 true 時，啟動器會依螢幕條件調整介面。",
+          "True when the launcher adjusts the interface to fit the display."
+        ]
+      },
+      {
+        "name": "rememberSize",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "为 true 时，启动器会记住窗口大小，供下次启动时使用。",
+          "為 true 時，啟動器會記住視窗大小，供下次啟動時使用。",
+          "True when the launcher remembers its window size for the next start."
+        ]
+      },
+      {
+        "name": "minimizeToTray",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "为 true 时，在支持托盘的环境中最小化或关闭窗口会将启动器收至系统托盘。",
+          "為 true 時，在支援系統匣的環境中，最小化或關閉視窗會將啟動器收至系統匣。",
+          "True when minimizing or closing the window sends the launcher to the system tray on supported systems."
+        ]
+      }
+    ]
+  }
+]

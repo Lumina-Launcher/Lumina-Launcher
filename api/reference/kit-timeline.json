@@ -1,0 +1,679 @@
+[
+  {
+    "name": "timelineKit.lane",
+    "signature": "timelineKit.lane(property, points)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "只给一个属性设置关键帧，适合把位移、旋转和淡入分别安排在不同时间。",
+      "只為一個屬性設定關鍵影格，適合將位移、旋轉和淡入分別安排在不同時間。",
+      "Build a track for one property so movement, rotation and fading can follow independent schedules."
+    ],
+    "example": "timelineKit.lane(\"opacity\", [[0, 0], [240, 1]])",
+    "params": [
+      {
+        "name": "property",
+        "type": "keyof LuminaPose",
+        "optional": false,
+        "description": [
+          "选择 dx（±1920）、dy（±1200）、顺时针角度 angle（±3600°）、缩放 scale（0.01–3）或不透明度 opacity（0–1）。",
+          "選擇 dx（±1920）、dy（±1200）、順時針角度 angle（±3600°）、縮放 scale（0.01–3）或不透明度 opacity（0–1）。",
+          "Choose dx (±1920), dy (±1200), clockwise angle (±3600°), scale (0.01–3) or opacity (0–1)."
+        ]
+      },
+      {
+        "name": "points",
+        "type": "readonly (readonly [number, number])[]",
+        "optional": false,
+        "description": [
+          "1–64 组 [时间, 值]，时间为严格递增的 0–10000 整数毫秒。",
+          "1–64 組 [時間, 值]，時間為嚴格遞增的 0–10000 整數毫秒。",
+          "Supply 1–64 [time, value] pairs, with time in strictly increasing integer milliseconds from 0 to 10000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.overlay",
+      "timelineKit.warp",
+      "scene.frame"
+    ],
+    "result": [
+      "每个时间点生成一帧，未选属性使用默认值。示例在 240 毫秒内从完全透明变为不透明。",
+      "每個時間點產生一格，未選屬性保持預設值。範例在 240 毫秒內從完全透明變為不透明。",
+      "Produces one frame per point with neutral values for the other properties. The example fades in over 240 ms."
+    ]
+  },
+  {
+    "name": "timelineKit.overlay",
+    "signature": "timelineKit.overlay(tracks)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把多条轨道叠到同一图层。位移和角度相加，缩放和不透明度相乘。",
+      "將多條軌道疊加到同一圖層。位移與角度相加，縮放與不透明度相乘。",
+      "Combine several tracks on one layer. Translations and angles add, while scale and opacity multiply."
+    ],
+    "example": "timelineKit.overlay([[{ at: 0, dy: 24 }, { at: 400, dy: 0 }], [{ at: 0, opacity: 0 }, { at: 160, opacity: 1 }]])",
+    "params": [
+      {
+        "name": "tracks",
+        "type": "readonly TimelineKitTrack[]",
+        "optional": false,
+        "description": [
+          "1–16 条轨道，每条 1–64 帧。各自的 at 为严格递增的 0–10000 整数毫秒。首帧前与末帧后保持端点值。",
+          "1–16 條軌道，每條 1–64 格。各自的 at 為嚴格遞增的 0–10000 整數毫秒。首格前與末格後保持端點值。",
+          "Pass 1–16 tracks of 1–64 frames each. Use increasing integer at times within 0–10000 ms per track. Endpoints hold outside their time ranges."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.lane",
+      "timelineKit.blend",
+      "timelineKit.simplify",
+      "timelineKit.apply"
+    ],
+    "result": [
+      "保留全部时间点。缩放或不透明度的中点插值误差大于 0.001 时会补帧。结果超过 64 帧或数值越界会报错。",
+      "保留所有時間點。縮放或不透明度的中點內插誤差大於 0.001 時會補格。結果超過 64 格或數值超出範圍會報錯。",
+      "Keeps all key times. Adds samples if midpoint interpolation differs by more than 0.001 in scale or opacity. Rejects out-of-range poses or more than 64 frames."
+    ]
+  },
+  {
+    "name": "timelineKit.blend",
+    "signature": "timelineKit.blend(first, second, weight)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按固定比例混合两种运动方案。各属性在两条轨道的全部时间点上分别做线性插值。",
+      "依固定比例混合兩種運動方案。各屬性會在兩條軌道的所有時間點分別做線性內插。",
+      "Mix two motion designs at a fixed weight by interpolating each property at every key time from either track."
+    ],
+    "example": "timelineKit.blend([{ at: 0, dx: 10 }], [{ at: 0, dx: 50 }], 0.25)",
+    "params": [
+      {
+        "name": "first",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "第一条轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "第一條軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "First track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "second",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "第二条轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "第二條軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Second track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "第二条轨道的权重，0 取第一条，1 取第二条，0.5 取两者平均。",
+          "第二條軌道的權重，0 取第一條，1 取第二條，0.5 取兩者平均。",
+          "Weight of the second track, from 0 for the first to 1 for the second. Use 0.5 for their average."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.overlay",
+      "timelineKit.sampleAt",
+      "curveKit.mix"
+    ],
+    "result": [
+      "返回最多 64 帧，角度按数值插值并保留整圈旋转。示例的 dx 为 20。",
+      "傳回最多 64 格，角度以數值內插並保留整圈旋轉。範例的 dx 為 20。",
+      "Returns up to 64 frames. Angles interpolate numerically to retain full turns. The example gives dx equal to 20."
+    ]
+  },
+  {
+    "name": "timelineKit.slice",
+    "signature": "timelineKit.slice(frames, start, end)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "截取一段动画并将起点移到 0 毫秒。窗口边界按原轨道插值，超过原范围时保持最近端点。",
+      "擷取一段動畫並將起點移到 0 毫秒。區間邊界依原軌道內插，超出原範圍時保持最近端點。",
+      "Extract a window starting at zero. Interpolate its edges and hold the nearest endpoint outside the original range."
+    ],
+    "example": "timelineKit.slice([{ at: 0, dx: 0 }, { at: 400, dx: 80 }], 100, 300)",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "窗口起点，0–9999 的整数毫秒。",
+          "區間起點，0–9999 的整數毫秒。",
+          "Window start in integer milliseconds from 0 to 9999."
+        ]
+      },
+      {
+        "name": "end",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "窗口终点，须晚于 start，最多 10000 整数毫秒。",
+          "區間終點，須晚於 start，最多 10000 整數毫秒。",
+          "Window end in integer milliseconds, after start and at most 10000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.sampleAt",
+      "timelineKit.hold",
+      "timelineKit.bridge",
+      "scene.retime"
+    ],
+    "result": [
+      "保留内部帧，连同两个边界最多 64 帧。示例的新轨道长 200 毫秒，dx 从 20 变到 60。",
+      "保留區間內的影格，連同兩個邊界最多 64 格。範例的新軌道長 200 毫秒，dx 從 20 變到 60。",
+      "Keeps interior frames with both edges, up to 64 frames total. The example moves dx from 20 to 60 over 200 ms."
+    ]
+  },
+  {
+    "name": "timelineKit.hold",
+    "signature": "timelineKit.hold(frames, at, duration)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在指定时刻定格，停顿后从同一姿态继续。原有运动段的速度和时长保持不变。",
+      "在指定時刻定格，停頓後從同一姿態繼續。原有運動段的速度與時長保持不變。",
+      "Pause at a chosen moment, then resume from that pose while preserving the duration and speed of the original motion."
+    ],
+    "example": "timelineKit.hold([{ at: 0, dy: 30 }, { at: 300, dy: 0 }], 100, 80)",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "at",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "开始停顿的整数毫秒，可取首帧到末帧之间的任意时刻，含端点。",
+          "開始停頓的整數毫秒，可取首格到末格之間的任何時刻，含端點。",
+          "Integer millisecond position to pause at, from the first through the last frame inclusive."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "停顿时长，正整数毫秒。顺延后的末帧不能超过 10000 毫秒。",
+          "停頓時長，正整數毫秒。順延後的末格不得超過 10000 毫秒。",
+          "Pause duration in positive integer milliseconds. The shifted end must stay within 10000 ms."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.slice",
+      "timelineKit.bridge",
+      "scene.delay"
+    ],
+    "result": [
+      "在已有关键帧上停顿会增加 1 帧，在两帧之间会增加 2 帧，合计最多 64 帧。示例在 dy 为 20 时停顿 80 毫秒。",
+      "在現有關鍵影格上停頓會增加 1 格，在兩格之間會增加 2 格，合計最多 64 格。範例在 dy 為 20 時停頓 80 毫秒。",
+      "Adds one frame at an existing key or two between keys, up to 64 total. The example holds dy at 20 for 80 ms."
+    ]
+  },
+  {
+    "name": "timelineKit.bridge",
+    "signature": "timelineKit.bridge(first, second, gap)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用一段线性过渡衔接首尾姿态不同的两条轨道。第二条的首帧移到第一条结束后的 gap 毫秒。",
+      "用一段線性過渡銜接首尾姿態不同的兩條軌道。第二條的首格移到第一條結束後的 gap 毫秒。",
+      "Connect tracks whose endpoint poses differ. A linear transition places the first key of the second track gap ms after the first track ends."
+    ],
+    "example": "timelineKit.bridge([{ at: 100, dx: 10 }], [{ at: 0, dx: 60 }, { at: 120, dx: 90 }], 80)",
+    "params": [
+      {
+        "name": "first",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "第一条轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "第一條軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "First track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "second",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "第二条轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "第二條軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Second track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "线性过渡的时长，1–10000 整数毫秒。两段加过渡的末帧不得晚于 10000 毫秒。",
+          "線性過渡的時長，1–10000 整數毫秒。兩段加上過渡的末格不得晚於 10000 毫秒。",
+          "Linear transition duration of 1–10000 integer milliseconds. The combined track must finish by 10000 ms."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.slice",
+      "timelineKit.hold",
+      "scene.sequence"
+    ],
+    "result": [
+      "保留两条轨道内部的间隔，总计最多 64 帧。示例的时间点依次为 100、180、300 毫秒。",
+      "保留兩條軌道內部的間隔，總計最多 64 格。範例的時間點依序為 100、180、300 毫秒。",
+      "Keeps the spacing within each track, with up to 64 frames overall. The example produces keys at 100, 180 and 300 ms."
+    ]
+  },
+  {
+    "name": "timelineKit.warp",
+    "signature": "timelineKit.warp(frames, easing, steps?)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "对已有多帧轨道重新安排进度，至少需要两帧。只在生成轨道时执行缓动函数。",
+      "重新安排既有多格軌道的進度，至少需要兩格。只在產生軌道時執行緩動函式。",
+      "Remap progress over an existing track of at least two frames. The easing function runs only when generating the track."
+    ],
+    "example": "timelineKit.warp([{ at: 0, angle: 0 }, { at: 400, angle: 180 }], t => t * t, 4)",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "easing",
+        "type": "(progress: number) => number",
+        "optional": false,
+        "description": [
+          "输入为 0–1 的时间进度，返回 0–1 的采样位置。若要保留端点，请让 0 和 1 分别返回自身。",
+          "輸入為 0–1 的時間進度，傳回 0–1 的取樣位置。若要保留端點，請讓 0 和 1 分別傳回自身。",
+          "Map time progress in 0–1 to a source position in 0–1. Return 0 and 1 at the ends to preserve the endpoint poses."
+        ]
+      },
+      {
+        "name": "steps",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "采样区间数，整数 1–63，不能超过源轨道首尾间隔的毫秒数。默认取 12 和间隔毫秒数中的较小值。",
+          "取樣區間數，整數 1–63，不能超過來源軌道首尾間隔的毫秒數。預設取 12 和間隔毫秒數中的較小值。",
+          "Interval count, an integer from 1 to 63, capped at the source span in milliseconds. Defaults to the smaller of 12 and the span."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.lane",
+      "timelineKit.sampleAt",
+      "curveKit.cubicBezier",
+      "scene.sample"
+    ],
+    "result": [
+      "首尾时刻保持不变，生成 steps + 1 帧。中间转折会被重新采样，示例在 200 毫秒处旋转到 45°。",
+      "首尾時刻保持不變，產生 steps + 1 格。中間轉折會重新取樣，範例在 200 毫秒處旋轉到 45°。",
+      "Keeps start and end times and produces steps + 1 frames. Interior turns are resampled. The example reaches 45° at 200 ms."
+    ]
+  },
+  {
+    "name": "timelineKit.sampleAt",
+    "signature": "timelineKit.sampleAt(frames, times)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "仅在指定时刻抽取关键帧，适合按节拍重新采样或生成单帧预览。",
+      "僅在指定時刻擷取關鍵影格，適合依節拍重新取樣或產生單格預覽。",
+      "Extract frames at chosen times to follow a beat or create a single-pose preview."
+    ],
+    "example": "timelineKit.sampleAt([{ at: 40, dx: 0 }, { at: 240, dx: 100 }], [0, 140, 300])",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "times",
+        "type": "readonly number[]",
+        "optional": false,
+        "description": [
+          "1–64 个严格递增的绝对时刻，单位为整数毫秒，范围 0–10000。",
+          "1–64 個嚴格遞增的絕對時刻，單位為整數毫秒，範圍 0–10000。",
+          "Choose 1–64 strictly increasing absolute timestamps in integer milliseconds from 0 to 10000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.simplify",
+      "timelineKit.slice",
+      "scene.at"
+    ],
+    "result": [
+      "保留指定时刻，源范围外取最近端点。示例的三个 dx 依次为 0、50、100。",
+      "保留指定時刻，來源範圍外取最近端點。範例的三個 dx 依序為 0、50、100。",
+      "Retains the requested times and holds the nearest endpoint outside the track. The example yields dx values of 0, 50 and 100."
+    ]
+  },
+  {
+    "name": "timelineKit.simplify",
+    "signature": "timelineKit.simplify(frames, tolerance?)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在保留首尾帧的前提下移除多余关键帧。可以先简化每条子轨道，再叠加到同一图层。",
+      "保留首尾格並移除多餘的關鍵影格。可以先簡化各條子軌道，再疊加到同一圖層。",
+      "Remove redundant keys while retaining the first and last frames. Simplify individual tracks before combining them on a layer."
+    ],
+    "example": "timelineKit.simplify([{ at: 0, dx: 0 }, { at: 100, dx: 50.2 }, { at: 200, dx: 100 }], { dx: 0.25 })",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "tolerance",
+        "type": "LuminaPose",
+        "optional": true,
+        "description": [
+          "各项允许的绝对误差，dx、dy 用场景坐标，angle 用度数，scale 和 opacity 用原始数值。各项须为非负有限数，省略时为 0。",
+          "各項允許的絕對誤差，dx、dy 用場景座標，angle 用度數，scale 和 opacity 用原始數值。各項須為非負有限數，省略時為 0。",
+          "Absolute error allowed for dx and dy in scene units, angle in degrees and scale and opacity in their own units. Each limit is finite, non-negative and defaults to 0."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.overlay",
+      "timelineKit.sampleAt",
+      "timelineKit.cascade"
+    ],
+    "result": [
+      "在原有时间点检查各属性的线性插值误差。示例允许 dx 偏差 0.25，因此只剩首尾两帧。",
+      "在原有時間點檢查各屬性的線性內插誤差。範例允許 dx 偏差 0.25，因此只剩首尾兩格。",
+      "Checks the linear interpolation error of each property at the original key times. The example allows 0.25 of horizontal error and keeps only the endpoints."
+    ]
+  },
+  {
+    "name": "timelineKit.pivot",
+    "signature": "timelineKit.pivot(frames, x, y)",
+    "returns": "LuminaFrame[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "通过补偿位移改变旋转和缩放的支点。例如让宽 80 的图形绕左边中点旋转。",
+      "透過補償位移改變旋轉與縮放的支點。例如讓寬 80 的圖形繞左側中點旋轉。",
+      "Shift the pivot for rotation and scaling by compensating translation. The example rotates an 80-unit shape about the middle of its left edge."
+    ],
+    "example": "timelineKit.pivot([{ at: 0, angle: 0 }, { at: 300, angle: 90 }], -40, 0)",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "支点相对图层中心的横向偏移，向右为正，范围 ±1920 个场景单位。",
+          "支點相對圖層中心的水平位移，向右為正，範圍 ±1920 個場景單位。",
+          "Horizontal pivot offset from the layer center in scene units, positive right, within ±1920."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "支点相对图层中心的纵向偏移，向下为正，范围 ±1200 个场景单位。",
+          "支點相對圖層中心的垂直位移，向下為正，範圍 ±1200 個場景單位。",
+          "Vertical pivot offset from the layer center in scene units, positive down, within ±1200."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.lane",
+      "timelineKit.apply",
+      "scene.rotate"
+    ],
+    "result": [
+      "偏离中心时每段最多转 15°，段内位置为线性近似。毫秒数不足、位移越界或超过 64 帧会报错。",
+      "偏離中心時每段最多轉 15°，段內位置為線性近似。毫秒數不足、位移超出範圍或超過 64 格會報錯。",
+      "For an off-center pivot each segment turns at most 15°. In-between positions are linear approximations. Insufficient time, displacement overflow or over 64 frames causes an error."
+    ]
+  },
+  {
+    "name": "timelineKit.cascade",
+    "signature": "timelineKit.cascade(frames, count, gap, order?)",
+    "returns": "LuminaFrame[][]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "为一组图层生成错开时间的独立轨道。可以从中间或两端同时起步。",
+      "為一組圖層產生錯開時間的獨立軌道。可以從中間或兩端同時起步。",
+      "Create independent time-shifted tracks for a group of layers, including center-out and edge-in orders."
+    ],
+    "example": "timelineKit.cascade([{ at: 0, opacity: 0 }, { at: 300, opacity: 1 }], 3, 70, \"center\")",
+    "params": [
+      {
+        "name": "frames",
+        "type": "TimelineKitTrack",
+        "optional": false,
+        "description": [
+          "源轨道。1–64 帧，at 为严格递增的 0–10000 整数毫秒。省略的 dx、dy、angle 为 0，scale、opacity 为 1。",
+          "來源軌道。1–64 格，at 為嚴格遞增的 0–10000 整數毫秒。省略的 dx、dy、angle 為 0，scale、opacity 為 1。",
+          "Source track. Use 1–64 frames with strictly increasing integer at times from 0 to 10000 ms. Omitted dx, dy and angle default to 0, scale and opacity to 1."
+        ]
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "需要的图层数，整数 1–192。总帧数不能超过 768。",
+          "需要的圖層數，整數 1–192。總影格數不得超過 768。",
+          "Layer count, an integer from 1 to 192. All copies together must fit 768 frames."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "相邻批次的间隔，0–10000 整数毫秒。最晚的末帧不能超过 10000 毫秒。",
+          "相鄰批次的間隔，0–10000 整數毫秒。最晚的末格不得超過 10000 毫秒。",
+          "Integer delay between successive groups, 0–10000 ms. The last copy must end by 10000 ms."
+        ]
+      },
+      {
+        "name": "order",
+        "type": "TimelineKitOrder",
+        "optional": true,
+        "description": [
+          "forward（默认）顺序，reverse 逆序，center 从中间向两边，edges 从两边向中间。对称位置同时开始。",
+          "forward（預設）依序，reverse 反向，center 從中間向兩邊，edges 從兩邊向中間。對稱位置同時開始。",
+          "Use forward (default), reverse, center for middle-out or edges for outside-in. Symmetric orders start matching pairs together."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "timelineKit.apply",
+      "timelineKit.simplify",
+      "scene.stagger"
+    ],
+    "result": [
+      "返回顺序始终对应图层顺序。示例的三个起始时刻为 70、0、70 毫秒，可直接传给 apply。",
+      "傳回順序一律對應圖層順序。範例的三個起始時刻為 70、0、70 毫秒，可直接傳給 apply。",
+      "Results stay in layer order. The example starts at 70, 0 and 70 ms, ready to pass to apply."
+    ]
+  },
+  {
+    "name": "timelineKit.apply",
+    "signature": "timelineKit.apply(layers, tracks, reduced?)",
+    "returns": "LuminaLayer[]",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "将各条轨道与对应图层原有的动作叠加。传入的图层和关键帧均保持不变。",
+      "將各條軌道與對應圖層原有的動作疊加。傳入的圖層和關鍵影格都保持不變。",
+      "Overlay each track onto the motion already attached to its layer. Source layers and frames stay unchanged."
+    ],
+    "example": "timelineKit.apply([scene.box(20, 20, 80, 40)], [[{ at: 0, opacity: 0 }, { at: 240, opacity: 1 }]], ctx.motion.reduced)",
+    "params": [
+      {
+        "name": "layers",
+        "type": "LuminaLayers",
+        "optional": false,
+        "description": [
+          "原生图层或嵌套分组，展开后需有 1–192 层。只有图形和图片可带非零角度。",
+          "原生圖層或巢狀群組，展開後須有 1–192 層。只有圖形與圖片可帶非零角度。",
+          "Pass native layers or nested groups with 1–192 layers after flattening. Only shapes and images accept nonzero angles."
+        ]
+      },
+      {
+        "name": "tracks",
+        "type": "readonly TimelineKitTrack[]",
+        "optional": false,
+        "description": [
+          "按展开顺序为每层传入一条轨道。合成后每层最多 64 帧，返回的图层合计最多 768 帧。",
+          "依展開順序為每層傳入一條軌道。合成後每層最多 64 格，傳回的圖層合計最多 768 格。",
+          "Supply one track per flattened layer in order. Composed tracks allow 64 frames per layer and the returned layers allow 768 in total."
+        ]
+      },
+      {
+        "name": "reduced",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "传入 ctx.motion.reduced 以跟随系统。默认 false。设为 true 时每层只保留末帧姿态，时间改为 0。",
+          "傳入 ctx.motion.reduced 以跟隨系統。預設 false。設為 true 時每層只保留末格姿態，時間改為 0。",
+          "Pass ctx.motion.reduced for the system preference. Defaults to false. Set true to retain just the last pose of each layer at 0 ms."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError",
+      "permission_denied",
+      "invalid_argument",
+      "too_large",
+      "invalid_id",
+      "missing_asset"
+    ],
+    "related": [
+      "timelineKit.cascade",
+      "timelineKit.overlay",
+      "scene.group",
+      "ui.scene"
+    ],
+    "result": [
+      "返回可用于 ui.scene 的新图层数组。图层与轨道数量不等、控件旋转或超出预算时会报错。",
+      "傳回可用於 ui.scene 的新圖層陣列。圖層與軌道數量不相符、控制項旋轉或超出預算時會報錯。",
+      "Returns new layers for ui.scene. A layer count mismatch, rotating a control or exceeding the frame budget raises an error."
+    ]
+  }
+]

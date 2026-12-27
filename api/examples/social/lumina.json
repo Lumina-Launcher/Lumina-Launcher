@@ -1,0 +1,21 @@
+{
+  "api": 1,
+  "id": "example.social",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "伙伴大厅",
+    "zh-TW": "夥伴大廳",
+    "en": "Party lounge"
+  },
+  "description": {
+    "zh-CN": "使用服主自建的访客服务加好友、聊天和邀请联机。示例地址需替换。",
+    "zh-TW": "透過服主自架的訪客服務加好友、聊天和邀請連線。請替換範例網址。",
+    "en": "Meet players, chat and invite friends on your own guest service. Replace the sample addresses before use."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": ["network", "game.join"],
+  "origins": ["https://social.example.com"],
+  "servers": ["play.example.com"],
+  "refreshMs": 8000
+}

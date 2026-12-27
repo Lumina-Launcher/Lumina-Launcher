@@ -7,7 +7,13 @@ Lumina Third-Party Extension Policy
 
 可以如实说明与 Lumina 的兼容关系。不得冒充官方或暗示获得官方认证、支持或担保。除法律另有规定或获得另行授权外，不得使用官方标志，也不得随扩展分发启动器、官方扩展、内部实现代码或其他受保护的素材。
 
-当前邀请测试版仅支持指定的官方扩展，尚未开放通用第三方安装接口。此说明不代表已发布开发工具包，也未授予内部接口实现的使用或分发许可。未来公开的开发工具、接口文档和示例以各自随附的许可为准。
+公开的 SDK、接口与类型数据、模板和示例代码采用 MIT 许可。完整文件范围见公开仓库根目录的 LICENSE。复用或发布其中的实质性部分时，请保留随附的版权及许可声明。仅安装明确支持 API 1 的启动器版本才可使用社区包。启动器与官方扩展的内部实现仍然闭源。
+
+繁體中文
+
+歡迎獨立製作與 Lumina 相容的擴充功能。作者可自行決定原創作品的授權及是否公開原始碼。請標明作者、適用版本與回報方式。可如實說明相容性，請勿冒充官方、暗示官方認證或在未獲授權時使用官方標誌、散發官方程式及受保護的素材。
+
+公開的 SDK、介面與型別資料、範本及範例程式碼採用 MIT 授權。完整檔案範圍見公開儲存庫根目錄的 LICENSE。重用或發佈其中的重要部分時，請保留隨附的著作權及授權聲明。安裝社群套件需要支援 API 1 的啟動器版本。啟動器和官方擴充功能的內部實作仍然閉源。
 
 English
 
@@ -15,4 +21,4 @@ We welcome independently developed extensions compatible with Lumina. Authors ma
 
 You may accurately describe compatibility with Lumina. Do not impersonate Lumina or imply official certification, support, or endorsement. Unless permitted by law or separately authorized, do not use official logos or distribute the launcher, official extensions, internal implementation code, or other protected assets with your extension.
 
-The current invite-only build accepts designated official extensions only. It has no general third-party installation interface yet. This policy does not announce an SDK or license the internal implementation. Any future public developer tools, interface documentation, and examples will carry their own terms.
+The SDK, API and type data, templates and code examples use the MIT license. The public repository’s root LICENSE lists the covered files. Include the supplied copyright and permission notice when reusing or distributing substantial portions. Installing community packages requires a launcher build with API 1 support. Launcher internals and official extensions remain closed source.

@@ -1,0 +1,1201 @@
+[
+  {
+    "name": "ctx.instances.current",
+    "signature": "ctx.instances.current()",
+    "returns": "LuminaInstance | null",
+    "permission": "instances.read",
+    "gesture": false,
+    "description": [
+      "读取当前选中的游戏实例，包括名称、Minecraft 版本、加载器和运行状态。没有选中实例或当前列表中找不到它时返回 null。",
+      "讀取目前選取的遊戲實例，包括名稱、Minecraft 版本、載入器和執行狀態。未選取實例或目前清單中找不到它時傳回 null。",
+      "Read the selected game instance, including its name, Minecraft version, loader and running state. Returns null if nothing is selected or the instance is missing from the current list."
+    ],
+    "example": "ctx.instances.current()?.name",
+    "params": [],
+    "errors": [
+      "permission_denied",
+      "read_error",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.list",
+      "ctx.instances.select",
+      "ctx.game.launch"
+    ],
+    "result": [
+      "先检查结果是否为 null。可用 id 关联实例，读取 mcVersion 和 loader 显示版本，原版的 loader 为 Vanilla。",
+      "請先檢查結果是否為 null。可用 id 識別實例，讀取 mcVersion 和 loader 顯示版本，原版的 loader 為 Vanilla。",
+      "Check for null first. Identify the instance by id and display mcVersion and loader. Vanilla installations use Vanilla as the loader."
+    ]
+  },
+  {
+    "name": "ctx.instances.list",
+    "signature": "ctx.instances.list()",
+    "returns": "LuminaInstance[]",
+    "permission": "instances.read",
+    "gesture": false,
+    "description": [
+      "列出本次事件可见的游戏实例，每项都带有可用于查询或切换的 id。启动器最多提供 1024 个实例，超过上限会报 too_large。",
+      "列出本次事件可見的遊戲實例，每項都帶有可供查詢或切換的 id。啟動器最多提供 1024 個實例，超過上限會回報 too_large。",
+      "List the game instances available for this event. Each entry has an id for lookup or selection, and the launcher reports too_large if there are more than 1,024 instances."
+    ],
+    "example": "ctx.instances.list().map(item => item.name)",
+    "params": [],
+    "errors": [
+      "permission_denied",
+      "read_error",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.get",
+      "ctx.instances.current",
+      "ctx.instances.running",
+      "ctx.instances.select"
+    ],
+    "result": [
+      "每项含 id、name、mcVersion、loader 和布尔值 running。列表在事件开始前加载，读取失败或超限时启动器会提示错误。",
+      "每項含 id、name、mcVersion、loader 和布林值 running。清單在事件開始前載入，讀取失敗或超出上限時啟動器會顯示錯誤。",
+      "Each item has id, name, mcVersion, loader and a running flag. The launcher loads the list before the event and reports read failures or size limits then."
+    ]
+  },
+  {
+    "name": "ctx.instances.get",
+    "signature": "ctx.instances.get(id)",
+    "returns": "LuminaInstance | null",
+    "permission": "instances.read",
+    "gesture": false,
+    "description": [
+      "用实例 id 在本次事件的列表中精确查找。显示名称可能重复，未找到对应 id 时返回 null。",
+      "用實例 id 在本次事件的清單中精確查詢。顯示名稱可能重複，找不到對應 id 時傳回 null。",
+      "Look up an instance by its exact id in the current event. Display names may repeat, and an unknown id returns null."
+    ],
+    "example": "ctx.instances.get(\"harbour\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "来自实例列表的完整 id，区分大小写。",
+          "來自實例清單的完整 id，區分大小寫。",
+          "Exact case-sensitive id from the instance list."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "read_error",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.list",
+      "ctx.instances.select",
+      "ctx.instances.current"
+    ],
+    "result": [
+      "返回匹配的实例对象或 null。使用之前保存的 ID 时，请处理实例已被删除的情况。",
+      "傳回符合的實例物件或 null。使用先前儲存的 ID 時，請處理實例已被刪除的情況。",
+      "Returns the matching instance or null. A previously saved id can refer to a removed instance."
+    ]
+  },
+  {
+    "name": "ctx.instances.running",
+    "signature": "ctx.instances.running()",
+    "returns": "LuminaInstance[]",
+    "permission": "instances.read",
+    "gesture": false,
+    "description": [
+      "筛选出启动器标记为正在运行的实例。没有游戏在运行时返回空数组。",
+      "篩選出啟動器標記為執行中的實例。沒有遊戲在執行時傳回空陣列。",
+      "List instances the launcher marks as running. Returns an empty array when none are running."
+    ],
+    "example": "ctx.instances.running().map(item => item.id)",
+    "params": [],
+    "errors": [
+      "permission_denied",
+      "read_error",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.list",
+      "ctx.instances.current",
+      "ctx.game.launch"
+    ],
+    "result": [
+      "结果中每个实例的 running 都为 true。可用 length 显示运行中的实例数量。",
+      "結果中每個實例的 running 都是 true。可用 length 顯示執行中的實例數量。",
+      "Every returned instance has running set to true. Read length for the number currently running."
+    ]
+  },
+  {
+    "name": "ctx.instances.select",
+    "signature": "ctx.instances.select(id)",
+    "returns": "void",
+    "permission": "instances.select",
+    "gesture": true,
+    "description": [
+      "用户操作时，传入现有实例的 id 请求切换，无需再次确认。切换不会启动游戏，请在下一次 context 事件中读取新的选中项。",
+      "使用者操作時，傳入現有實例的 id 要求切換，無須再次確認。切換不會啟動遊戲，請在下一次 context 事件中讀取新選取的實例。",
+      "Select an existing instance by id on a user action, without an extra prompt. This does not launch the game, and the next context event reflects the changed selection."
+    ],
+    "example": "ctx.instances.select(\"vanilla\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "目标实例的 id，1–255 个字符，不能全为空白。请使用 list() 中的值。",
+          "目標實例的 id，1–255 個字元，不能全是空白。請使用 list() 中的值。",
+          "Target instance id from list(), 1–255 characters with at least one non-whitespace character."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument",
+      "no_instance"
+    ],
+    "related": [
+      "ctx.instances.current",
+      "ctx.instances.list",
+      "ctx.content.list"
+    ],
+    "result": [
+      "提交后本次事件的实例快照保持不变。若该实例已不存在，启动器会显示 no_instance。",
+      "送出後本次事件的實例快照保持不變。若該實例已不存在，啟動器會顯示 no_instance。",
+      "Queues a selection without changing this event’s instance snapshot. The launcher reports no_instance if the target has disappeared."
+    ]
+  },
+  {
+    "name": "ctx.servers.status",
+    "signature": "ctx.servers.status(address)",
+    "returns": "Promise<LuminaStatus>",
+    "permission": "servers.status",
+    "gesture": false,
+    "description": [
+      "查询清单 servers 中的 Java 版服务器，地址须完全匹配，省略端口时使用 25565。成功时返回人数、版本、公告和延迟，人数可能为 null，连接失败或超过 5 秒会抛出错误。",
+      "查詢資訊清單 servers 中的 Java 版伺服器，位址須完全相符，省略連接埠時使用 25565。成功時傳回人數、版本、公告及延遲，人數可能為 null，連線失敗或超過 5 秒會拋出錯誤。",
+      "Query a Java Edition server using an exact entry from servers, with port 25565 by default. The promise resolves with player counts (possibly null), version, MOTD and latency, or rejects on failure or a five-second timeout."
+    ],
+    "example": "await ctx.servers.status(\"play.example.com\")",
+    "params": [
+      {
+        "name": "address",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "与清单 servers 完全一致的公网地址。端口为 1–65535，省略时用 25565。IPv6 地址加方括号。",
+          "與資訊清單 servers 完全一致的公網位址。連接埠為 1–65535，省略時用 25565。IPv6 位址加方括號。",
+          "Public address exactly as listed in servers. Use brackets around IPv6 and a port from 1 to 65535, defaulting to 25565."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "server_denied",
+      "invalid_server",
+      "address_denied",
+      "rate_limited",
+      "timeout",
+      "network_error",
+      "too_large",
+      "invalid_response"
+    ],
+    "related": [
+      "ctx.format.server",
+      "ctx.game.join",
+      "ui.metric"
+    ],
+    "result": [
+      "成功时 online 为 true。读取 players.online、players.max、version、protocol、motd 和毫秒延迟 latencyMs。人数和协议号可能为 null，失败请用 catch 处理。",
+      "成功時 online 為 true。讀取 players.online、players.max、version、protocol、motd 和毫秒延遲 latencyMs。人數和協定編號可能為 null，失敗請用 catch 處理。",
+      "A successful result has online set to true. Read players.online, players.max, version, protocol, motd and latencyMs in milliseconds. Counts and protocol may be null. Catch failures separately."
+    ]
+  },
+  {
+    "name": "ctx.content.list",
+    "signature": "ctx.content.list(kind?)",
+    "returns": "Promise<LuminaContent[]>",
+    "permission": "content.read",
+    "gesture": false,
+    "description": [
+      "列出当前实例的 mods（默认）、resourcepacks、shaderpacks 或 worlds，最多返回 1024 项。每项包含名称、启用状态和字节数，目录的 bytes 为 null，超过上限会报 too_large。",
+      "列出目前實例的 mods（預設）、resourcepacks、shaderpacks 或 worlds，最多傳回 1024 項。每項包含名稱、啟用狀態和位元組數，資料夾的 bytes 為 null，超過上限會回報 too_large。",
+      "List mods (default), resourcepacks, shaderpacks or worlds for the current instance, with a limit of 1,024 entries. Each entry has a name, enabled flag and byte count, with null for folders and a too_large error if the list exceeds the limit."
+    ],
+    "example": "(await ctx.content.list(\"mods\")).filter(item => !item.enabled)",
+    "params": [
+      {
+        "name": "kind",
+        "type": "LuminaContentKind",
+        "optional": true,
+        "description": [
+          "选择 mods、resourcepacks、shaderpacks 或 worlds，默认 mods。只查看当前实例这一类内容。",
+          "選擇 mods、resourcepacks、shaderpacks 或 worlds，預設 mods。只查看目前實例的這類內容。",
+          "Select mods, resourcepacks, shaderpacks or worlds for the current instance. Defaults to mods."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "invalid_argument",
+      "no_instance",
+      "read_error",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.current",
+      "ctx.format.bytes",
+      "ui.toggle"
+    ],
+    "result": [
+      "结果按 name 排序。文件名以 .disabled 结尾时 enabled 为 false。调用 bytes 格式化函数前先排除 null，结果不包含路径或文件内容。",
+      "結果依 name 排序。檔名以 .disabled 結尾時 enabled 為 false。呼叫 bytes 格式化函式前先排除 null，結果不含路徑或檔案內容。",
+      "Entries are sorted by name. A .disabled suffix sets enabled to false. Check bytes for null before formatting. Paths and file contents are omitted."
+    ]
+  },
+  {
+    "name": "ctx.blueprints.materials",
+    "signature": "ctx.blueprints.materials()",
+    "returns": "LuminaMaterial[]",
+    "permission": "blueprints.read",
+    "gesture": false,
+    "description": [
+      "读取打开扩展时蓝图材料页已加载的清单，每项包含材料 id、名称和所需数量。材料页未打开、仍在加载或实例已切换时返回空数组。",
+      "讀取開啟擴充功能時藍圖材料頁已載入的清單，每項包含材料 id、名稱及所需數量。材料頁未開啟、仍在載入或實例已切換時傳回空陣列。",
+      "Read the material IDs, names and quantities loaded in the blueprint materials view when the extension opened. Returns an empty array if that view was closed or loading, or after switching instances."
+    ],
+    "example": "ctx.blueprints.materials().map(item => [item.name, item.count])",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.navigate",
+      "ctx.files.exportText",
+      "ui.metric"
+    ],
+    "result": [
+      "用 id 标识材料，name 用于显示，count 表示所需数量。若要获取另一份清单，请先打开对应材料页再重新进入扩展。",
+      "用 id 識別材料，name 用於顯示，count 表示所需數量。若要取得另一份清單，請先開啟對應材料頁再重新進入擴充功能。",
+      "Use id to identify each material, name for display and count for the quantity needed. To load a different list, open its materials page and reopen the extension."
+    ]
+  },
+  {
+    "name": "ctx.catalog.search",
+    "signature": "ctx.catalog.search(text, filters?)",
+    "returns": "Promise<LuminaResults>",
+    "permission": "catalog.read",
+    "gesture": false,
+    "description": [
+      "用最多 96 个字符搜索 Modrinth，可按资源类型、游戏版本、加载器和最多 8 个分类筛选，空关键词默认按下载量排序。offset 可设为 0–10000，limit 可设为 1–20，默认每页 10 项。",
+      "用最多 96 個字元搜尋 Modrinth，可依資源類型、遊戲版本、載入器和最多 8 個分類篩選，空白關鍵字預設依下載次數排序。offset 可設為 0–10000，limit 可設為 1–20，預設每頁 10 項。",
+      "Search Modrinth with up to 96 characters and filter by type, gameVersion, loader and up to eight categories. An empty query defaults to download order, with offset from 0 to 10,000 and limit from 1 to 20 (default 10)."
+    ],
+    "example": "await ctx.catalog.search(\"\", { type: \"mod\", loader: \"fabric\", limit: 3 })",
+    "params": [
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "搜索词，最多 96 个字符。首尾空白会被去除，可传空字符串浏览目录。",
+          "搜尋詞，最多 96 個字元。會移除首尾空白，可傳入空字串瀏覽目錄。",
+          "Search text, up to 96 characters. Leading and trailing whitespace is trimmed. Pass an empty string to browse."
+        ]
+      },
+      {
+        "name": "filters",
+        "type": "LuminaSearch",
+        "optional": true,
+        "description": [
+          "type 可选 mod（默认）、modpack、resourcepack、shader。gameVersion 为 1–64 位游戏版本，可用英文字母、数字及 . _ + -。loader 为 1–32 位加载器标识，可用小写英文字母、数字及 _ -。两者须以字母或数字开头，可省略，不能传 null。categories 可选最多 8 个不同分类，匹配任一即可。每个标识 1–48 位，以小写英文字母或数字开头，后续还可用 . _ + -。sort 支持 relevance（默认，空关键词按下载量）、downloads、follows、newest、updated。offset 跳过 0–10000 项，默认 0。limit 每页 1–20 项，默认 10。",
+          "type 可選 mod（預設）、modpack、resourcepack、shader。gameVersion 為 1–64 位遊戲版本，可用英文字母、數字及 . _ + -。loader 為 1–32 位載入器識別碼，可用小寫英文字母、數字及 _ -。兩者須以字母或數字開頭，可省略，不能傳 null。categories 最多可選 8 個不同分類，符合任一項即可。每個識別碼 1–48 位，以小寫英文字母或數字開頭，後續還可用 . _ + -。sort 支援 relevance（預設，空關鍵字依下載量）、downloads、follows、newest、updated。offset 略過 0–10000 項，預設 0。limit 每頁 1–20 項，預設 10。",
+          "Choose type from mod (default), modpack, resourcepack or shader. Use gameVersion for the game version (1–64 ASCII letters, digits or . _ + -) and loader for the loader ID (1–32 lowercase ASCII letters, digits or _ -). Both start with a letter or digit. Omit unused fields instead of passing null. Match any of up to 8 distinct categories. Each ID uses 1–48 lowercase ASCII letters, digits or . _ + - and starts with a letter or digit. Set sort to relevance (default, downloads for empty text), downloads, follows, newest or updated. Set offset to 0–10000 skipped items (default 0) and limit to 1–20 items per page (default 10)."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "invalid_argument",
+      "rate_limited",
+      "not_found",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response"
+    ],
+    "related": [
+      "ctx.catalog.project",
+      "ctx.catalog.files",
+      "ctx.catalog.categories",
+      "ctx.catalog.open"
+    ],
+    "result": [
+      "items 为当前页项目，total 为匹配总数。若 offset + limit 小于 total 且不超过 10000，可把这个和用作下一页的 offset。",
+      "items 為本頁專案，total 為符合的總數。若 offset + limit 小於 total 且不超過 10000，可將此總和用作下一頁的 offset。",
+      "Read items for the current page and total for the match count. Use offset + limit as the next offset while it is below total and at most 10000."
+    ]
+  },
+  {
+    "name": "ctx.catalog.project",
+    "signature": "ctx.catalog.project(id)",
+    "returns": "Promise<LuminaProject>",
+    "permission": "catalog.read",
+    "gesture": false,
+    "description": [
+      "用 Modrinth 项目 ID 或网址中代表项目的短名 slug 查询简介、下载量、分类和客户端及服务端要求。作者或更新时间缺失时，相应字段为 null。",
+      "用 Modrinth 專案 ID 或網址中代表專案的短名 slug 查詢簡介、下載次數、分類及用戶端與伺服器端需求。作者或更新時間缺漏時，對應欄位為 null。",
+      "Look up a Modrinth project by ID or slug to read its summary, download count, categories and client and server requirements. Missing author or update information appears as null."
+    ],
+    "example": "await ctx.catalog.project(\"mapDemo\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "Modrinth 项目 ID 或 slug，1–96 位，以英文字母或数字开头，其后还可用 . _ -，禁止连续两个点。",
+          "Modrinth 專案 ID 或 slug，1–96 位，以英文字母或數字開頭，其後還可用 . _ -，禁止連續兩個點。",
+          "Modrinth project ID or slug, 1–96 characters. Start with an ASCII letter or digit. Subsequent characters may also include . _ - but never two consecutive dots."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "invalid_argument",
+      "rate_limited",
+      "not_found",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response"
+    ],
+    "related": [
+      "ctx.catalog.search",
+      "ctx.catalog.files",
+      "ctx.catalog.open"
+    ],
+    "result": [
+      "可用 title 和 summary 绘制项目卡片。clientSide 与 serverSide 可能为 required、optional、unsupported、unknown 或 null。保留 id 与 type 供打开详情。",
+      "可用 title 和 summary 繪製專案卡片。clientSide 與 serverSide 可能為 required、optional、unsupported、unknown 或 null。保留 id 與 type 供開啟詳情。",
+      "Use title and summary for a project card. Each of clientSide and serverSide can be required, optional, unsupported, unknown or null. Keep id and type to open the project."
+    ]
+  },
+  {
+    "name": "ctx.catalog.files",
+    "signature": "ctx.catalog.files(id, filters?)",
+    "returns": "Promise<LuminaFile[]>",
+    "permission": "catalog.read",
+    "gesture": false,
+    "description": [
+      "用项目 ID 或短名查询前 32 个匹配版本的主文件信息，可用 gameVersion 和小写 loader 筛选。结果包含版本号、兼容版本和文件大小，下载与安装由启动器详情页处理。",
+      "用專案 ID 或短名查詢前 32 個相符版本的主要檔案資訊，可用 gameVersion 和小寫 loader 篩選。結果包含版本號、相容版本及檔案大小，下載與安裝由啟動器詳細資料頁處理。",
+      "Read primary file metadata for up to 32 matching versions of a project by ID or slug, optionally filtering by gameVersion and lowercase loader. Results contain versions, compatibility and sizes, while the launcher’s project page handles downloads and installation."
+    ],
+    "example": "await ctx.catalog.files(\"mapDemo\", { gameVersion: \"1.21.1\", loader: \"fabric\" })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "Modrinth 项目 ID 或 slug，1–96 位，以英文字母或数字开头，其后还可用 . _ -，禁止连续两个点。",
+          "Modrinth 專案 ID 或 slug，1–96 位，以英文字母或數字開頭，其後還可用 . _ -，禁止連續兩個點。",
+          "Modrinth project ID or slug, 1–96 characters. Start with an ASCII letter or digit. Subsequent characters may also include . _ - but never two consecutive dots."
+        ]
+      },
+      {
+        "name": "filters",
+        "type": "LuminaCompatibility",
+        "optional": true,
+        "description": [
+          "gameVersion 为 1–64 位游戏版本，可用英文字母、数字及 . _ + -。loader 为 1–32 位加载器标识，可用小写英文字母、数字及 _ -。两者须以字母或数字开头，可省略，不能传 null。",
+          "gameVersion 為 1–64 位遊戲版本，可用英文字母、數字及 . _ + -。loader 為 1–32 位載入器識別碼，可用小寫英文字母、數字及 _ -。兩者須以字母或數字開頭，可省略，不能傳 null。",
+          "Use gameVersion for the game version (1–64 ASCII letters, digits or . _ + -) and loader for the loader ID (1–32 lowercase ASCII letters, digits or _ -). Both start with a letter or digit. Omit unused fields instead of passing null."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "invalid_argument",
+      "rate_limited",
+      "not_found",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response"
+    ],
+    "related": [
+      "ctx.catalog.project",
+      "ctx.catalog.open",
+      "ctx.format.bytes"
+    ],
+    "result": [
+      "每项的 id 标识版本，projectId 标识项目。releaseType 为 release、beta 或 alpha。bytes 为主文件字节数，downloads 和 publishedAt 可能为 null。",
+      "每項的 id 識別版本，projectId 識別專案。releaseType 為 release、beta 或 alpha。bytes 為主檔案的位元組數，downloads 和 publishedAt 可能為 null。",
+      "Each id identifies a version and projectId identifies its project. The releaseType is release, beta or alpha. Read bytes for the main file size. Both downloads and publishedAt may be null."
+    ]
+  },
+  {
+    "name": "ctx.catalog.categories",
+    "signature": "ctx.catalog.categories(type?)",
+    "returns": "Promise<string[]>",
+    "permission": "catalog.read",
+    "gesture": false,
+    "description": [
+      "获取 Modrinth 分类标识，支持 mod（默认）、modpack、resourcepack 和 shader。返回的列表已排序并去重，可直接选取其中的标识作为搜索条件。",
+      "取得 Modrinth 分類識別碼，支援 mod（預設）、modpack、resourcepack 和 shader。傳回的清單已排序並移除重複項目，可直接選取其中的識別碼作為搜尋條件。",
+      "Get category identifiers for mod (default), modpack, resourcepack or shader on Modrinth. Choose entries from this sorted, deduplicated list for the categories search filter."
+    ],
+    "example": "await ctx.catalog.categories(\"mod\")",
+    "params": [
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": true,
+        "description": [
+          "资源类型为 mod、modpack、resourcepack 或 shader，默认 mod。",
+          "資源類型為 mod、modpack、resourcepack 或 shader，預設 mod。",
+          "Choose mod, modpack, resourcepack or shader. Defaults to mod."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "invalid_argument",
+      "rate_limited",
+      "not_found",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response"
+    ],
+    "related": [
+      "ctx.catalog.search",
+      "ctx.catalog.project"
+    ],
+    "result": [
+      "返回最多 128 个分类标识。搜索时可选其中 8 个传给 filters.categories，显示用的译名应单独保存。",
+      "傳回最多 128 個分類識別碼。搜尋時可選其中 8 個傳給 filters.categories，顯示用的譯名請另外儲存。",
+      "Returns up to 128 category identifiers. Select up to 8 for filters.categories and keep translated display labels separate."
+    ]
+  },
+  {
+    "name": "ctx.catalog.open",
+    "signature": "ctx.catalog.open(id, kind?)",
+    "returns": "void",
+    "permission": "catalog.read",
+    "gesture": true,
+    "description": [
+      "用户点击后，用项目 ID 和资源类型打开启动器内的 Modrinth 详情页，kind 默认是 mod。打开页面无需额外确认，下载和安装由用户在详情页操作。",
+      "使用者點擊後，用專案 ID 和資源類型開啟啟動器內的 Modrinth 詳細資料頁，kind 預設為 mod。開啟頁面無須額外確認，下載與安裝由使用者在該頁操作。",
+      "Open the launcher’s Modrinth details page on a user action using the project ID and kind (default mod). Opening the page needs no extra confirmation and leaves downloading and installation to the user."
+    ],
+    "example": "ctx.catalog.open(\"skyDemo\", \"shader\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "Modrinth 项目 ID 或 slug，1–96 位，以英文字母或数字开头，其后还可用 . _ -，禁止连续两个点。",
+          "Modrinth 專案 ID 或 slug，1–96 位，以英文字母或數字開頭，其後還可用 . _ -，禁止連續兩個點。",
+          "Modrinth project ID or slug, 1–96 characters. Start with an ASCII letter or digit. Subsequent characters may also include . _ - but never two consecutive dots."
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "LuminaProjectType",
+        "optional": true,
+        "description": [
+          "资源类型为 mod、modpack、resourcepack 或 shader，默认 mod。",
+          "資源類型為 mod、modpack、resourcepack 或 shader，預設 mod。",
+          "Choose mod, modpack, resourcepack or shader. Defaults to mod."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument",
+      "rate_limited"
+    ],
+    "related": [
+      "ctx.catalog.search",
+      "ctx.catalog.project",
+      "ctx.catalog.files"
+    ],
+    "result": [
+      "提交打开页面的请求，会占用目录请求额度。没有下载进度或安装结果返回。",
+      "送出開啟頁面的請求，會占用目錄請求額度。沒有下載進度或安裝結果傳回。",
+      "Queues the project page and counts toward the catalog request budget. No download progress or installation result is returned."
+    ]
+  },
+  {
+    "name": "ctx.tasks.list",
+    "signature": "ctx.tasks.list()",
+    "returns": "LuminaTask[]",
+    "permission": "tasks.read",
+    "gesture": false,
+    "description": [
+      "读取启动器任务列表中的前 128 项，包含标题、状态、进度、速度和大小。percent 取值为 0–100，无法确定进度时为 null。",
+      "讀取啟動器工作清單中的前 128 項，包含標題、狀態、進度、速度和大小。percent 介於 0–100，無法確定進度時為 null。",
+      "Read up to 128 launcher tasks with titles, status, progress, speed and size. The percent field ranges from 0 to 100 and is null when progress is unknown."
+    ],
+    "example": "ctx.tasks.list().map(task => task.title)",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.tasks.get",
+      "ctx.tasks.active",
+      "ctx.tasks.summary",
+      "ctx.tasks.cancel"
+    ],
+    "result": [
+      "每项含 id、title、status 和 percent。speed 与 size 是可直接显示的文本，status 为 running、completed 或 failed。",
+      "每項含 id、title、status 和 percent。speed 與 size 是可直接顯示的文字，status 為 running、completed 或 failed。",
+      "Each item has id, title, status and percent. Display speed and size as provided. Status is running, completed or failed."
+    ]
+  },
+  {
+    "name": "ctx.tasks.get",
+    "signature": "ctx.tasks.get(id)",
+    "returns": "LuminaTask | null",
+    "permission": "tasks.read",
+    "gesture": false,
+    "description": [
+      "用任务 ID 在本次事件的任务列表中查找，找不到时返回 null。ID 只在本次启动器运行期间有效，重启后请重新获取。",
+      "用工作 ID 在本次事件的工作清單中查詢，找不到時傳回 null。ID 只在啟動器本次執行期間有效，重新啟動後請重新取得。",
+      "Find a task by id in the current event’s list, or get null if it is missing. Task IDs last only for the current launcher process, so read them again after a restart."
+    ],
+    "example": "ctx.tasks.get(\"packs\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "从当前启动器进程的 list() 或 active() 读取的任务 id，区分大小写。",
+          "從目前啟動器程序的 list() 或 active() 讀取的工作 id，區分大小寫。",
+          "Exact task id from list() or active() in the current launcher process."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.tasks.list",
+      "ctx.tasks.active",
+      "ctx.tasks.cancel"
+    ],
+    "result": [
+      "返回匹配的任务对象。null 表示任务不在当前列表中，不能据此判断任务已完成。",
+      "傳回符合的工作物件。null 表示工作不在目前清單中，無法據此判斷工作已完成。",
+      "Returns the matching task. A null result means it is absent from the current list and gives no indication of completion."
+    ]
+  },
+  {
+    "name": "ctx.tasks.active",
+    "signature": "ctx.tasks.active()",
+    "returns": "LuminaTask[]",
+    "permission": "tasks.read",
+    "gesture": false,
+    "description": [
+      "筛选出状态为 running 的任务，包括进度未知的任务。没有正在运行的任务时返回空数组。",
+      "篩選出狀態為 running 的工作，包括進度未知的工作。沒有執行中的工作時傳回空陣列。",
+      "List tasks with status running, including those with unknown progress. Returns an empty array if no tasks are running."
+    ],
+    "example": "ctx.tasks.active().filter(task => task.percent === null)",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.tasks.cancel",
+      "ctx.tasks.summary",
+      "ui.progress"
+    ],
+    "result": [
+      "显示进度条时，将非空的 percent 除以 100。值为 null 时可以显示 speed 和 size。",
+      "顯示進度列時，將非空的 percent 除以 100。值為 null 時可以顯示 speed 和 size。",
+      "For a progress bar, divide each known percent by 100. If percent is null, show speed and size instead."
+    ]
+  },
+  {
+    "name": "ctx.tasks.summary",
+    "signature": "ctx.tasks.summary()",
+    "returns": "{ total: number, running: number, failed: number, completed: number }",
+    "permission": "tasks.read",
+    "gesture": false,
+    "description": [
+      "统计当前任务列表中的任务总数，以及运行中、失败和已完成的数量。统计范围与 ctx.tasks.list() 相同。",
+      "統計目前工作清單中的工作總數，以及執行中、失敗和已完成的數量。統計範圍與 ctx.tasks.list() 相同。",
+      "Count total, running, failed and completed tasks. The counts cover the same entries as ctx.tasks.list()."
+    ],
+    "example": "ctx.tasks.summary().running",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.tasks.active",
+      "ctx.tasks.list",
+      "ui.metric"
+    ],
+    "result": [
+      "total 等于 running、failed 与 completed 之和。列表为空时四个计数都为 0。",
+      "total 等於 running、failed 與 completed 的總和。清單為空時四個計數都是 0。",
+      "The total is the sum of running, failed and completed. An empty list produces four zero counts."
+    ]
+  },
+  {
+    "name": "ctx.tasks.cancel",
+    "signature": "ctx.tasks.cancel(id)",
+    "returns": "void",
+    "permission": "tasks.cancel",
+    "gesture": true,
+    "description": [
+      "用户操作时，用运行中任务的 ID 请求取消。启动器弹出原生确认框，用户同意后只会取消仍在运行的任务。",
+      "使用者操作時，用執行中工作的 ID 要求取消。啟動器會顯示原生確認視窗，使用者同意後只會取消仍在執行的工作。",
+      "Request cancellation of a running task by id on a user action. The launcher prompts for confirmation and cancels only if the task is still running."
+    ],
+    "example": "ctx.tasks.cancel(\"packs\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "运行中任务的 id，1–96 个字符，不能全为空白。建议从 active() 读取。",
+          "執行中工作的 id，1–96 個字元，不能全是空白。建議從 active() 讀取。",
+          "Running task id from active(), 1–96 characters with at least one non-whitespace character."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument",
+      "not_found"
+    ],
+    "related": [
+      "ctx.tasks.active",
+      "ctx.tasks.get",
+      "ctx.tasks.summary"
+    ],
+    "result": [
+      "仅请求取消。任务已结束或不可见时，启动器可能显示 not_found。请在后续事件中重新检查状态。",
+      "僅提出取消請求。工作已結束或無法查看時，啟動器可能顯示 not_found。請在後續事件中重新檢查狀態。",
+      "Queues cancellation. The launcher may report not_found for a finished or unavailable task. Check again in a later event."
+    ]
+  },
+  {
+    "name": "ctx.net.get",
+    "signature": "ctx.net.get(url)",
+    "returns": "Promise<T>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "向清单 origins 中精确匹配的公网 HTTPS 来源发送 GET 请求并读取 JSON，网址最多 2048 字节。请求限时 8 秒，响应上限 256 KiB，不跟随重定向。",
+      "向資訊清單 origins 中完全相符的公網 HTTPS 來源傳送 GET 請求並讀取 JSON，網址最多 2048 位元組。請求限時 8 秒，回應上限 256 KiB，不會跟隨重新導向。",
+      "Fetch JSON with GET from a public HTTPS origin listed exactly in origins using a URL of up to 2,048 bytes. Requests time out after eight seconds, responses are capped at 256 KiB and redirects are disabled."
+    ],
+    "example": "await ctx.net.get(\"https://api.example.com/news\")",
+    "params": [
+      {
+        "name": "url",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "完整公网 HTTPS 网址，来源须在 origins 中，编码前后均不超过 2048 字节。禁止凭据、空白、反斜杠或 # 片段。",
+          "完整公網 HTTPS 網址，來源須列在 origins 中，編碼前後均不超過 2048 位元組。禁止認證資訊、空白、反斜線或 # 片段。",
+          "Full public HTTPS URL on a declared origin, at most 2048 bytes before and after URL encoding. Omit credentials, whitespace, backslashes and # fragments."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "rate_limited",
+      "invalid_url",
+      "origin_denied",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.net.post",
+      "ctx.has",
+      "ctx.social"
+    ],
+    "result": [
+      "await 得到解析后的 JSON。泛型 T 仅用于类型提示，显示前请核对字段。每次事件的 4 次请求额度由网络、目录、服务器状态和内容列表共用。",
+      "await 取得解析後的 JSON。泛型 T 僅用於型別提示，顯示前請核對欄位。每次事件的 4 次請求額度由網路、目錄、伺服器狀態與內容清單共用。",
+      "Await the parsed JSON. T is a type hint, so validate response fields. Network, catalog, server status and content queries share the four-request limit per event."
+    ]
+  },
+  {
+    "name": "ctx.net.post",
+    "signature": "ctx.net.post(url, body)",
+    "returns": "Promise<T>",
+    "permission": "network",
+    "gesture": false,
+    "description": [
+      "向清单 origins 中声明的公网 HTTPS 来源提交 JSON，编码后的请求体最多 32 KiB。请求限时 8 秒，只接收最多 256 KiB 的 JSON 响应，不会附带启动器账号凭据。",
+      "向資訊清單 origins 中宣告的公網 HTTPS 來源提交 JSON，編碼後的請求本文最多 32 KiB。請求限時 8 秒，只接收最多 256 KiB 的 JSON 回應，不會附帶啟動器帳號憑證。",
+      "Post up to 32 KiB of encoded JSON to a public HTTPS origin declared in origins. Requests omit launcher credentials, time out after eight seconds and accept JSON responses up to 256 KiB."
+    ],
+    "example": "await ctx.net.post(\"https://social.example.com/v1/connect\", { name: \"HarbourGuest\" })",
+    "params": [
+      {
+        "name": "url",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "完整公网 HTTPS 网址，来源须在 origins 中，编码前后均不超过 2048 字节。禁止凭据、空白、反斜杠或 # 片段。",
+          "完整公網 HTTPS 網址，來源須列在 origins 中，編碼前後均不超過 2048 位元組。禁止認證資訊、空白、反斜線或 # 片段。",
+          "Full public HTTPS URL on a declared origin, at most 2048 bytes before and after URL encoding. Omit credentials, whitespace, backslashes and # fragments."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaJSON",
+        "optional": false,
+        "description": [
+          "作为 application/json 发送的值，序列化后最多 32 KiB。直接传对象或数组即可。",
+          "以 application/json 傳送的值，序列化後最多 32 KiB。可直接傳入物件或陣列。",
+          "Value sent as application/json, up to 32 KiB after serialization. Pass objects or arrays directly."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "request_limit",
+      "rate_limited",
+      "invalid_url",
+      "origin_denied",
+      "address_denied",
+      "timeout",
+      "network_error",
+      "http_error",
+      "too_large",
+      "invalid_response",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.net.get",
+      "ctx.social",
+      "ctx.has"
+    ],
+    "result": [
+      "await 得到解析后的 JSON。非 2xx 状态会报 http_error，成功响应也必须包含有效 JSON，空响应会报 invalid_response。",
+      "await 取得解析後的 JSON。非 2xx 狀態會回報 http_error，成功回應也必須包含有效 JSON，空回應會回報 invalid_response。",
+      "Await the parsed JSON. A non-2xx response raises http_error. Successful responses still need valid JSON, so an empty body raises invalid_response."
+    ]
+  },
+  {
+    "name": "ctx.game.launch",
+    "signature": "ctx.game.launch()",
+    "returns": "void",
+    "permission": "game.launch",
+    "gesture": true,
+    "description": [
+      "用户操作时，请求启动当前选中的实例。启动器会先询问用户，确认后沿用实例原有设置，包括已配置的直连服务器。",
+      "使用者操作時，要求啟動目前選取的實例。啟動器會先詢問使用者，確認後沿用實例原有設定，包括已設定的直連伺服器。",
+      "Request a launch of the selected instance on a user action. The launcher asks for confirmation and uses the instance’s existing settings, including any configured server connection."
+    ],
+    "example": "ctx.game.launch()",
+    "params": [],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "no_instance"
+    ],
+    "related": [
+      "ctx.instances.current",
+      "ctx.instances.running",
+      "ctx.game.join"
+    ],
+    "result": [
+      "提交启动请求，用户可取消。未选实例时启动器会提示 no_instance，调用本身不返回游戏进程或启动结果。",
+      "送出啟動請求，使用者可取消。未選取實例時啟動器會提示 no_instance，呼叫本身不會傳回遊戲程序或啟動結果。",
+      "Queues a launch that the user can cancel. The launcher reports no_instance when no instance is selected. No game process or launch result is returned."
+    ]
+  },
+  {
+    "name": "ctx.game.join",
+    "signature": "ctx.game.join(address)",
+    "returns": "void",
+    "permission": "game.join",
+    "gesture": true,
+    "description": [
+      "用户操作时，请求启动当前实例并加入清单 servers 中完全匹配的地址。启动器会显示实例和地址供用户确认，服务器选择仅本次生效，实例设置保持不变。",
+      "使用者操作時，要求啟動目前實例並加入資訊清單 servers 中完全相符的位址。啟動器會顯示實例和位址供使用者確認，伺服器選擇僅本次生效，實例設定保持不變。",
+      "On a user action, request a launch of the current instance into a server listed exactly in servers. The launcher asks the user to confirm the instance and address for this session only, leaving saved settings unchanged."
+    ],
+    "example": "ctx.game.join(\"play.example.com\")",
+    "params": [
+      {
+        "name": "address",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "与清单 servers 完全一致的公网地址。端口为 1–65535，省略时用 25565。IPv6 地址加方括号。",
+          "與資訊清單 servers 完全一致的公網位址。連接埠為 1–65535，省略時用 25565。IPv6 位址加方括號。",
+          "Public address exactly as listed in servers. Use brackets around IPv6 and a port from 1 to 65535, defaulting to 25565."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "server_denied",
+      "no_instance"
+    ],
+    "related": [
+      "ctx.servers.status",
+      "ctx.instances.current",
+      "ctx.game.launch",
+      "social.invite"
+    ],
+    "result": [
+      "只请求用户确认。未选实例时启动器会显示 no_instance。请勿将已发出请求显示成已成功联机。",
+      "僅請求使用者確認。未選取實例時啟動器會顯示 no_instance。請勿將已送出請求顯示成已成功連線。",
+      "Queues a confirmation. The launcher reports no_instance if none is selected. A queued request does not establish that the player joined."
+    ]
+  },
+  {
+    "name": "ctx.files.exportText",
+    "signature": "ctx.files.exportText(value)",
+    "returns": "void",
+    "permission": "files.export",
+    "gesture": true,
+    "description": [
+      "用户操作时，打开系统保存对话框，导出最多 65536 个字符的非空文本。用户选择 .txt 文件后由启动器写入 UTF-8 内容，取消时不会写入，扩展无法获知路径。",
+      "使用者操作時，開啟系統儲存對話框，匯出最多 65536 個字元的非空文字。使用者選取 .txt 檔案後由啟動器寫入 UTF-8 內容，取消時不會寫入，擴充功能無法得知路徑。",
+      "Open the system save dialog on a user action to export up to 65,536 characters of nonblank text. The launcher writes UTF-8 only after the user chooses a .txt file and keeps the path private."
+    ],
+    "example": "ctx.files.exportText(\"Harbour · Minecraft 1.21.1\")",
+    "params": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "UTF-8 文本，最多 65536 个 Unicode 码点，不能全为空白。可包含换行和制表符。",
+          "UTF-8 文字，最多 65536 個 Unicode 碼點，不能全是空白。可包含換行與定位字元。",
+          "Text for UTF-8 export, at most 65536 Unicode code points with some non-whitespace content. Newlines and tabs are allowed."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.clipboard.write",
+      "ctx.blueprints.materials"
+    ],
+    "result": [
+      "扩展只提交文本。由启动器向用户提示保存结果，脚本无法判断用户是否取消。",
+      "擴充功能僅送出文字。由啟動器向使用者提示儲存結果，指令碼無法判斷使用者是否取消。",
+      "The extension supplies text only. The launcher reports save results to the user and does not expose cancellation to scripts."
+    ]
+  },
+  {
+    "name": "ctx.clipboard.write",
+    "signature": "ctx.clipboard.write(value)",
+    "returns": "void",
+    "permission": "clipboard.write",
+    "gesture": true,
+    "description": [
+      "用户操作时，请求将最多 8192 个字符的非空文本复制到剪贴板。启动器展示待复制内容，用户确认后才会替换剪贴板内容。",
+      "使用者操作時，要求將最多 8192 個字元的非空文字複製到剪貼簿。啟動器會顯示要複製的內容，使用者確認後才會取代剪貼簿內容。",
+      "Request a clipboard write on a user action using nonblank text of up to 8,192 characters. The launcher shows the proposed text and replaces the clipboard contents only after confirmation."
+    ],
+    "example": "ctx.clipboard.write(\"play.example.com\")",
+    "params": [
+      {
+        "name": "value",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "待复制的纯文本，最多 8192 个 Unicode 码点，不能全为空白。",
+          "待複製的純文字，最多 8192 個 Unicode 碼點，不能全是空白。",
+          "Plain text, up to 8192 Unicode code points with at least one non-whitespace character."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.files.exportText",
+      "ctx.toast"
+    ],
+    "result": [
+      "不返回旧内容或用户的决定。用户拒绝时剪贴板保持不变。",
+      "不會傳回原有內容或使用者的決定。使用者拒絕時剪貼簿保持不變。",
+      "Neither the old content nor the user’s decision is returned. Declining leaves the clipboard unchanged."
+    ]
+  },
+  {
+    "name": "ctx.settings.get",
+    "signature": "ctx.settings.get()",
+    "returns": "LuminaSettings",
+    "permission": "settings.read",
+    "gesture": false,
+    "description": [
+      "读取本次事件中的启动器主题、语言、自适应界面、记住窗口大小和最小化到托盘设置。跟随系统时，theme 或 locale 的值为 system。",
+      "讀取本次事件中的啟動器佈景主題、語言、自適應介面、記住視窗大小及最小化至系統匣設定。跟隨系統時，theme 或 locale 的值為 system。",
+      "Read the launcher’s theme, language and preferences for adaptive UI, remembering window size and minimizing to the tray. The theme or locale value is system when that setting follows the operating system."
+    ],
+    "example": "ctx.settings.get().theme",
+    "params": [],
+    "errors": [
+      "permission_denied"
+    ],
+    "related": [
+      "ctx.settings.setTheme",
+      "ctx.settings.setLocale",
+      "ctx.settings.setAdaptive",
+      "ctx.settings.setRememberSize"
+    ],
+    "result": [
+      "返回设置副本。theme 与 locale 是偏好值，adaptive、rememberSize、minimizeToTray 是布尔值。修改副本不会改变启动器设置。",
+      "傳回設定副本。theme 與 locale 是偏好值，adaptive、rememberSize、minimizeToTray 是布林值。修改副本不會變更啟動器設定。",
+      "Returns a copy with theme and locale preferences and boolean adaptive, rememberSize and minimizeToTray flags. Editing the copy leaves launcher settings unchanged."
+    ]
+  },
+  {
+    "name": "ctx.settings.setTheme",
+    "signature": "ctx.settings.setTheme(value)",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "用户操作时，请求将启动器主题切换为 light、dark、oled 或 system。启动器显示当前主题与新主题，用户确认后生效。",
+      "使用者操作時，要求將啟動器佈景主題切換為 light、dark、oled 或 system。啟動器會顯示目前及新的佈景主題，使用者確認後生效。",
+      "On a user action, request a launcher theme of light, dark, oled or system. The launcher shows the current and proposed themes and applies the change after confirmation."
+    ],
+    "example": "ctx.settings.setTheme(\"dark\")",
+    "params": [
+      {
+        "name": "value",
+        "type": "LuminaSettings[\"theme\"]",
+        "optional": false,
+        "description": [
+          "light 为浅色，dark 为深色，oled 为 OLED 主题，system 跟随系统。",
+          "light 為淺色，dark 為深色，oled 為 OLED 主題，system 跟隨系統。",
+          "Select light, dark, oled or system. The system choice follows the operating system."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.settings.get",
+      "ctx.settings.setLocale"
+    ],
+    "result": [
+      "请求不返回确认结果。后续事件可用 ctx.theme 获取实际显示的主题，用 ctx.settings.get().theme 检查偏好。",
+      "請求不會傳回確認結果。後續事件可用 ctx.theme 取得實際顯示的主題，用 ctx.settings.get().theme 檢查偏好。",
+      "No confirmation result is returned. In a later event, read ctx.theme for the active theme or ctx.settings.get().theme for the preference."
+    ]
+  },
+  {
+    "name": "ctx.settings.setLocale",
+    "signature": "ctx.settings.setLocale(value)",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "用户操作时，请求更改启动器语言，用户确认后生效。支持 zh-CN、en-US 和 system，扩展界面使用的 zh-TW 与 en 不能直接传入。",
+      "使用者操作時，要求變更啟動器語言，經使用者確認後生效。支援 zh-CN、en-US 和 system，擴充功能介面使用的 zh-TW 和 en 不能直接傳入。",
+      "Request a change to the launcher language on a user action, subject to confirmation. Accepted values are zh-CN, en-US and system, so the extension locale codes zh-TW and en cannot be passed directly."
+    ],
+    "example": "ctx.settings.setLocale(\"en-US\")",
+    "params": [
+      {
+        "name": "value",
+        "type": "LuminaSettings[\"locale\"]",
+        "optional": false,
+        "description": [
+          "zh-CN 为简体中文，en-US 为英文，system 跟随系统。",
+          "zh-CN 為簡體中文，en-US 為英文，system 跟隨系統。",
+          "Choose zh-CN for Simplified Chinese, en-US for English or system to follow the operating system."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.settings.get",
+      "ctx.t"
+    ],
+    "result": [
+      "只提交设置请求。在后续事件中用 ctx.locale 读取扩展语言，用 ctx.t 选择文案。",
+      "僅送出設定請求。在後續事件中用 ctx.locale 讀取擴充功能語言，用 ctx.t 選擇文字。",
+      "Queues the preference change. In a later event, read ctx.locale for the extension locale and use ctx.t to select translations."
+    ]
+  },
+  {
+    "name": "ctx.settings.setAdaptive",
+    "signature": "ctx.settings.setAdaptive(value)",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "用户操作时，传入 true 开启自适应界面，或传入 false 关闭。用户确认后，启动器会应用设置并重新调整界面。",
+      "使用者操作時，傳入 true 開啟自適應介面，或傳入 false 關閉。使用者確認後，啟動器會套用設定並重新調整介面。",
+      "On a user action, pass true to enable adaptive UI or false to disable it. The launcher applies the preference and adjusts the interface after confirmation."
+    ],
+    "example": "ctx.settings.setAdaptive(false)",
+    "params": [
+      {
+        "name": "value",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "true 开启界面自适应，false 关闭。请使用布尔值。",
+          "true 開啟介面自適應，false 關閉。請使用布林值。",
+          "Use true to enable adaptive layout or false to disable it."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.settings.get",
+      "ctx.settings.setRememberSize"
+    ],
+    "result": [
+      "无确认结果返回。下次事件中可读取 ctx.settings.get().adaptive，并根据 ctx.window 调整布局。",
+      "不會傳回確認結果。下次事件中可讀取 ctx.settings.get().adaptive，並依 ctx.window 調整版面。",
+      "No confirmation result is returned. Check ctx.settings.get().adaptive on a later event and use ctx.window to size the layout."
+    ]
+  },
+  {
+    "name": "ctx.settings.setRememberSize",
+    "signature": "ctx.settings.setRememberSize(value)",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "传入 true 让启动器记住窗口大小，或传入 false 关闭这项功能。用户操作触发请求后，仍需在启动器中确认更改。",
+      "傳入 true 讓啟動器記住視窗大小，或傳入 false 關閉這項功能。使用者操作觸發請求後，仍須在啟動器中確認變更。",
+      "Pass true to remember the launcher window size or false to disable that preference. The request needs a user action and confirmation in the launcher."
+    ],
+    "example": "ctx.settings.setRememberSize(false)",
+    "params": [
+      {
+        "name": "value",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "true 记住启动器窗口大小，false 停止记忆。",
+          "true 記住啟動器視窗大小，false 停止記憶。",
+          "Set true to remember the launcher window size or false to stop remembering it."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.settings.get",
+      "ctx.settings.setAdaptive",
+      "ctx.settings.setMinimizeToTray"
+    ],
+    "result": [
+      "只请求切换偏好，无法指定窗口宽高。后续事件可读取 ctx.settings.get().rememberSize。",
+      "僅請求切換偏好，無法指定視窗寬高。後續事件可讀取 ctx.settings.get().rememberSize。",
+      "Requests a preference change without specifying dimensions. Check ctx.settings.get().rememberSize on a later event."
+    ]
+  },
+  {
+    "name": "ctx.settings.setMinimizeToTray",
+    "signature": "ctx.settings.setMinimizeToTray(value)",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "用户操作时，传入 true 或 false 请求切换最小化到托盘的设置，用户确认后生效。在支持托盘的 Windows 环境中，开启后最小化或关闭窗口会将启动器收至系统托盘。",
+      "使用者操作時，傳入 true 或 false 要求切換最小化至系統匣的設定，經使用者確認後生效。在支援系統匣的 Windows 環境中，開啟後最小化或關閉視窗會將啟動器縮至系統匣。",
+      "On a user action, request the tray preference with true or false and let the user confirm. When enabled on Windows with tray support, minimizing or closing the window sends the launcher to the system tray."
+    ],
+    "example": "ctx.settings.setMinimizeToTray(true)",
+    "params": [
+      {
+        "name": "value",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "true 允许收至系统托盘，false 关闭该行为。",
+          "true 允許收至系統匣，false 關閉此行為。",
+          "Set true to enable minimizing to the system tray or false to disable it."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.settings.get",
+      "ctx.settings.setRememberSize"
+    ],
+    "result": [
+      "请求本身不会最小化窗口。后续事件可读取 ctx.settings.get().minimizeToTray 确认设置。",
+      "請求本身不會將視窗最小化。後續事件可讀取 ctx.settings.get().minimizeToTray 確認設定。",
+      "This request leaves the window in place. Read ctx.settings.get().minimizeToTray in a later event to check the preference."
+    ]
+  }
+]

@@ -1,0 +1,300 @@
+/* Lumina Extension API v1 · MIT. All styles are local to the preview. */
+.lumina-native {
+  --ln-bg: #faf8f5;
+  --ln-surface: #fff;
+  --ln-hover: #fff;
+  --ln-line: rgb(30 22 14 / 9%);
+  --ln-ring: rgb(30 22 14 / 17%);
+  --ln-fg: #211c16;
+  --ln-secondary: #57504a;
+  --ln-hint: #736d64;
+  --ln-accent: #c2410c;
+  --ln-accent-text: #fff;
+  --ln-accent-hover: #ab390b;
+  --ln-success: #047857;
+  --ln-warning: #985d08;
+  --ln-danger: #ca2424;
+  --ln-ease: 140ms ease-out;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color-scheme: light;
+  background-color: var(--ln-bg);
+  color: var(--ln-fg);
+  text-align: left;
+  font: 400 13px/1.5 "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", "Microsoft JhengHei UI", sans-serif;
+  letter-spacing: normal;
+}
+.lumina-native[hidden],
+.lumina-native [hidden] { display: none !important; }
+.lumina-native[data-native-theme="dark"],
+.lumina-native[data-native-theme="oled"] {
+  --ln-bg: #0e0d0b;
+  --ln-surface: #161412;
+  --ln-hover: #1f1c18;
+  --ln-line: rgb(255 255 255 / 7%);
+  --ln-ring: rgb(255 255 255 / 14%);
+  --ln-fg: #edeae5;
+  --ln-secondary: #b0aaa1;
+  --ln-hint: #8a847b;
+  --ln-accent: #e89065;
+  --ln-accent-text: #1a0e05;
+  --ln-accent-hover: #eca078;
+  --ln-success: #4ade80;
+  --ln-warning: #facc15;
+  --ln-danger: #f87171;
+  color-scheme: dark;
+}
+.lumina-native[data-native-theme="oled"] {
+  --ln-bg: #000;
+  --ln-surface: #0b0a09;
+  --ln-hover: #15120f;
+  --ln-line: rgb(255 255 255 / 9%);
+  --ln-ring: rgb(255 255 255 / 18%);
+  --ln-fg: #f5f2ed;
+  --ln-secondary: #b6b0a7;
+  --ln-hint: #918b80;
+  --ln-accent: #d98358;
+  --ln-accent-hover: #e2936e;
+}
+.lumina-native[data-reduced="true"] { --ln-ease: 0s; }
+.lumina-native *,
+.lumina-native *::before,
+.lumina-native *::after { box-sizing: border-box; }
+.lumina-native :is(button, input, h1, h2, p, hr, article) {
+  margin: 0;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  background: none;
+  box-shadow: none;
+  text-transform: none;
+}
+.lumina-native :is(button, input) {
+  appearance: none;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+.lumina-native button { cursor: pointer; }
+.lumina-native button:disabled { cursor: default; }
+.lumina-native :is(button, input):focus-visible {
+  outline: 2px solid var(--ln-accent);
+  outline-offset: 2px;
+}
+
+.lumina-native .ln-scroll {
+  position: absolute;
+  inset: 0;
+  padding: 14px min(22px, 4%) 26px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ln-ring) transparent;
+  overscroll-behavior: contain;
+}
+.lumina-native .ln-page,
+.lumina-native .ln-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ln-gap);
+}
+.lumina-native .ln-page {
+  width: 100%;
+  margin-inline: auto;
+  container: lumina-page / inline-size;
+  color: var(--ln-fg);
+  overflow-wrap: anywhere;
+}
+.lumina-native .ln-page[data-align="left"] { margin-left: 0; }
+.lumina-native .ln-page[data-align="right"] { margin-right: 0; }
+.lumina-native .ln-title { font-size: 23px; font-weight: 650; line-height: 1.3; }
+.lumina-native .ln-subtitle { color: var(--ln-secondary); white-space: pre-wrap; }
+.lumina-native .ln-row {
+  display: grid;
+  grid-template-columns: var(--ln-columns);
+  gap: var(--ln-gap);
+}
+.lumina-native [data-kind] {
+  --ln-ink: var(--ln-fg);
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 36px;
+  color: var(--ln-ink);
+}
+.lumina-native [data-tone="accent"] { --ln-ink: var(--ln-accent); }
+.lumina-native [data-tone="muted"] { --ln-ink: var(--ln-secondary); }
+.lumina-native [data-tone="success"] { --ln-ink: var(--ln-success); }
+.lumina-native [data-tone="warning"] { --ln-ink: var(--ln-warning); }
+.lumina-native [data-tone="danger"] { --ln-ink: var(--ln-danger); }
+.lumina-native .ln-heading { font-size: 16px; font-weight: 600; }
+.lumina-native .ln-text { min-height: 22px; white-space: pre-wrap; user-select: text; }
+.lumina-native .ln-badge {
+  padding: 4px 8px;
+  background: color-mix(in srgb, var(--ln-ink) 10%, transparent);
+  border-radius: 8px;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+}
+.lumina-native .ln-divider { align-self: center; min-height: 1px; margin-block: 2px; background: var(--ln-line); }
+.lumina-native .ln-spacer { min-height: 8px; }
+.lumina-native :is(.ln-metric, .ln-progress) {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px;
+  min-height: 50px;
+}
+.lumina-native .ln-metric {
+  min-height: 74px;
+  border: 1px solid var(--ln-line);
+  border-radius: 12px;
+  padding: 11px;
+  background-color: var(--ln-surface);
+}
+.lumina-native :is(.ln-metric, .ln-progress) .ln-label { color: var(--ln-secondary); font-size: 12px; }
+.lumina-native .ln-value {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lumina-native .ln-rail,
+.lumina-native .ln-bar { height: 6px; display: block; border-radius: 3px; }
+.lumina-native .ln-rail { background-color: var(--ln-line); }
+.lumina-native .ln-bar { background-color: var(--ln-ink); transition: width var(--ln-ease); }
+
+.lumina-native :is(.ln-input, .ln-button, .ln-toggle) {
+  padding: 6px 10px;
+  background-color: var(--ln-surface);
+  border: 1px solid var(--ln-ring);
+  border-radius: 8px;
+  transition: background-color var(--ln-ease), border-color var(--ln-ease), opacity var(--ln-ease);
+}
+.lumina-native .ln-input {
+  text-align: left;
+  user-select: text;
+  caret-color: var(--ln-accent);
+}
+.lumina-native .ln-input::placeholder { color: var(--ln-hint); opacity: 1; }
+.lumina-native .ln-input:focus { border-color: var(--ln-accent); }
+.lumina-native :is(.ln-button, .ln-toggle) {
+  justify-content: center;
+  font-weight: 550;
+  text-align: center;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.lumina-native :is(.ln-button, .ln-toggle):enabled:hover {
+  background-color: var(--ln-hover);
+  border-color: color-mix(in srgb, var(--ln-accent) 45%, var(--ln-ring));
+}
+.lumina-native .ln-button[data-variant="primary"] {
+  border-color: transparent;
+  background-color: var(--ln-accent);
+  color: var(--ln-accent-text);
+}
+.lumina-native .ln-button[data-variant="primary"]:enabled:hover { background-color: var(--ln-accent-hover); }
+.lumina-native .ln-button[data-variant="danger"] { color: var(--ln-danger); }
+.lumina-native :is(.ln-button, .ln-toggle):enabled:active { opacity: .8; }
+.lumina-native .ln-button:disabled { opacity: .58; }
+.lumina-native .ln-toggle { justify-content: space-between; text-align: left; gap: 8px; }
+.lumina-native .ln-track {
+  flex: none;
+  width: 32px;
+  height: 18px;
+  padding: 2px;
+  background-color: var(--ln-ring);
+  border-radius: 9px;
+  transition: background-color var(--ln-ease);
+}
+.lumina-native .ln-track::after {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background-color: var(--ln-surface);
+  transition: transform var(--ln-ease);
+}
+.lumina-native [aria-checked="true"] .ln-track { background-color: var(--ln-accent); }
+.lumina-native [aria-checked="true"] .ln-track::after { transform: translateX(14px); }
+
+/* Base wrapping on the extension's page width, not on the whole browser. */
+@container lumina-page (max-width: 540px) {
+  .lumina-native .ln-row[data-count="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lumina-native .ln-row[data-count="4"]:has(> :is(.ln-text,.ln-heading):first-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lumina-native .ln-row[data-count="4"] > :is(.ln-text,.ln-heading):first-child { grid-column: 1 / -1; }
+  .lumina-native .ln-row[data-count="3"]:has(:is(.ln-input,.ln-toggle,.ln-text)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lumina-native .ln-row[data-count="3"] > :is(.ln-input,.ln-toggle,.ln-text):first-child { grid-column: 1 / -1; }
+  .lumina-native .ln-row[data-count="2"]:has(.ln-button) { grid-template-columns: minmax(0, 1fr) minmax(92px, 1fr); }
+  .lumina-native .ln-row[data-count="2"]:has(:is(.ln-input,.ln-heading,.ln-text) + .ln-button) {
+    grid-template-columns: minmax(0, 2fr) minmax(92px, 1fr);
+  }
+}
+@container lumina-page (max-width: 390px) {
+  .lumina-native .ln-title { font-size: 21px; }
+  .lumina-native .ln-metric { padding: 9px 7px; }
+  .lumina-native .ln-value { font-size: 17px; }
+  .lumina-native :is(.ln-button,.ln-toggle) { padding-inline: 6px; }
+}
+@container lumina-page (max-width: 280px) {
+  .lumina-native .ln-row[data-count] { grid-template-columns: minmax(0, 1fr) !important; }
+}
+
+.lumina-native .ln-backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.lumina-native .ln-stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  overflow: hidden;
+  transform-origin: center;
+}
+.lumina-native .ln-layer {
+  position: absolute;
+  transform-origin: center;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lumina-native .ln-caption {
+  display: block;
+  width: 100%;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+.lumina-native button.ln-layer, .lumina-native input.ln-layer { pointer-events: auto; }
+.lumina-native input.ln-layer { padding-inline: 8px; }
+.lumina-native input.ln-layer[type="range"] { margin: 0; appearance: auto; padding: 0; }
+.lumina-native input.ln-layer::placeholder { color: currentColor; opacity: .63; }
+.lumina-native input.ln-layer:focus { outline: 1px solid currentColor; outline-offset: -1px; }
+.lumina-native button.ln-layer[role=switch] { padding-inline-end: 8px; }
+.lumina-native button.ln-layer[role=switch] .ln-track { flex-shrink: 0; }
+.lumina-native button.ln-layer .ln-caption { padding-inline: 8px; }
+.lumina-native button.ln-layer:enabled:hover { filter: brightness(1.07); }
+.lumina-native button.ln-layer:enabled:active { filter: brightness(.92); }
+.lumina-native button.ln-layer:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}

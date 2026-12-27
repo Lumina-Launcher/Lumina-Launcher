@@ -1,0 +1,2543 @@
+[
+  {
+    "name": "html",
+    "signature": "html(strings, ...values)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用 html 标签模板生成片段，文本和带引号的属性中的插值会自动转义。内容可嵌套片段和数组，标签名及属性名必须写在模板里。",
+      "用 html 標籤樣板建立片段，文字和加引號的屬性中的插值會自動跳脫。內容可巢狀放入片段和陣列，標籤名稱及屬性名稱必須寫在樣板裡。",
+      "Use html as a template tag to escape interpolated text and quoted attribute values. Nest fragments or arrays in content and keep tag and attribute names literal."
+    ],
+    "example": "html`<h1 title=\"${ctx.locale}\">${ctx.extension.name}</h1>`",
+    "params": [
+      {
+        "name": "strings",
+        "type": "TemplateStringsArray",
+        "optional": false,
+        "description": [
+          "模板中固定的 HTML。只用允许的元素，属性值加引号，标签名和属性名固定写在模板里。",
+          "範本中固定的 HTML。只使用允許的元素，屬性值加上引號，標籤名與屬性名直接寫入範本。",
+          "Literal HTML in the template. Use allowed elements, quote attribute values and keep tag and attribute names literal."
+        ]
+      },
+      {
+        "name": "values",
+        "type": "LuminaChildren[]",
+        "optional": false,
+        "description": [
+          "正文可传片段、文本、有限数字或嵌套最多 32 层的数组。false、null 和 undefined 会略过。属性值只插入基本值，不能插入片段或数组。",
+          "內文可傳入片段、文字、有限數值或最多 32 層的巢狀陣列。false、null 與 undefined 會略過。屬性值只插入基本值，不能插入片段或陣列。",
+          "Content accepts fragments, text, finite numbers and arrays up to 32 levels deep. It skips false, null and undefined. Use only primitive values inside attributes."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回本次事件可用的片段。传给 ui.webview2 时，会核对元素、字段名、动作标识和整页大小。",
+      "回傳本次事件可用的片段。傳給 ui.webview2 時，會核對元素、欄位名稱、動作識別碼與整頁大小。",
+      "Returns a fragment for this event. Passing it to ui.webview2 checks elements, field names, action IDs and the total page size."
+    ],
+    "related": [
+      "html.stack",
+      "html.header",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.stack",
+    "signature": "html.stack(items, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "按顺序竖排文本或组件，子项之间保留间距。className 可添加项目样式类。",
+      "依序垂直排列文字或元件，子項之間保留間距。className 可加入專案的樣式類別。",
+      "Stack text or components vertically with spacing between items. Pass className to add CSS classes from the project."
+    ],
+    "example": "html.stack([html.badge(\"Online\"), html.button(\"open\", \"Open\")])",
+    "params": [
+      {
+        "name": "items",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "按显示顺序放入片段、文本或有限数字，支持数组。需要单独排版的文本可各自包在 span 里。",
+          "依顯示順序放入片段、文字或有限數值，支援陣列。需要個別排版的文字可各自放在 span 中。",
+          "Fragments, text or finite numbers in display order, optionally in an array. Wrap adjacent text items in separate spans to lay them out independently."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带 lm-stack 类的纵向布局片段。用 CSS 变量 --gap 调整子项间距。",
+      "回傳帶有 lm-stack 類別的垂直版面片段。用 CSS 變數 --gap 調整子項間距。",
+      "Returns a vertical layout with the lm-stack class. Set the --gap CSS variable to change spacing between children."
+    ],
+    "related": [
+      "html.row",
+      "html.card",
+      "html.section",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.row",
+    "signature": "html.row(items, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "将组件横向排列并垂直居中，空间不足时自动换行。可用 className 调整这一行的样式。",
+      "將元件水平排列並垂直置中，空間不足時自動換行。可用 className 調整這一列的樣式。",
+      "Arrange items in a row with vertical centering and automatic wrapping. Use className to style the row."
+    ],
+    "example": "html.row([html.button(\"save\", \"Save\"), html.button(\"cancel\", \"Cancel\")])",
+    "params": [
+      {
+        "name": "items",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "按显示顺序放入片段、文本或有限数字，支持数组。需要单独排版的文本可各自包在 span 里。",
+          "依顯示順序放入片段、文字或有限數值，支援陣列。需要個別排版的文字可各自放在 span 中。",
+          "Fragments, text or finite numbers in display order, optionally in an array. Wrap adjacent text items in separate spans to lay them out independently."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带 lm-row 类的弹性行。直接放入的输入框可伸展，适合把搜索框和按钮并排显示。",
+      "回傳帶有 lm-row 類別的彈性列。直接放入的輸入框可伸展，適合將搜尋框與按鈕並排顯示。",
+      "Returns a flex row with the lm-row class. Direct input children can grow, so a search field fits beside its button."
+    ],
+    "related": [
+      "html.stack",
+      "html.grid",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.grid",
+    "signature": "html.grid(items, columns?, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用等宽网格排布内容，可选 1 到 6 列，默认 2 列。内置样式在窄窗口中自动减少列数。",
+      "以等寬格線排列內容，可選 1 到 6 欄，預設 2 欄。內建樣式會在窄視窗中自動減少欄數。",
+      "Arrange content in 1 to 6 equal columns, defaulting to 2. The built-in stylesheet reduces the column count on narrow screens."
+    ],
+    "example": "html.grid([html.metric(\"Online\", 8), html.metric(\"Slots\", 20)], 2)",
+    "params": [
+      {
+        "name": "items",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "按显示顺序放入片段、文本或有限数字，支持数组。需要单独排版的文本可各自包在 span 里。",
+          "依顯示順序放入片段、文字或有限數值，支援陣列。需要個別排版的文字可各自放在 span 中。",
+          "Fragments, text or finite numbers in display order, optionally in an array. Wrap adjacent text items in separate spans to lay them out independently."
+        ]
+      },
+      {
+        "name": "columns",
+        "type": "1 | 2 | 3 | 4 | 5 | 6",
+        "optional": true,
+        "description": [
+          "等宽列数，取整数 1–6，默认 2。",
+          "等寬欄數，取整數 1–6，預設 2。",
+          "Number of equal columns, an integer from 1 to 6. Defaults to 2."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回 lm-grid 网格片段。默认样式在窗口宽度不超过 820 px 时把 4–6 列改为 2 列，不超过 610 px 时改为单列。",
+      "回傳 lm-grid 網格片段。預設樣式在視窗寬度不超過 820 px 時將 4–6 欄改為 2 欄，不超過 610 px 時改為單欄。",
+      "Returns an lm-grid fragment. The default CSS reduces 4–6 columns to two at 820 px or less and switches to one column at 610 px or less."
+    ],
+    "related": [
+      "html.row",
+      "html.card",
+      "html.split",
+      "ctx.styles.media"
+    ]
+  },
+  {
+    "name": "html.split",
+    "signature": "html.split(sidebar, body, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "在左侧放置导航等辅助内容，右侧放置正文。窄窗口会将侧栏移到正文上方。",
+      "在左側放置導覽等輔助內容，右側放置正文。窄視窗會將側欄移到正文上方。",
+      "Place navigation or other supporting content to the left of the main body. Narrow layouts move the sidebar above the body."
+    ],
+    "example": "html.split(html.button(\"home\", \"Home\"), html.card(\"Welcome\"))",
+    "params": [
+      {
+        "name": "sidebar",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "侧栏内容，常用导航按钮、标签页或筛选条件。",
+          "側欄內容，常放導覽按鈕、分頁或篩選條件。",
+          "Sidebar content, often navigation buttons, tabs or filters."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "正文，可直接嵌套其他组件。",
+          "內文，可直接放入其他元件。",
+          "Main content, including nested components."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回含 lm-side 和 lm-body 两个区域的布局片段。默认样式在窗口宽度不超过 610 px 时改为上下排列。",
+      "回傳含 lm-side 與 lm-body 兩個區域的版面片段。預設樣式在視窗寬度不超過 610 px 時改為上下排列。",
+      "Returns a layout with lm-side and lm-body regions. The default CSS stacks them at window widths of 610 px or less."
+    ],
+    "related": [
+      "html.tabs",
+      "html.grid",
+      "html.section",
+      "ctx.styles.media"
+    ]
+  },
+  {
+    "name": "html.card",
+    "signature": "html.card(content, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用卡片把相关内容放在一起。传入一组片段，可用 className 单独设置这张卡片的样式。",
+      "用卡片把相關內容放在一起。傳入一組片段，可用 className 個別設定這張卡片的樣式。",
+      "Group related content in a card. Supply an array of fragments and optionally add CSS classes to this card with className."
+    ],
+    "example": "html.card([html.metric(\"Players\", 12), html.button(\"refresh\", \"Refresh\")], \"server\")",
+    "params": [
+      {
+        "name": "content",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "内容片段，也可传入文本或数组。",
+          "內容片段，也可傳入文字或陣列。",
+          "Content fragment, text or an array of children."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带 lm-card 类的卡片，默认有内边距、边框和圆角。可放入 html.grid 组成卡片列表。",
+      "回傳帶有 lm-card 類別的卡片，預設有內距、邊框與圓角。可放入 html.grid 組成卡片清單。",
+      "Returns an lm-card fragment with padding, a border and rounded corners. Place several in html.grid to build a card list."
+    ],
+    "related": [
+      "html.stack",
+      "html.grid",
+      "html.header",
+      "html.divider"
+    ]
+  },
+  {
+    "name": "html.header",
+    "signature": "html.header(title, subtitle?, actions?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "生成带一级标题的页头，可选副标题和操作区。操作区可接收一个按钮或一组组件。",
+      "產生含一級標題的頁首，可加入副標題和操作區。操作區可接收一個按鈕或一組元件。",
+      "Create a header with a level-one heading, an optional subtitle and an optional action row. Pass a button or several components as actions."
+    ],
+    "example": "html.header(\"Library\", \"My instances\", html.button(\"create\", \"New\"))",
+    "params": [
+      {
+        "name": "title",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "页头中可见的一级标题。页面名称另由 ui.webview2 的 title 设置。",
+          "頁首可見的一級標題。頁面名稱另由 ui.webview2 的 title 設定。",
+          "Visible level-one heading. Set the page name separately with the title option of ui.webview2."
+        ]
+      },
+      {
+        "name": "subtitle",
+        "type": "LuminaChildren",
+        "optional": true,
+        "description": [
+          "标题下方的说明，不传则省略。",
+          "標題下方的說明，未傳入就省略。",
+          "Optional description below the title."
+        ]
+      },
+      {
+        "name": "actions",
+        "type": "LuminaChildren",
+        "optional": true,
+        "description": [
+          "可选操作区。放入一个按钮或一组控件，省略时不生成操作行。",
+          "選用的操作區。放入一個按鈕或一組控制項，省略時不產生操作列。",
+          "Optional action area for one button or a group of controls. Omit it to leave out the action row."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带 lm-header 类的页头片段。内置布局让标题与操作区分列，空间不足时自动换行。",
+      "回傳帶有 lm-header 類別的頁首片段。內建版面將標題與操作區分開排列，空間不足時自動換行。",
+      "Returns an lm-header fragment. Its heading and actions share a row and wrap when space is limited."
+    ],
+    "related": [
+      "html.section",
+      "html.row",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.section",
+    "signature": "html.section(title, body, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用二级标题和正文组成一个分区，适合在同一页面组织多组内容。className 可添加分区样式。",
+      "以二級標題和正文組成一個區段，適合在同一頁面整理多組內容。className 可加入區段樣式。",
+      "Group a level-two heading and its body in a section. Add className to style a section independently."
+    ],
+    "example": "html.section(\"Downloads\", html.progress(\"Map\", 0.7))",
+    "params": [
+      {
+        "name": "title",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "分区的二级标题，可用文字或含图标的片段。",
+          "區段的二級標題，可用文字或含圖示的片段。",
+          "Level-two heading for the section, as text or a fragment with an icon."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "正文，可直接嵌套其他组件。",
+          "內文，可直接放入其他元件。",
+          "Main content, including nested components."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回包含 h2 和正文的 section 片段，放进 html.stack 即可按顺序组织多个分区。",
+      "回傳包含 h2 與內文的 section 片段，放入 html.stack 即可依序排列多個區段。",
+      "Returns a section containing an h2 and the body. Place multiple sections in html.stack to arrange them vertically."
+    ],
+    "related": [
+      "html.header",
+      "html.stack",
+      "html.card",
+      "html.divider"
+    ]
+  },
+  {
+    "name": "html.tabs",
+    "signature": "html.tabs(items, activeId)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "每项提供 id、label 和可选的 disabled，activeId 标出当前标签。点击会发出该项的动作，需在 main 中更新选中状态和内容。",
+      "每個項目提供 id、label 和選填的 disabled，activeId 標示目前分頁。點擊會傳出該項目的動作，需在 main 中更新選取狀態和內容。",
+      "Give each tab an id, label and optional disabled flag. activeId highlights the current tab, and your action handler updates the selection and content on click."
+    ],
+    "example": "html.tabs([{ id: \"news\", label: \"News\" }, { id: \"mods\", label: \"Mods\" }], \"news\")",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly LuminaDesignTab[]",
+        "optional": false,
+        "description": [
+          "每项的 id 是动作标识，label 是标签内容，disabled 默认 false。id 以英文字母开头，最多 64 位，可含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "每項的 id 是動作識別碼，label 是分頁標籤內容，disabled 預設 false。id 以英文字母開頭，最多 64 碼，可含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Each tab has an action id, label content and optional disabled flag (false). IDs start with an ASCII letter and allow up to 64 ASCII letters, digits or . _ : - in total. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "activeId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "与标签 id 完全匹配时标记当前页。没有匹配项时不高亮任何标签。",
+          "與分頁 id 完全相符時標示目前頁面。沒有符合項目時不會突顯任何分頁。",
+          "The exact tab ID to highlight. If no ID matches, no tab is marked current."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回导航片段。点击标签触发其 id，路由由 main 更新。",
+      "回傳導覽片段。點選分頁會觸發其 id，由 main 更新路由。",
+      "Navigation fragment. Each click emits its tab ID. Update routes in main."
+    ],
+    "related": [
+      "html.button",
+      "html.split",
+      "html.header",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.details",
+    "signature": "html.details(summary, body, open?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "创建可展开的说明，默认收起，传入 true 可让它初始展开。用户点击摘要即可切换，无需处理动作。",
+      "建立可展開的說明，預設收合，傳入 true 可讓它一開始就展開。使用者點擊摘要即可切換，無須處理動作。",
+      "Display a collapsible section, closed by default or initially open when passed true. Clicking the summary toggles it without an action handler."
+    ],
+    "example": "html.details(\"More information\", html.code(\"API 1\"), true)",
+    "params": [
+      {
+        "name": "summary",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "可点击的摘要。",
+          "可點選的摘要。",
+          "Clickable summary of the hidden content."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "正文，可直接嵌套其他组件。",
+          "內文，可直接放入其他元件。",
+          "Main content, including nested components."
+        ]
+      },
+      {
+        "name": "open",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "初始是否展开，默认 false。",
+          "初始是否展開，預設 false。",
+          "Initially expanded when true. Defaults to false."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回 details 片段。在同一页重新渲染时，位置和摘要未变的折叠区会保留展开状态。",
+      "回傳 details 片段。在同一頁重新繪製時，位置與摘要相同的摺疊區會保留展開狀態。",
+      "Returns a details fragment. On the same page, the renderer preserves the open state when the position and summary still match."
+    ],
+    "related": [
+      "html.section",
+      "html.list",
+      "html.code",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.list",
+    "signature": "html.list(items, ordered?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "将数组中的每项放进独立的列表项。默认使用项目符号，ordered 为 true 时按顺序编号。",
+      "將陣列中的每個項目放入獨立的清單項目。預設使用項目符號，ordered 為 true 時依序編號。",
+      "Put each array entry in a separate list item. Set ordered to true for numbering instead of the default bullets."
+    ],
+    "example": "html.list([\"Choose an instance\", \"Press Play\"], true)",
+    "params": [
+      {
+        "name": "items",
+        "type": "readonly LuminaChildren[]",
+        "optional": false,
+        "description": [
+          "每个数组元素生成一个列表项，可传文本、有限数字或片段。嵌套列表时再调用 html.list。",
+          "每個陣列元素產生一個清單項目，可傳入文字、有限數值或片段。建立巢狀清單時再呼叫 html.list。",
+          "Each array entry becomes a list item containing text, a finite number or a fragment. Use another html.list for a nested list."
+        ]
+      },
+      {
+        "name": "ordered",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "true 表示编号列表，默认 false。",
+          "true 表示編號清單，預設 false。",
+          "Use a numbered list when true. Defaults to false."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回 ul 或 ol 片段，每项包在 li 中。给 li 设置样式即可统一调整列表项。",
+      "回傳 ul 或 ol 片段，每項放在 li 中。替 li 設定樣式即可統一調整清單項目。",
+      "Returns a ul or ol fragment with one li per entry. Style li to adjust every item together."
+    ],
+    "related": [
+      "html.table",
+      "html.details",
+      "html.stack",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.table",
+    "signature": "html.table(headers, rows)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "传入列标题和由行数组组成的数据表，每行按标题顺序提供单元格。单元格可包含文本、数字或组件。",
+      "傳入欄位標題和由列陣列組成的資料表，每列依標題順序提供儲存格。儲存格可包含文字、數字或元件。",
+      "Supply column headings and an array of rows with cells in the same order. Cells can contain text, numbers or components."
+    ],
+    "example": "html.table([\"Server\", \"Players\"], [[\"Harbour\", 8], [\"Cove\", 12]])",
+    "params": [
+      {
+        "name": "headers",
+        "type": "readonly LuminaChildren[]",
+        "optional": false,
+        "description": [
+          "列标题，按从左到右的顺序传入。",
+          "欄標題，依照從左至右的順序傳入。",
+          "Column headings in left-to-right order."
+        ]
+      },
+      {
+        "name": "rows",
+        "type": "readonly (readonly LuminaChildren[])[]",
+        "optional": false,
+        "description": [
+          "每行一个数组，列数应与表头一致。",
+          "每列一個陣列，欄數應與表頭相同。",
+          "Array of rows. Keep each row aligned with the header count."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带列标题的表格片段，外层 lm-table 在内容过宽时可横向滚动。",
+      "回傳帶有欄標題的表格片段，外層 lm-table 在內容過寬時可水平捲動。",
+      "Returns a table with column headers. Its lm-table wrapper scrolls horizontally when the content is too wide."
+    ],
+    "related": [
+      "html.list",
+      "html.badge",
+      "html.metric",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.metric",
+    "signature": "html.metric(label, value, hint?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "突出显示一项数值或状态，附上标签和可选的简短说明。value 可传数字、文本或片段。",
+      "醒目顯示一項數值或狀態，附上標籤和選填的簡短說明。value 可傳入數字、文字或片段。",
+      "Highlight a value or status with a label and optional hint. The value can be a number, text or a fragment."
+    ],
+    "example": "html.metric(\"Players\", \"8 / 20\", \"12 free slots\")",
+    "params": [
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "指标名称，说明数值或状态的含义。",
+          "指標名稱，說明數值或狀態的意義。",
+          "Name of the metric or status being displayed."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "要强调的值，数字需自行加单位。",
+          "要強調的值，數值請自行附上單位。",
+          "Value to emphasize. Include units in the text."
+        ]
+      },
+      {
+        "name": "hint",
+        "type": "LuminaChildren",
+        "optional": true,
+        "description": [
+          "补充说明，不需要时省略。",
+          "補充說明，沒有時可省略。",
+          "Optional supporting text."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回 lm-metric 片段。主值使用 strong 显示，传入 hint 时会在下方增加一行说明。",
+      "回傳 lm-metric 片段。主要數值以 strong 顯示，傳入 hint 時會在下方加上一列說明。",
+      "Returns an lm-metric fragment with the main value in strong and an optional hint underneath."
+    ],
+    "related": [
+      "html.badge",
+      "html.grid",
+      "html.sparkline",
+      "html.progress"
+    ]
+  },
+  {
+    "name": "html.badge",
+    "signature": "html.badge(label, tone?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "显示短状态标签，默认色调为 accent。可选 normal、muted、accent、success、warning 或 danger。",
+      "顯示簡短的狀態標籤，預設色調為 accent。可選 normal、muted、accent、success、warning 或 danger。",
+      "Show a short status badge, defaulting to accent. Accepted tones are normal, muted, accent, success, warning and danger."
+    ],
+    "example": "html.badge(\"Online\", \"success\")",
+    "params": [
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "简短的状态文字或片段，建议用文字说清状态。",
+          "簡短的狀態文字或片段，建議用文字說明狀態。",
+          "Short status text or fragment. Include a word that identifies the state without relying on color."
+        ]
+      },
+      {
+        "name": "tone",
+        "type": "LuminaTone",
+        "optional": true,
+        "description": [
+          "标签色调，选 normal、muted、accent（默认）、success、warning 或 danger。",
+          "標籤色調，可選 normal、muted、accent（預設）、success、warning 或 danger。",
+          "Badge tone. Choose normal, muted, accent (default), success, warning or danger."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带 lm-badge 类的行内标签。可放在标题旁或插入表格单元格。",
+      "回傳帶有 lm-badge 類別的行內標籤。可放在標題旁或插入表格儲存格。",
+      "Returns an inline lm-badge fragment. Place it beside a heading or inside a table cell."
+    ],
+    "related": [
+      "html.callout",
+      "html.metric",
+      "html.table",
+      "html.row"
+    ]
+  },
+  {
+    "name": "html.callout",
+    "signature": "html.callout(title, body, tone?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用标题和正文显示页内提示。tone 默认 normal，也可使用 muted、accent、success、warning 或 danger。",
+      "以標題和正文顯示頁內提示。tone 預設為 normal，也可使用 muted、accent、success、warning 或 danger。",
+      "Display an inline notice with a title and body. The tone defaults to normal and also accepts muted, accent, success, warning or danger."
+    ],
+    "example": "html.callout(\"Paused\", \"Resume when ready.\", \"warning\")",
+    "params": [
+      {
+        "name": "title",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "提示标题，简短说明当前状态或建议操作。",
+          "提示標題，簡短說明目前狀態或建議操作。",
+          "Short heading explaining the current state or the next action."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "正文，可直接嵌套其他组件。",
+          "內文，可直接放入其他元件。",
+          "Main content, including nested components."
+        ]
+      },
+      {
+        "name": "tone",
+        "type": "LuminaTone",
+        "optional": true,
+        "description": [
+          "提示色调，选 normal（默认）、muted、accent、success、warning 或 danger。",
+          "提示色調，可選 normal（預設）、muted、accent、success、warning 或 danger。",
+          "Notice tone. Choose normal (default), muted, accent, success, warning or danger."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带标题和正文的 lm-callout 片段。提示随页面显示，不会弹出新窗口。",
+      "回傳含標題與內文的 lm-callout 片段。提示隨頁面顯示，不會開啟新視窗。",
+      "Returns an lm-callout fragment with a heading and body. It stays in the page without opening another window."
+    ],
+    "related": [
+      "html.badge",
+      "html.section",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.progress",
+    "signature": "html.progress(label, fraction)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "在标签下绘制进度条。fraction 必须在 0 到 1 之间，例如 0.65 表示完成 65%。",
+      "在標籤下繪製進度列。fraction 必須介於 0 和 1 之間，例如 0.65 表示完成 65%。",
+      "Draw a labeled progress bar. Supply a fraction from 0 to 1, such as 0.65 for 65% complete."
+    ],
+    "example": "html.progress(\"Installing\", 0.65)",
+    "params": [
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "进度条上方的任务说明。可在文字里补充百分比。",
+          "進度列上方的工作說明。可在文字中補充百分比。",
+          "Task description above the bar. Include the percentage here if it should also appear as text."
+        ]
+      },
+      {
+        "name": "fraction",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "取值 0–1，0.75 表示 75%。",
+          "範圍 0–1，0.75 表示 75%。",
+          "A fraction in 0–1. Use 0.75 for 75%."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回带标签的 progress 片段，最大值为 1。传入新的完成比例即可更新进度。",
+      "回傳含標籤的 progress 片段，最大值為 1。傳入新的完成比例即可更新進度。",
+      "Returns a labeled progress element with a maximum of 1. Rebuild it with a new fraction to show updated progress."
+    ],
+    "related": [
+      "html.ring",
+      "html.metric",
+      "html.field",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.code",
+    "signature": "html.code(text)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用等宽字体显示代码块，保留换行和空格。传入的字符串会按文本转义，代码不会执行。",
+      "以等寬字型顯示程式碼區塊，保留換行和空格。傳入的字串會以文字跳脫，程式碼不會執行。",
+      "Show a monospaced code block that preserves whitespace and line breaks. Strings are escaped and displayed without executing the code."
+    ],
+    "example": "html.code(\"const count = 3\")",
+    "params": [
+      {
+        "name": "text",
+        "type": "string | number",
+        "optional": false,
+        "description": [
+          "纯文本或有限数字，自动转义。",
+          "純文字或有限數值，會自動逸出。",
+          "Plain text or a finite number. Markup is escaped."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回 pre 内的 code 片段。可直接显示含尖括号的源码，无需提前转义。",
+      "回傳 pre 內的 code 片段。可直接顯示含角括號的原始碼，無須事先跳脫。",
+      "Returns a code element inside pre. Pass source containing angle brackets directly without pre-escaping it."
+    ],
+    "related": [
+      "html.kbd",
+      "html.details",
+      "html",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.kbd",
+    "signature": "html.kbd(text)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "将按键名称或组合键显示为键帽样式。它只提供视觉提示，不会注册快捷键。",
+      "將按鍵名稱或組合鍵顯示成鍵帽樣式。它只提供視覺提示，不會註冊快速鍵。",
+      "Display the name of a key or key combination as a keycap. This visual hint does not register a keyboard shortcut."
+    ],
+    "example": "html.row([\"Search\", html.kbd(\"Ctrl + F\")])",
+    "params": [
+      {
+        "name": "text",
+        "type": "string | number",
+        "optional": false,
+        "description": [
+          "按键名或组合键，例如 Ctrl + F，也可传有限数字。",
+          "按鍵名稱或組合鍵，例如 Ctrl + F，也可傳入有限數值。",
+          "A key name, a combination such as Ctrl + F or a finite number."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回行内 kbd 片段。可以和说明文字一起放进 html.row。",
+      "回傳行內 kbd 片段。可與說明文字一起放入 html.row。",
+      "Returns an inline kbd fragment. Pair it with instructions in html.row."
+    ],
+    "related": [
+      "html.code",
+      "html.row",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.divider",
+    "signature": "html.divider()",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "插入一条水平分隔线，适合在卡片或纵向布局中分隔两组内容。",
+      "插入水平分隔線，適合在卡片或垂直版面中分隔兩組內容。",
+      "Insert a horizontal rule between groups of content in a card or vertical stack."
+    ],
+    "example": "html.stack([\"Today\", html.divider(), \"Yesterday\"])",
+    "params": [],
+    "errors": [],
+    "result": [
+      "返回一个 hr 片段，在页面的元素上限中计为一个元素。",
+      "回傳一個 hr 片段，在頁面元素上限中計為一個元素。",
+      "Returns an hr fragment that counts as one element toward the page limit."
+    ],
+    "related": [
+      "html.stack",
+      "html.card",
+      "html.section",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.button",
+    "signature": "html.button(id, label, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "点击后，ctx.event.id 为按钮 id，value 为传入值的字符串或 null。可设 disabled、title、className 和 variant，样式有 primary、secondary、danger、quiet，默认 secondary。",
+      "點擊後，ctx.event.id 為按鈕 id，value 為傳入值的字串或 null。可設定 disabled、title、className 和 variant，樣式有 primary、secondary、danger、quiet，預設 secondary。",
+      "Clicking sends the id and a string value or null in ctx.event. Set disabled, title, className and a variant of primary, secondary, danger or quiet, defaulting to secondary."
+    ],
+    "example": "html.button(\"play\", \"Play\", { variant: \"primary\", value: \"solo\" })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "动作标识，1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -。禁用 constructor 和 prototype。多个按钮可共用 id，用 value 区分。",
+          "動作識別碼，1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -。禁用 constructor 和 prototype。多個按鈕可共用 id，以 value 區分。",
+          "Action ID, 1–64 characters. Start with an ASCII letter and use only ASCII letters, digits or . _ : -. Exclude constructor and prototype. Buttons can share an ID when value distinguishes them."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "可见的按钮文字或含图标的片段。避免在按钮中嵌套其他交互控件。",
+          "可見的按鈕文字或含圖示的片段。請避免在按鈕中嵌入其他互動控制項。",
+          "Visible button text or a fragment with an icon. Keep other interactive controls outside the button."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignButton",
+        "optional": true,
+        "description": [
+          "variant 可选 primary、secondary（默认）、danger、quiet。value 接受字符串或有限数字，回传最多 1024 个码点，省略则回传 null。disabled 默认为 false。title 设置提示，className 附加样式类。",
+          "variant 可選 primary、secondary（預設）、danger、quiet。value 接受字串或有限數值，回傳最多 1024 個碼位，省略則回傳 null。disabled 預設為 false。title 設定提示，className 附加樣式類別。",
+          "variant accepts primary, secondary (default), danger or quiet. value takes a string or finite number and sends up to 1,024 code points, or null if omitted. disabled defaults to false. title supplies a tooltip and className adds CSS classes."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回按钮片段。点击时从 ctx.event.id 和 ctx.event.value 取值。",
+      "回傳按鈕片段。點選時讀取 ctx.event.id 和 ctx.event.value。",
+      "Button fragment. Read ctx.event.id and ctx.event.value on click."
+    ],
+    "related": [
+      "html.icon",
+      "html.row",
+      "html.tabs",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.field",
+    "signature": "html.field(label, control, hint?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "把可见标签和可选提示与一个表单控件放在一起。control 可用 html.input、html.select 等生成。",
+      "將可見標籤和選填提示與一個表單控制項放在一起。control 可用 html.input、html.select 等建立。",
+      "Wrap one control with a visible label and an optional hint. Create the control with a helper such as html.input or html.select."
+    ],
+    "example": "html.field(\"Server name\", html.input(\"serverName\"), \"Shown in your list\")",
+    "params": [
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "与输入框、下拉菜单或滑块关联的可见标签。",
+          "與輸入框、下拉式選單或滑桿關聯的可見標籤。",
+          "Visible caption for the input, select menu or range slider."
+        ]
+      },
+      {
+        "name": "control",
+        "type": "LuminaMarkup",
+        "optional": false,
+        "description": [
+          "一个控件片段，如 html.input 或 html.select。html.checkbox 自带标签，可直接使用。",
+          "一個控制項片段，如 html.input 或 html.select。html.checkbox 已含標籤，可直接使用。",
+          "A single control fragment such as html.input or html.select. Use html.checkbox on its own because it already includes a label."
+        ]
+      },
+      {
+        "name": "hint",
+        "type": "LuminaChildren",
+        "optional": true,
+        "description": [
+          "补充说明，不需要时省略。",
+          "補充說明，沒有時可省略。",
+          "Optional supporting text."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回包住控件的 label 片段。原控件的字段名与动作标识保持不变。",
+      "回傳包住控制項的 label 片段。原控制項的欄位名稱與動作識別碼維持不變。",
+      "Returns a label wrapping the control. The field keeps its original name and action ID."
+    ],
+    "related": [
+      "html.input",
+      "html.select",
+      "html.textarea",
+      "html.range"
+    ]
+  },
+  {
+    "name": "html.group",
+    "signature": "html.group(legend, body)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用带标题的字段组组织相关控件，标题由 legend 指定。body 可传一组已有标签的控件。",
+      "用含標題的欄位群組整理相關控制項，標題由 legend 指定。body 可傳入一組已有標籤的控制項。",
+      "Group related controls in a fieldset with a visible legend. Pass labeled controls as the body."
+    ],
+    "example": "html.group(\"Alerts\", [html.checkbox(\"chat\", \"Chat\"), html.checkbox(\"invites\", \"Invites\")])",
+    "params": [
+      {
+        "name": "legend",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "整组控件的可见标题，适合描述共同用途。",
+          "整組控制項的可見標題，適合說明共同用途。",
+          "Visible caption describing the purpose of the group."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "正文，可直接嵌套其他组件。",
+          "內文，可直接放入其他元件。",
+          "Main content, including nested components."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回包含 legend 的 fieldset 片段。每个子控件仍独立触发动作，字段名在整页内须唯一。",
+      "回傳含 legend 的 fieldset 片段。各子控制項仍會獨立觸發動作，欄位名稱在整頁內須唯一。",
+      "Returns a fieldset with a legend. Each child keeps its own action and field names must be unique across the whole page."
+    ],
+    "related": [
+      "html.field",
+      "html.checkbox",
+      "html.input",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.input",
+    "signature": "html.input(name, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "创建单行输入框，type 支持 text、search、number、tel，数值可设 min、max、step。name 在页面中须唯一，按回车触发 action 或同名动作，文本保存在 ctx.form[name]。",
+      "建立單行輸入框，type 支援 text、search、number、tel，數值可設定 min、max、step。name 在頁面中須唯一，按 Enter 觸發 action 或同名動作，文字保存在 ctx.form[name]。",
+      "Create a text, search, number or tel field with a unique name and optional numeric min, max and step. Enter triggers action or the field name, and ctx.form[name] holds the text."
+    ],
+    "example": "html.input(\"query\", { type: \"search\", action: \"find\", placeholder: \"Search\", label: \"Search\" })",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的字段名，按此名称读 ctx.form。name 和 options.action 均为 1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的欄位名稱，用此名稱讀取 ctx.form。name 與 options.action 均為 1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Unique field name on this page, also the key in ctx.form. Both name and options.action start with an ASCII letter and allow 1–64 ASCII letters, digits or . _ : -. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignInput",
+        "optional": true,
+        "description": [
+          "action 设动作标识，默认同名。label 提供朗读名称，className 附加样式类，disabled 默认 false。type 可选 text（默认）、number、search 或 tel。value 初值默认空，placeholder 设提示。number 可用 min、max 设上下限，默认不限，step 为正步长，默认 1。",
+          "action 設定動作識別碼，預設同名。label 提供朗讀名稱，className 附加樣式類別，disabled 預設 false。type 可選 text（預設）、number、search 或 tel。value 初值預設留空，placeholder 設定提示。number 可用 min、max 設上下限，預設不限，step 為正步長，預設 1。",
+          "action defaults to the field name. label sets the accessible name, className adds CSS classes and disabled defaults to false. type accepts text (default), number, search or tel. value starts empty and placeholder provides a hint. For number, min and max default to no bounds and the positive step defaults to 1."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id"
+    ],
+    "result": [
+      "返回单行输入片段。ctx.form[name] 和回车事件的 value 都是字符串，最多 1024 个码点，数值输入也需自行转换。",
+      "回傳單行輸入片段。ctx.form[name] 與按下 Enter 事件的 value 皆為字串，最多 1024 個碼位，數字輸入也須自行轉換。",
+      "Returns a single-line field. Both ctx.form[name] and the Enter event value are strings of up to 1,024 code points. Convert numeric input before arithmetic."
+    ],
+    "related": [
+      "html.field",
+      "html.textarea",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.textarea",
+    "signature": "html.textarea(name, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "创建多行文本框，rows 为 1 到 20，默认 3 行，最多保留 1024 个 Unicode 码点。回车换行，Ctrl 或 Command 加回车触发 action 或同名动作。",
+      "建立多行文字框，rows 為 1 到 20，預設 3 行，最多保留 1024 個 Unicode 碼位。Enter 換行，Ctrl 或 Command 加 Enter 觸發 action 或同名動作。",
+      "Create a multiline field with 1 to 20 rows, defaulting to 3, and up to 1,024 Unicode code points. Enter adds a line, while Ctrl or Command plus Enter triggers action or the field name."
+    ],
+    "example": "html.textarea(\"note\", { label: \"Notes\", rows: 4, placeholder: \"Add a note\" })",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的字段名，按此名称读 ctx.form。name 和 options.action 均为 1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的欄位名稱，用此名稱讀取 ctx.form。name 與 options.action 均為 1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Unique field name on this page, also the key in ctx.form. Both name and options.action start with an ASCII letter and allow 1–64 ASCII letters, digits or . _ : -. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignField & { rows?: number; placeholder?: string; value?: string }",
+        "optional": true,
+        "description": [
+          "action 设动作标识，默认同名。label 提供朗读名称，className 附加样式类，disabled 默认 false。rows 显示行数用整数 1–20，默认 3。value 是初始文本，默认空。placeholder 设置输入框为空时的提示。",
+          "action 設定動作識別碼，預設同名。label 提供朗讀名稱，className 附加樣式類別，disabled 預設 false。rows 顯示列數請用整數 1–20，預設 3。value 是初始文字，預設留空。placeholder 是欄位留空時的提示。",
+          "action defaults to the field name. label sets the accessible name, className adds CSS classes and disabled defaults to false. Use a whole number of rows from 1 to 20 (default 3). value provides the initial text, empty by default. placeholder appears in an empty field."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id"
+    ],
+    "result": [
+      "返回 textarea 片段。可从 ctx.form[name] 读取含换行的文本。重绘时把草稿传给 value 可继续编辑。",
+      "回傳 textarea 片段。可從 ctx.form[name] 讀取含換行的文字。重新繪製時將草稿傳給 value 即可繼續編輯。",
+      "Returns a textarea fragment. Read text including line breaks from ctx.form[name] and pass the draft back as value to keep it across renders."
+    ],
+    "related": [
+      "html.field",
+      "html.input",
+      "html.group",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.select",
+    "signature": "html.select(name, items, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "下拉列表中的每项提供 value、label 和可选的 disabled，options.value 指定初始选择。更改选项会发送字符串值，动作默认使用字段名。",
+      "下拉式清單中的每個項目提供 value、label 和選填的 disabled，options.value 指定初始選擇。變更選項會傳送字串值，動作預設使用欄位名稱。",
+      "Give each option a value, label and optional disabled flag, and set options.value for the initial selection. A change sends a string value with the field name as the default action."
+    ],
+    "example": "html.select(\"mode\", [{ value: \"solo\", label: \"Solo\" }, { value: \"team\", label: \"Team\" }], { value: \"team\" })",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的字段名，按此名称读 ctx.form。name 和 options.action 均为 1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的欄位名稱，用此名稱讀取 ctx.form。name 與 options.action 均為 1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Unique field name on this page, also the key in ctx.form. Both name and options.action start with an ASCII letter and allow 1–64 ASCII letters, digits or . _ : -. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "items",
+        "type": "readonly LuminaDesignOption[]",
+        "optional": false,
+        "description": [
+          "每项的 value 和 label 接受字符串或有限数字。value 用于提交，label 用于显示，disabled 默认 false。建议让 value 转成字符串后仍可区分。",
+          "每項的 value 與 label 接受字串或有限數值。value 用於送出，label 用於顯示，disabled 預設 false。建議讓 value 轉成字串後仍可區分。",
+          "Each entry takes a string or finite number for the submitted value and visible label. disabled defaults to false. Use values that remain distinct when converted to strings."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignField & { value?: string | number }",
+        "optional": true,
+        "description": [
+          "action 设动作标识，默认同名。label 提供朗读名称，className 附加样式类，disabled 默认 false。value 指定初始选项，按字符串匹配。省略时默认选中首个可用项。",
+          "action 設定動作識別碼，預設同名。label 提供朗讀名稱，className 附加樣式類別，disabled 預設 false。value 指定初始選項，依字串比對。省略時預設選擇第一個可用項目。",
+          "action defaults to the field name. label sets the accessible name, className adds CSS classes and disabled defaults to false. value chooses the initial option by string comparison. Omit it to select the first available option."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id"
+    ],
+    "result": [
+      "返回 select 片段。选项改变后，从 ctx.form[name] 或 ctx.event.value 读取所选值，最多 1024 个码点。",
+      "回傳 select 片段。選項變更後，從 ctx.form[name] 或 ctx.event.value 讀取所選值，最多 1024 個碼位。",
+      "Returns a select fragment. On change, read the selected string of up to 1,024 code points from ctx.form[name] or ctx.event.value."
+    ],
+    "related": [
+      "html.field",
+      "html.checkbox",
+      "html.range",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.checkbox",
+    "signature": "html.checkbox(name, label, checked?, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "创建带标签的复选框，初始默认未选中。切换后 ctx.event.value 是布尔值，ctx.form[name] 则保存字符串 \"true\" 或 \"false\"。",
+      "建立含標籤的核取方塊，預設未勾選。切換後 ctx.event.value 是布林值，ctx.form[name] 則保存字串 \"true\" 或 \"false\"。",
+      "Create a labeled checkbox that starts unchecked by default. Toggling sends a boolean in ctx.event.value and stores the string \"true\" or \"false\" in ctx.form[name]."
+    ],
+    "example": "html.checkbox(\"alerts\", \"Show alerts\", true, { action: \"notify\" })",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的字段名，按此名称读 ctx.form。name 和 options.action 均为 1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的欄位名稱，用此名稱讀取 ctx.form。name 與 options.action 均為 1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Unique field name on this page, also the key in ctx.form. Both name and options.action start with an ASCII letter and allow 1–64 ASCII letters, digits or . _ : -. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "复选框旁的可见文字或片段，点击标签也可以切换。",
+          "核取方塊旁的可見文字或片段，點選標籤也可切換。",
+          "Visible text or fragment beside the checkbox. Clicking the label also toggles it."
+        ]
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "初始选中状态，默认 false。",
+          "初始勾選狀態，預設 false。",
+          "Initially checked when true. Defaults to false."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignField",
+        "optional": true,
+        "description": [
+          "action 设动作标识，默认同名。label 提供朗读名称，className 附加样式类，disabled 默认 false。",
+          "action 設定動作識別碼，預設同名。label 提供朗讀名稱，className 附加樣式類別，disabled 預設 false。",
+          "action defaults to the field name. label sets the accessible name, className adds CSS classes and disabled defaults to false."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回自带标签的复选框片段。重绘时用 ctx.form[name] === \"true\" 恢复勾选状态。",
+      "回傳含標籤的核取方塊片段。重新繪製時用 ctx.form[name] === \"true\" 還原勾選狀態。",
+      "Returns a checkbox with its own label. Use ctx.form[name] === \"true\" to restore the checked state on the next render."
+    ],
+    "related": [
+      "html.group",
+      "html.select",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.range",
+    "signature": "html.range(name, value, options?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用初始值和可选的 min、max、step 创建滑块。提交更改时会发出动作，计算前可用 Number(ctx.event.value) 将字符串转为数字。",
+      "以初始值和選填的 min、max、step 建立滑桿。確認變更時會發出動作，計算前可用 Number(ctx.event.value) 將字串轉為數字。",
+      "Create a slider with an initial value and optional min, max and step. Committing a change sends an action with a string value, convertible with Number(ctx.event.value)."
+    ],
+    "example": "html.range(\"speed\", 60, { min: 0, max: 100, step: 5, label: \"Speed\" })",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的字段名，按此名称读 ctx.form。name 和 options.action 均为 1–64 位，以英文字母开头，只含英文字母、数字及 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的欄位名稱，用此名稱讀取 ctx.form。name 與 options.action 均為 1–64 碼，以英文字母開頭，只含英文字母、數字及 . _ : -，禁用 constructor 和 prototype。",
+          "Unique field name on this page, also the key in ctx.form. Both name and options.action start with an ASCII letter and allow 1–64 ASCII letters, digits or . _ : -. Exclude constructor and prototype."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "初值为有限数，绝对值不超过 10¹²。",
+          "初值是有限數值，絕對值不超過 10¹²。",
+          "Initial finite number of magnitude at most 10¹²."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaDesignField & LuminaDesignBounds",
+        "optional": true,
+        "description": [
+          "action 设动作标识，默认同名。label 提供朗读名称，className 附加样式类，disabled 默认 false。min 下限默认 0，max 上限默认 100，step 为正步长，默认 1。",
+          "action 設定動作識別碼，預設同名。label 提供朗讀名稱，className 附加樣式類別，disabled 預設 false。min 下限預設 0，max 上限預設 100，step 為正步長，預設 1。",
+          "action defaults to the field name. label sets the accessible name, className adds CSS classes and disabled defaults to false. min and max bound the slider and default to 0 and 100. The positive step defaults to 1."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id"
+    ],
+    "result": [
+      "返回 range 滑块片段。浏览器会按范围和步长调整初值，提交时从 ctx.form[name] 读取实际值。",
+      "回傳 range 滑桿片段。瀏覽器會依範圍與步長調整初值，送出時從 ctx.form[name] 讀取實際值。",
+      "Returns a range slider. The browser adjusts the initial value to the bounds and step. Read the committed value from ctx.form[name]."
+    ],
+    "related": [
+      "html.field",
+      "html.input",
+      "html.progress",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.image",
+    "signature": "html.image(src, alt, className?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "嵌入静态 PNG、JPEG 或 WebP 的 data URL，Base64 部分最多 96 KiB，单边最多 4096 像素。alt 提供替代文本，不能用外部网址加载图片。",
+      "嵌入靜態 PNG、JPEG 或 WebP 的 data URL，Base64 部分最多 96 KiB，單邊最多 4096 像素。alt 提供替代文字，不能用外部網址載入圖片。",
+      "Embed a static PNG, JPEG or WebP data URL with up to 96 KiB of Base64 and 4,096 pixels per dimension. Provide alt text and keep the image local."
+    ],
+    "example": "html.image(\"data:image/webp;base64,UklGRh4AAABXRUJQVlA4TBEAAAAvD8ADAAdQu5aUrf+BiOh/AAA=\", \"Teal swatch\")",
+    "params": [
+      {
+        "name": "src",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "静态 PNG、JPEG 或 WebP 的 data URL。Base64 部分最多 96 KiB，宽高各不超过 4096 px。整页图片合计最多 12,582,912 像素。",
+          "靜態 PNG、JPEG 或 WebP 的 data URL。Base64 部分最多 96 KiB，寬高各不超過 4096 px。整頁圖片合計最多 12,582,912 像素。",
+          "A static PNG, JPEG or WebP data URL. Allow up to 96 KiB of Base64, 4,096 px per dimension and 12,582,912 image pixels across the page."
+        ]
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "图片替代文本，装饰图可用空字符串。",
+          "圖片替代文字，裝飾圖可用空字串。",
+          "Alternative text. Use an empty string for decoration."
+        ]
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "附加 CSS 类名，多个名称用空格分隔。默认无。",
+          "額外 CSS 類別，以空格分隔多個名稱。預設不加。",
+          "Extra CSS classes separated by spaces. None by default."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回 img 片段。图片格式或尺寸未通过渲染检查时，页面会忽略图片来源，保留替代文本。",
+      "回傳 img 片段。圖片格式或尺寸未通過繪製檢查時，頁面會略過圖片來源並保留替代文字。",
+      "Returns an img fragment. If the renderer rejects the format or dimensions, it drops the image source and keeps the alternative text."
+    ],
+    "related": [
+      "html.avatar",
+      "html.figure",
+      "html.svg",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.avatar",
+    "signature": "html.avatar(name, src?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "生成头像，省略 src 时取去除首尾空白后的名字前两个字符。提供 src 时沿用 html.image 的内嵌图片限制。",
+      "產生頭像，省略 src 時取去除頭尾空白後的名字前兩個字元。提供 src 時沿用 html.image 的內嵌圖片限制。",
+      "Show an avatar using the first two characters of the trimmed name when src is omitted. An optional embedded image follows the same limits as html.image."
+    ],
+    "example": "html.avatar(\"Kai\")",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "有图片时用作替代文本。省略 src 时，去除名称首尾空白并显示前两个码点。",
+          "有圖片時用作替代文字。省略 src 時，去除名稱頭尾空白並顯示前兩個碼位。",
+          "Alternative text for the image. Without src, the first two code points of the trimmed name appear instead."
+        ]
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "静态 PNG、JPEG 或 WebP 的 data URL。Base64 部分最多 96 KiB，宽高各不超过 4096 px。整页图片合计最多 12,582,912 像素。",
+          "靜態 PNG、JPEG 或 WebP 的 data URL。Base64 部分最多 96 KiB，寬高各不超過 4096 px。整頁圖片合計最多 12,582,912 像素。",
+          "A static PNG, JPEG or WebP data URL. Allow up to 96 KiB of Base64, 4,096 px per dimension and 12,582,912 image pixels across the page."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回带 lm-avatar 类的头像片段。内置样式显示为直径 40 px 的圆形，图片等比裁剪。",
+      "回傳帶有 lm-avatar 類別的頭像片段。內建樣式顯示為直徑 40 px 的圓形，圖片等比裁切。",
+      "Returns an lm-avatar fragment. The default CSS displays a 40 px circle and crops images to fit without stretching."
+    ],
+    "related": [
+      "html.image",
+      "html.row",
+      "html.card",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.figure",
+    "signature": "html.figure(media, caption)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "将图片、图表或其他片段与可见图注配对。图注放在媒体内容下方。",
+      "將圖片、圖表或其他片段與可見圖說配對。圖說放在媒體內容下方。",
+      "Pair an image, chart or other fragment with a visible caption beneath the media."
+    ],
+    "example": "html.figure(html.bars([3, 8, 6]), \"Players over three days\")",
+    "params": [
+      {
+        "name": "media",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "图像或图表片段。",
+          "圖像或圖表片段。",
+          "Image or chart to display."
+        ]
+      },
+      {
+        "name": "caption",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "图下的说明文字。",
+          "圖片下方的說明文字。",
+          "Caption displayed below the content."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回含 figcaption 的 figure 片段。可将多个带图注的图表放入 html.grid 进行比较。",
+      "回傳含 figcaption 的 figure 片段。可將多個有圖說的圖表放入 html.grid 進行比較。",
+      "Returns a figure with a figcaption. Place several captioned charts in html.grid to compare them."
+    ],
+    "related": [
+      "html.image",
+      "html.sparkline",
+      "html.bars",
+      "html.ring"
+    ]
+  },
+  {
+    "name": "html.icon",
+    "signature": "html.icon(name, size?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "从内置图标中选择名称，例如 play、server 或 refresh。尺寸为 8 到 96 像素，默认 20，操作按钮还应提供文本标签。",
+      "從內建圖示中選取名稱，例如 play、server 或 refresh。尺寸為 8 到 96 像素，預設 20，操作按鈕還應提供文字標籤。",
+      "Choose a built-in icon such as play, server or refresh. Set a size from 8 to 96 pixels, defaulting to 20, and include a text label on actionable buttons."
+    ],
+    "example": "html.button(\"refresh\", [html.icon(\"refresh\", 18), \"Refresh\"])",
+    "params": [
+      {
+        "name": "name",
+        "type": "LuminaIcon",
+        "optional": false,
+        "description": [
+          "内置图标名，区分大小写。可选 home、settings、plus、minus、check、close、refresh、play、pause、search、server、users、chat、star、arrow、download、upload、folder、box、heart、sun、moon、menu、trash、bell。",
+          "內建圖示名稱，區分大小寫。可選 home、settings、plus、minus、check、close、refresh、play、pause、search、server、users、chat、star、arrow、download、upload、folder、box、heart、sun、moon、menu、trash、bell。",
+          "Case-sensitive icon name. Choose home, settings, plus, minus, check, close, refresh, play, pause, search, server, users, chat, star, arrow, download, upload, folder, box, heart, sun, moon, menu, trash or bell."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "宽高 8–96 像素，默认 20。",
+          "寬高 8–96 像素，預設 20。",
+          "Side length of 8–96 pixels. Defaults to 20."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument"
+    ],
+    "result": [
+      "返回装饰性 SVG 片段，默认对屏幕阅读器隐藏。和可见文字一起传给 html.button 可生成图文按钮。",
+      "回傳裝飾性 SVG 片段，預設對螢幕閱讀器隱藏。與可見文字一起傳給 html.button 可建立圖文按鈕。",
+      "Returns a decorative SVG hidden from screen readers. Combine it with visible text in html.button for a labeled icon button."
+    ],
+    "related": [
+      "html.svg",
+      "html.path",
+      "html.button",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.svg",
+    "signature": "html.svg(viewBox, content, label?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "创建内联 SVG，viewBox 指定坐标范围，content 可包含路径等允许的图形元素。提供 label 供辅助技术读取，省略时视为装饰。",
+      "建立行內 SVG，viewBox 指定座標範圍，content 可包含路徑等允許的圖形元素。提供 label 供輔助技術讀取，省略時視為裝飾。",
+      "Create an inline SVG using viewBox coordinates and allowed shapes such as paths. Supply a label for assistive technology or omit it for decorative art."
+    ],
+    "example": "html.svg(\"0 0 24 24\", html.path(\"M4 12L10 18L20 6\"), \"Complete\")",
+    "params": [
+      {
+        "name": "viewBox",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "以空格分隔原点 x、y、宽、高，宽高取正数。例如 0 0 24 24。",
+          "以空格分隔原點 x、y、寬、高，寬高取正數。例如 0 0 24 24。",
+          "Space-separated x, y, width and height, for example 0 0 24 24. Use positive width and height."
+        ]
+      },
+      {
+        "name": "content",
+        "type": "LuminaChildren",
+        "optional": false,
+        "description": [
+          "用 html.path 或允许的 SVG 图形片段组成图案，可传数组。普通文本请放进 SVG 的 text 元素。",
+          "使用 html.path 或允許的 SVG 圖形片段組成圖案，可傳入陣列。一般文字請放入 SVG 的 text 元素。",
+          "A shape or an array of shapes from html.path or allowed SVG elements. Put visible text inside an SVG text element."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "供屏幕阅读器使用的图形说明，省略时视为装饰。",
+          "供螢幕閱讀器使用的圖形說明，省略時視為裝飾。",
+          "Accessible graphic description. Omit it to mark the graphic as decorative."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large",
+      "invalid_id",
+      "duplicate_id"
+    ],
+    "result": [
+      "返回默认不填色的 svg 片段，提供 label 时带有图像角色和可读名称。",
+      "回傳預設不填色的 svg 片段，提供 label 時會加上圖片角色與可讀名稱。",
+      "Returns an svg fragment with no default fill. Providing label gives it the image role and an accessible name."
+    ],
+    "related": [
+      "html.path",
+      "html.icon",
+      "html.figure",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.path",
+    "signature": "html.path(d, color?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用 SVG 路径指令 d 绘制线条，默认描边颜色为 currentColor。将生成的片段放进 html.svg。",
+      "用 SVG 路徑指令 d 繪製線條，預設描邊顏色為 currentColor。將產生的片段放進 html.svg。",
+      "Draw a stroked SVG path from the commands in d, defaulting to currentColor. Place the resulting fragment inside html.svg."
+    ],
+    "example": "html.svg(\"0 0 24 24\", html.path(\"M2 12L10 20L22 4\", \"#12665D\"), \"Complete\")",
+    "params": [
+      {
+        "name": "d",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "SVG 路径指令，坐标相对于外层 svg 的 viewBox。属性长度超过 8192 个 UTF-16 单元时会被忽略。",
+          "SVG 路徑指令，座標相對於外層 svg 的 viewBox。屬性長度超過 8192 個 UTF-16 單位時會被略過。",
+          "SVG path commands in the outer viewBox coordinates. The renderer skips attributes longer than 8,192 UTF-16 code units."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "描边使用的 CSS 颜色，默认 currentColor，继承文字颜色。",
+          "描邊所用的 CSS 色彩，預設 currentColor，繼承文字色彩。",
+          "CSS stroke color. Defaults to currentColor, which follows the text color."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回线宽为 1.8 个坐标单位、端点和连接处为圆角的 path 片段。放入 html.svg 后可见。",
+      "回傳線寬為 1.8 個座標單位、端點與接合處為圓角的 path 片段。放入 html.svg 後即可顯示。",
+      "Returns a path with a stroke width of 1.8 coordinate units and round caps and joins. Nest it in html.svg to display it."
+    ],
+    "related": [
+      "html.svg",
+      "html.icon",
+      "html.sparkline",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "html.sparkline",
+    "signature": "html.sparkline(values, label?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用 1 到 256 个数字画迷你折线图，各值须在负一万亿到一万亿之间。可用 label 说明数据含义和单位。",
+      "用 1 到 256 個數字繪製迷你折線圖，各值須介於負一兆和一兆之間。可用 label 說明資料含義和單位。",
+      "Draw a sparkline from 1 to 256 numbers between −10¹² and 10¹². Use label to identify the series and its units."
+    ],
+    "example": "html.sparkline([28, 35, 31, 46, 42], \"Latency in ms\")",
+    "params": [
+      {
+        "name": "values",
+        "type": "readonly number[]",
+        "optional": false,
+        "description": [
+          "1–256 个有限数，绝对值不超过 10¹²。",
+          "1–256 個有限數值，絕對值不超過 10¹²。",
+          "1–256 finite numbers of magnitude at most 10¹²."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "供屏幕阅读器使用的图形说明，省略时视为装饰。",
+          "供螢幕閱讀器使用的圖形說明，省略時視為裝飾。",
+          "Accessible graphic description. Omit it to mark the graphic as decorative."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回带 lm-chart 类的折线图片段。横向等距排列数据，只有一个数值或所有值相等时显示居中水平线。",
+      "回傳帶有 lm-chart 類別的折線圖片段。資料點水平均勻分布，僅一筆資料或數值全相同時會顯示置中的水平線。",
+      "Returns an lm-chart fragment with evenly spaced points. A single value or a constant series produces a centered horizontal line."
+    ],
+    "related": [
+      "html.bars",
+      "html.metric",
+      "html.figure",
+      "html.svg"
+    ]
+  },
+  {
+    "name": "html.bars",
+    "signature": "html.bars(values, label?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用 1 到 256 个数字画柱状图，正负值共用零基线，范围为负一万亿到一万亿。可用 label 为图表命名。",
+      "用 1 到 256 個數字繪製長條圖，正負值共用零基準線，範圍為負一兆到一兆。可用 label 為圖表命名。",
+      "Plot 1 to 256 numbers between −10¹² and 10¹² as bars sharing a zero baseline. Provide an optional label to name the chart."
+    ],
+    "example": "html.bars([3, -1, 4, 2], \"Daily player change\")",
+    "params": [
+      {
+        "name": "values",
+        "type": "readonly number[]",
+        "optional": false,
+        "description": [
+          "1–256 个有限数，绝对值不超过 10¹²。",
+          "1–256 個有限數值，絕對值不超過 10¹²。",
+          "1–256 finite numbers of magnitude at most 10¹²."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "供屏幕阅读器使用的图形说明，省略时视为装饰。",
+          "供螢幕閱讀器使用的圖形說明，省略時視為裝飾。",
+          "Accessible graphic description. Omit it to mark the graphic as decorative."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回带 lm-chart 类的柱状图片段。柱宽根据数据量自动调整，正值向上，负值向下。",
+      "回傳帶有 lm-chart 類別的長條圖片段。長條寬度依資料量自動調整，正值向上，負值向下。",
+      "Returns an lm-chart fragment. Bar width adapts to the number of values. Positive bars extend upward and negative bars downward."
+    ],
+    "related": [
+      "html.sparkline",
+      "html.metric",
+      "html.figure",
+      "html.svg"
+    ]
+  },
+  {
+    "name": "html.ring",
+    "signature": "html.ring(fraction, label?)",
+    "returns": "LuminaMarkup",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "用圆环显示 0 到 1 之间的进度，中心显示四舍五入后的百分比。可提供 label 说明进度对应的任务。",
+      "用圓環顯示 0 到 1 之間的進度，中央顯示四捨五入後的百分比。可提供 label 說明進度對應的工作。",
+      "Show progress from 0 to 1 as a ring with a rounded percentage in the center. Optionally label the task being measured."
+    ],
+    "example": "html.ring(0.75, \"World backup\")",
+    "params": [
+      {
+        "name": "fraction",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "取值 0–1，0.75 表示 75%。",
+          "範圍 0–1，0.75 表示 75%。",
+          "A fraction in 0–1. Use 0.75 for 75%."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "供屏幕阅读器使用的说明。省略时使用当前百分比，最多保留两位小数。",
+          "供螢幕閱讀器使用的說明。省略時採用目前百分比，最多保留兩位小數。",
+          "Accessible label. Omit it to use the current percentage rounded to at most two decimal places."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view",
+      "too_large"
+    ],
+    "result": [
+      "返回带 lm-ring 类的进度环片段。圆弧从顶部顺时针绘制，默认宽 88 px，可用 CSS 调整。",
+      "回傳帶有 lm-ring 類別的進度環片段。圓弧從頂端順時針繪製，預設寬 88 px，可用 CSS 調整。",
+      "Returns an lm-ring fragment with a clockwise arc starting at the top. Its default width is 88 px and can be changed with CSS."
+    ],
+    "related": [
+      "html.progress",
+      "html.metric",
+      "html.figure",
+      "html.svg"
+    ]
+  },
+  {
+    "name": "ui.webview2",
+    "signature": "ui.webview2(fragment, options?)",
+    "returns": "LuminaPage",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "把 html 片段变成整页界面，需在项目中提供 style.css，选项有 title、page、className 和 motion。页面最多 128 KiB、256 个不同动作和 64 个不同名字段，改变 page 会重置滚动位置。",
+      "將 html 片段轉成整頁介面，需在專案中提供 style.css，選項有 title、page、className 和 motion。頁面最多 128 KiB、256 個不同動作和 64 個不同名欄位，變更 page 會重設捲動位置。",
+      "Build a full page from an html fragment with a project style.css and optional title, page, className or motion. Pages allow 128 KiB, 256 distinct actions and 64 unique fields, and changing page resets scroll."
+    ],
+    "example": "return ui.webview2(html.header(\"My launcher\", \"Welcome\"), { page: \"home\", motion: \"rise\" })",
+    "params": [
+      {
+        "name": "fragment",
+        "type": "LuminaMarkup",
+        "optional": false,
+        "description": [
+          "本次事件用 html 生成的片段。含外层容器在内最多 128 KiB UTF-8、2048 个元素、256 个不同动作和 64 个字段。字段名须唯一，禁用脚本、内联事件和外部资源。",
+          "本次事件用 html 建立的片段。含外層容器在內最多 128 KiB UTF-8、2048 個元素、256 個不同動作與 64 個欄位。欄位名稱須唯一，禁用指令碼、行內事件與外部資源。",
+          "A fragment created with html during this event. Including the wrapper, allow 128 KiB of UTF-8, 2,048 elements, 256 distinct actions and 64 uniquely named fields. Scripts, inline handlers and external resources are forbidden."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaScreenOptions",
+        "optional": true,
+        "description": [
+          "title 为非空白标题，最多 120 个码点，默认使用扩展名称。page 为页面标识，命名规则同 html.button 的 id，默认 main。className 附加外层样式类。motion 入场方式可选 fade（默认）、rise、slide 或 none。",
+          "title 為非空白標題，最多 120 個碼位，預設使用擴充功能名稱。page 為頁面識別碼，命名規則同 html.button 的 id，預設 main。className 附加外層樣式類別。motion 進場方式可選 fade（預設）、rise、slide 或 none。",
+          "title is a nonblank heading up to 120 code points, defaulting to the extension name. page follows html.button ID rules and defaults to main. className adds wrapper classes. Entry motion accepts fade (default), rise, slide or none."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "unsupported_api",
+      "invalid_argument",
+      "invalid_view",
+      "invalid_id",
+      "duplicate_id",
+      "too_large",
+      "renderer_unavailable"
+    ],
+    "result": [
+      "在 main 中直接返回此页面。screen 含 title、html、actions 和 inputs。运行时会附加本次生成的 css，宿主再次校验后用 WebView2 显示。",
+      "在 main 中直接回傳此頁面。screen 含 title、html、actions 與 inputs。執行環境會附加本次產生的 css，主程式再次驗證後用 WebView2 顯示。",
+      "Return the page from main. Its screen contains title, html, actions and inputs. The runtime attaches any dynamic css for this event before the host validates and displays the page in WebView2."
+    ],
+    "related": [
+      "html",
+      "ctx.styles.add",
+      "ctx.motion.animate",
+      "ui.scene"
+    ]
+  },
+  {
+    "name": "ctx.styles.add",
+    "signature": "ctx.styles.add(css)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "为本次返回的 ui.webview2 页面追加一段 CSS 样式，适合写多个选择器。动态样式合计最多 96 KiB，请只使用自己编写的样式文本。",
+      "為本次傳回的 ui.webview2 頁面加入一段 CSS 樣式，適合撰寫多個選擇器。動態樣式合計最多 96 KiB，請只使用自己撰寫的樣式文字。",
+      "Append a block of CSS to the ui.webview2 page returned for this event. Keep the combined dynamic styles within 96 KiB and use only CSS you control."
+    ],
+    "example": "ctx.styles.add(\".card { padding: 16px; border: 1px solid currentColor; border-radius: 12px }\")\nreturn ui.webview2(html`<main class=\"card\">Harbour</main>`)",
+    "params": [
+      {
+        "name": "css",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "完整 CSS 规则。单段最多 98304 个码点，本次动态样式以换行连接后最多 96 KiB UTF-8，和 style.css 分开计算。禁止 url()、@import 等资源加载语法。",
+          "完整 CSS 規則。單段最多 98304 個碼位，本次動態樣式以換行連接後最多 96 KiB UTF-8，與 style.css 分開計算。禁止 url()、@import 等資源載入語法。",
+          "Complete CSS rules, up to 98,304 code points per call. All dynamic CSS joined with newlines must fit in 96 KiB of UTF-8, counted separately from style.css. Avoid resource syntax such as url() or @import."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。调用后须返回 ui.webview2 页面。含禁用资源语法的样式表会被渲染器整份忽略。",
+      "無回傳值。呼叫後須回傳 ui.webview2 頁面。樣式表若含禁用的資源語法，繪製時會整份略過。",
+      "Returns nothing. Return a ui.webview2 page after this call. The renderer discards the entire stylesheet if it contains forbidden resource syntax."
+    ],
+    "related": [
+      "ctx.styles.rule",
+      "ctx.styles.media",
+      "ctx.styles.variables",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.styles.rule",
+    "signature": "ctx.styles.rule(selector, properties)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "为 ui.webview2 中匹配选择器的元素添加一条 CSS 规则。属性名可写成驼峰形式，如 fontSize，长度值需要自行带上单位。",
+      "為 ui.webview2 中符合選擇器的元素加入一條 CSS 規則。屬性名稱可用駝峰寫法，例如 fontSize，長度值需要自行加上單位。",
+      "Add a CSS rule to matching elements on a ui.webview2 page. Property names can use camelCase such as fontSize, and length values should include their units."
+    ],
+    "example": "ctx.styles.rule(\".title\", { fontSize: \"24px\", fontWeight: 650 })\nreturn ui.webview2(html`<h1 class=\"title\">Harbour</h1>`)",
+    "params": [
+      {
+        "name": "selector",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "匹配本页元素的 CSS 选择器。仅使用自己编写的规则。",
+          "符合本頁元素的 CSS 選擇器。僅用自行撰寫的規則。",
+          "CSS selector for this view. Use only rules you control."
+        ]
+      },
+      {
+        "name": "properties",
+        "type": "LuminaCSS",
+        "optional": false,
+        "description": [
+          "属性名可用 fontSize 或 font-size。值用字符串或数字，长度须带单位，值中不能含花括号或分号。",
+          "屬性名可用 fontSize 或 font-size。值使用字串或數字，長度須附單位，值中不能含大括號或分號。",
+          "Use names such as fontSize or font-size. Supply strings or numbers, include units for lengths and keep braces and semicolons out of values."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。生成的选择器规则计入本次动态 CSS 的 96 KiB 限额，须随 ui.webview2 页面返回。",
+      "無回傳值。產生的選擇器規則計入本次動態 CSS 的 96 KiB 上限，須隨 ui.webview2 頁面回傳。",
+      "Returns nothing. The rule counts toward the 96 KiB dynamic CSS limit and applies to the returned ui.webview2 page."
+    ],
+    "related": [
+      "ctx.styles.variables",
+      "ctx.styles.media",
+      "ctx.motion.transition",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.styles.variables",
+    "signature": "ctx.styles.variables(values)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "在 ui.webview2 页面的根元素上声明可复用的 CSS 变量。名称可以省略开头的两个连字符，使用时写成 var(--名称)。",
+      "在 ui.webview2 頁面的根元素上宣告可重複使用的 CSS 變數。名稱可以省略開頭的兩個連字號，使用時寫成 var(--名稱)。",
+      "Declare reusable CSS variables on the root of a ui.webview2 page. You can omit the two leading hyphens when defining a name and read it with var(--name)."
+    ],
+    "example": "ctx.styles.variables({ accent: ctx.theme === \"light\" ? \"#12665d\" : \"#93dec8\" })\nctx.styles.rule(\"h1\", { color: \"var(--accent)\" })\nreturn ui.webview2(html`<h1>Harbour</h1>`)",
+    "params": [
+      {
+        "name": "values",
+        "type": "LuminaCSS",
+        "optional": false,
+        "description": [
+          "变量名可含英文字母、数字和短横线，开头的 -- 可省略。值用字符串或数字，不能含花括号或分号。",
+          "變數名可含英文字母、數字與連字號，開頭的 -- 可省略。值使用字串或數字，不能含大括號或分號。",
+          "Map names to strings or numbers. Use ASCII letters, digits or hyphens, optionally starting with --. Values cannot contain braces or semicolons."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。给当前 ui.webview2 页面追加 :root 规则，变量名保留大小写，引用时须与定义一致。",
+      "無回傳值。替目前的 ui.webview2 頁面加入 :root 規則，變數名保留大小寫，引用時須與定義相同。",
+      "Returns nothing. Adds a :root rule to the current ui.webview2 page. Match the original capitalization when referring to each variable."
+    ],
+    "related": [
+      "ctx.styles.rule",
+      "ctx.styles.add",
+      "ctx.styles.media",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.styles.media",
+    "signature": "ctx.styles.media(condition, rules)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "按媒体查询条件为 ui.webview2 添加 CSS 规则，适合让窄窗口自动切换布局。第一个参数直接写条件，第二个参数写完整的选择器和样式。",
+      "依媒體查詢條件為 ui.webview2 加入 CSS 規則，適合讓窄視窗自動切換版面。第一個參數直接寫條件，第二個參數寫完整的選擇器和樣式。",
+      "Add CSS rules to a ui.webview2 page under a media query, for example to adapt to narrow windows. Pass the condition alone first, then the complete rules including their selectors."
+    ],
+    "example": "ctx.styles.rule(\"main\", { display: \"flex\", gap: \"12px\" })\nctx.styles.media(\"(max-width: 520px)\", \"main { flex-direction: column }\")\nreturn ui.webview2(html`<main><span>Harbour</span><span>Garden</span></main>`)",
+    "params": [
+      {
+        "name": "condition",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "媒体查询条件，例如 (max-width: 520px)，省略 @media 和外层花括号。",
+          "媒體查詢條件，例如 (max-width: 520px)，省略 @media 與外層大括號。",
+          "A media condition such as (max-width: 520px), without @media or outer braces."
+        ]
+      },
+      {
+        "name": "rules",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "条件成立时生效的完整 CSS 规则，包含选择器和声明块。按原样插入，只使用可信样式。",
+          "條件成立時生效的完整 CSS 規則，包含選擇器與宣告區塊。原樣插入，請只用可信任的樣式。",
+          "Complete CSS rules including selectors and declarations. They are inserted verbatim, so use trusted styles only."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。当前 ui.webview2 页面会按窗口条件自动切换样式，无需重新运行 main。",
+      "無回傳值。目前的 ui.webview2 頁面會隨視窗條件自動切換樣式，無須重新執行 main。",
+      "Returns nothing. The current ui.webview2 page responds to the media condition without another call to main."
+    ],
+    "related": [
+      "ctx.styles.rule",
+      "html.grid",
+      "html.split",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.motion.keyframes",
+    "signature": "ctx.motion.keyframes(name, frames)",
+    "returns": "string",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "为 ui.webview2 定义一组包含 2 至 120 帧的 CSS 动画，并返回动画名称。每帧的 offset 取 0 到 1 之间的值，省略时按帧序号均匀分布。",
+      "為 ui.webview2 定義一組含 2 至 120 個關鍵影格的 CSS 動畫，並傳回動畫名稱。每個影格的 offset 介於 0 與 1 之間，省略時依影格序號平均分布。",
+      "Define a CSS animation with 2–120 keyframes for ui.webview2 and return its name. Each offset ranges from 0 to 1 and defaults to an evenly spaced position based on the frame index."
+    ],
+    "example": "const fade = ctx.motion.keyframes(\"fade\", [{ opacity: 0 }, { opacity: 1 }])\nctx.motion.animate(\"h1\", fade)\nreturn ui.webview2(html`<h1>Harbour</h1>`)",
+    "params": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "以英文字母开头，最多 64 字符，可用英文字母、数字、下划线和短横线。",
+          "以英文字母開頭，最多 64 字元，可用英文字母、數字、底線和連字號。",
+          "Start with an ASCII letter. Use up to 64 letters, digits, underscores or hyphens."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "(LuminaCSS & { offset?: number })[]",
+        "optional": false,
+        "description": [
+          "2–120 个 CSS 属性对象。offset 指定帧位置，取 0–1，省略时按索引均分。属性值规则同 ctx.styles.rule，长度须带单位。",
+          "2–120 個 CSS 屬性物件。offset 指定影格位置，取 0–1，省略時依索引均分。屬性值規則同 ctx.styles.rule，長度須附單位。",
+          "Pass 2–120 CSS property objects. offset sets a position from 0 to 1 and defaults to the evenly spaced position at that index. Use the same value rules as ctx.styles.rule, including units for lengths."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "返回传入的动画名称，并为当前 ui.webview2 页面生成 @keyframes。把名称传给 ctx.motion.animate 或 ctx.motion.stagger 即可播放。",
+      "回傳傳入的動畫名稱，並為目前的 ui.webview2 頁面產生 @keyframes。將名稱傳給 ctx.motion.animate 或 ctx.motion.stagger 即可播放。",
+      "Returns the supplied name and generates @keyframes for the current ui.webview2 page. Pass the name to ctx.motion.animate or ctx.motion.stagger to play it."
+    ],
+    "related": [
+      "ctx.motion.animate",
+      "ctx.motion.stagger",
+      "ctx.motion.sequence",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.motion.animate",
+    "signature": "ctx.motion.animate(selector, name, options?)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "把指定名称的 CSS 动画应用到 ui.webview2 中匹配的元素，默认持续 240 毫秒。时长和延迟各为 0 至 60000 的整数毫秒，开启减少动效时不会播放。",
+      "將指定名稱的 CSS 動畫套用至 ui.webview2 中符合條件的元素，預設持續 240 毫秒。時長和延遲各為 0 至 60000 的整數毫秒，開啟減少動效時不會播放。",
+      "Apply a named CSS animation to matching ui.webview2 elements for 240 ms by default. Duration and delay each accept whole milliseconds from 0 to 60,000, and reduced motion disables playback."
+    ],
+    "example": "ctx.motion.keyframes(\"rise\", [{ transform: \"translateY(12px)\" }, { transform: \"translateY(0)\" }])\nctx.motion.animate(\"h1\", \"rise\", { duration: 320, delay: 80 })\nreturn ui.webview2(html`<h1>Harbour</h1>`)",
+    "params": [
+      {
+        "name": "selector",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "匹配本页元素的 CSS 选择器。仅使用自己编写的规则。",
+          "符合本頁元素的 CSS 選擇器。僅用自行撰寫的規則。",
+          "CSS selector for this view. Use only rules you control."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "在 style.css 中定义的动画名称，或 ctx.motion.keyframes 返回的名称。",
+          "在 style.css 中定義的動畫名稱，或 ctx.motion.keyframes 回傳的名稱。",
+          "Name of a CSS animation defined in style.css or returned by ctx.motion.keyframes."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaAnimation",
+        "optional": true,
+        "description": [
+          "duration 默认 240，delay 默认 0，均为 0–60000 整数毫秒。easing 默认 ease-out。iterations 取整数 1–10000（默认 1）或 infinite。direction 可选 normal（默认）、reverse、alternate、alternate-reverse。fill 可选 none、backwards、forwards、both（默认）。",
+          "duration 預設 240，delay 預設 0，均為 0–60000 整數毫秒。easing 預設 ease-out。iterations 取整數 1–10000（預設 1）或 infinite。direction 可選 normal（預設）、reverse、alternate、alternate-reverse。fill 可選 none、backwards、forwards、both（預設）。",
+          "duration (240) and delay (0) are integers from 0 to 60000 ms. easing defaults to ease-out. iterations accepts integers 1–10000 (default 1) or infinite. direction accepts normal (default), reverse, alternate or alternate-reverse. fill accepts none, backwards, forwards or both (default)."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。为当前 ui.webview2 页面追加 animation 规则。减少动效开启时改为 animation: none。",
+      "無回傳值。替目前的 ui.webview2 頁面加入 animation 規則。開啟減少動態效果時改為 animation: none。",
+      "Returns nothing. Adds an animation rule to the current ui.webview2 page. Reduced motion sets animation to none."
+    ],
+    "related": [
+      "ctx.motion.keyframes",
+      "ctx.motion.stagger",
+      "ctx.motion.sequence",
+      "ctx.motion.transition"
+    ]
+  },
+  {
+    "name": "ctx.motion.stagger",
+    "signature": "ctx.motion.stagger(selector, name, count, gap?, options?)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "按元素在父容器中的位置，让 1 至 64 个子元素依次开始同一段动画。相邻元素的启动间隔默认 50 毫秒，可设为 0 至 1000 的整数毫秒。",
+      "依元素在父容器中的位置，讓 1 至 64 個子元素依序開始同一段動畫。相鄰元素的啟動間隔預設 50 毫秒，可設為 0 至 1000 的整數毫秒。",
+      "Start the same animation on 1–64 children in order, using their positions within the parent. The gap between starts defaults to 50 ms and accepts whole milliseconds from 0 to 1,000."
+    ],
+    "example": "ctx.motion.keyframes(\"appear\", [{ opacity: 0 }, { opacity: 1 }])\nctx.motion.stagger(\"li\", \"appear\", 3, 80)\nreturn ui.webview2(html`<ul><li>Harbour</li><li>Garden</li><li>Cove</li></ul>`)",
+    "params": [
+      {
+        "name": "selector",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "目标子元素的 CSS 选择器。依父元素下的位置追加 :nth-child()，其他类型的兄弟元素也计入位置。",
+          "目標子元素的 CSS 選擇器。依父元素下的位置加上 :nth-child()，其他類型的同層元素也會計入位置。",
+          "CSS selector for the target children. The helper appends :nth-child() by sibling position, counting elements of every type."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "在 style.css 中定义的动画名称，或 ctx.motion.keyframes 返回的名称。",
+          "在 style.css 中定義的動畫名稱，或 ctx.motion.keyframes 回傳的名稱。",
+          "Name of a CSS animation defined in style.css or returned by ctx.motion.keyframes."
+        ]
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "依次执行动画的子项数，整数 1–64。",
+          "依序播放動畫的子項數，整數 1–64。",
+          "Child count from 1 to 64, an integer."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "相邻子项的启动间隔，取整数 0–1000 毫秒，默认 50。最后一项的 delay + (count − 1) × gap 不得超过 60000 毫秒。",
+          "相鄰子項的啟動間隔，取整數 0–1000 毫秒，預設 50。最後一項的 delay + (count − 1) × gap 不得超過 60000 毫秒。",
+          "Integer delay between starts, 0–1000 ms (default 50). The last delay, delay + (count − 1) × gap, cannot exceed 60000 ms."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaAnimation",
+        "optional": true,
+        "description": [
+          "duration 默认 240，delay 默认 0，均为 0–60000 整数毫秒。easing 默认 ease-out。iterations 取整数 1–10000（默认 1）或 infinite。direction 可选 normal（默认）、reverse、alternate、alternate-reverse。fill 可选 none、backwards、forwards、both（默认）。",
+          "duration 預設 240，delay 預設 0，均為 0–60000 整數毫秒。easing 預設 ease-out。iterations 取整數 1–10000（預設 1）或 infinite。direction 可選 normal（預設）、reverse、alternate、alternate-reverse。fill 可選 none、backwards、forwards、both（預設）。",
+          "duration (240) and delay (0) are integers from 0 to 60000 ms. easing defaults to ease-out. iterations accepts integers 1–10000 (default 1) or infinite. direction accepts normal (default), reverse, alternate or alternate-reverse. fill accepts none, backwards, forwards or both (default)."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。为每个位置生成一条独立规则，计入当前页的动态 CSS 限额。开启减少动效时不播放。",
+      "無回傳值。為每個位置產生一筆獨立規則，計入目前頁面的動態 CSS 上限。開啟減少動態效果時不播放。",
+      "Returns nothing. Each position adds a separate rule to the page’s dynamic CSS budget. Reduced motion disables playback."
+    ],
+    "related": [
+      "ctx.motion.keyframes",
+      "ctx.motion.animate",
+      "ctx.motion.sequence",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.motion.transition",
+    "signature": "ctx.motion.transition(selector, properties, duration?, easing?)",
+    "returns": "void",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "让 ui.webview2 中指定的 CSS 属性在值发生变化时平滑过渡，默认使用 180 毫秒和 ease 曲线。属性名按 CSS 写法传入，开启减少动效时直接切换到新值。",
+      "讓 ui.webview2 中指定的 CSS 屬性在值改變時平滑過渡，預設使用 180 毫秒和 ease 曲線。屬性名稱依 CSS 寫法傳入，開啟減少動效時直接切換至新值。",
+      "Smooth changes to the listed CSS properties on a ui.webview2 page, defaulting to 180 ms with ease timing. Use CSS property names, and expect instant changes when reduced motion is enabled."
+    ],
+    "example": "ctx.motion.transition(\".card\", [\"transform\"], 180)\nctx.styles.rule(\".card:hover\", { transform: \"translateY(-3px)\" })\nreturn ui.webview2(html`<article class=\"card\">Harbour</article>`)",
+    "params": [
+      {
+        "name": "selector",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "匹配本页元素的 CSS 选择器。仅使用自己编写的规则。",
+          "符合本頁元素的 CSS 選擇器。僅用自行撰寫的規則。",
+          "CSS selector for this view. Use only rules you control."
+        ]
+      },
+      {
+        "name": "properties",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "CSS 属性名数组，例如 opacity、background-color。",
+          "CSS 屬性名稱陣列，例如 opacity、background-color。",
+          "CSS property names such as opacity or background-color."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "过渡时长，0–60000 整数毫秒，默认 180。",
+          "轉場長度，0–60000 整數毫秒，預設 180。",
+          "Transition time in whole milliseconds, 0–60000. Defaults to 180."
+        ]
+      },
+      {
+        "name": "easing",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "CSS 缓动函数，默认 ease。",
+          "CSS 緩動函式，預設 ease。",
+          "CSS timing function. Defaults to ease."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "无返回值。在当前 ui.webview2 页面生成 transition 规则，指定属性的值发生变化时才会播放过渡。",
+      "無回傳值。在目前的 ui.webview2 頁面產生 transition 規則，指定屬性值變更時才會播放轉場。",
+      "Returns nothing. The transition rule applies on the current ui.webview2 page when a listed property changes value."
+    ],
+    "related": [
+      "ctx.styles.rule",
+      "ctx.motion.animate",
+      "ctx.motion.sequence",
+      "ui.webview2"
+    ]
+  },
+  {
+    "name": "ctx.motion.sequence",
+    "signature": "ctx.motion.sequence(selector, steps)",
+    "returns": "number",
+    "permission": "ui.webview2",
+    "gesture": false,
+    "description": [
+      "对同一组元素按顺序播放多段动画，返回计划的总毫秒数。每一步指定动画名称，可单独设置时长和缓动曲线，省略时默认持续 240 毫秒。",
+      "對同一組元素依序播放多段動畫，傳回預計的總毫秒數。每一步指定動畫名稱，可分別設定時長和緩動曲線，省略時預設持續 240 毫秒。",
+      "Play several animations in sequence on the same elements and return the planned total duration in milliseconds. Each named step can have its own easing and duration, defaulting to 240 ms per step."
+    ],
+    "example": "ctx.motion.keyframes(\"fade\", [{ opacity: 0 }, { opacity: 1 }])\nctx.motion.keyframes(\"settle\", [{ transform: \"scale(1.05)\" }, { transform: \"scale(1)\" }])\nconst ms = ctx.motion.sequence(\"h1\", [{ name: \"fade\", duration: 160 }, { name: \"settle\" }])\nreturn ui.webview2(html`<h1>Harbour</h1><p>${ms} ms</p>`)",
+    "params": [
+      {
+        "name": "selector",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "匹配本页元素的 CSS 选择器。仅使用自己编写的规则。",
+          "符合本頁元素的 CSS 選擇器。僅用自行撰寫的規則。",
+          "CSS selector for this view. Use only rules you control."
+        ]
+      },
+      {
+        "name": "steps",
+        "type": "{ name: string; duration?: number; easing?: string }[]",
+        "optional": false,
+        "description": [
+          "按播放顺序传入步骤数组。每步的 name 指定已定义的动画，duration 取整数 0–60000 毫秒，默认 240。easing 指定 CSS 缓动函数，默认 ease-out。",
+          "依播放順序傳入步驟陣列。每一步的 name 指定已定義的動畫，duration 取整數 0–60000 毫秒，預設 240。easing 指定 CSS 緩動函式，預設 ease-out。",
+          "An ordered array of steps. Each name identifies an existing animation. duration is 0–60000 whole milliseconds (default 240). easing sets a CSS timing function and defaults to ease-out."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "result": [
+      "返回所有步骤的总毫秒数，减少动效时也会计算。",
+      "回傳所有步驟的總毫秒數，減少動效時也會計算。",
+      "Total duration in milliseconds, also computed in reduced motion mode."
+    ],
+    "related": [
+      "ctx.motion.keyframes",
+      "ctx.motion.animate",
+      "ctx.motion.stagger",
+      "ui.webview2"
+    ]
+  }
+]

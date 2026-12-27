@@ -1,0 +1,662 @@
+[
+  {
+    "name": "LuminaLocale",
+    "description": [
+      "扩展界面语言。英文取 en，设置页的语言值另用 en-US。",
+      "擴充介面語言。英文使用 en，設定頁另用 en-US。",
+      "Extension locale. English uses en here and en-US in launcher settings."
+    ],
+    "syntax": "type LuminaLocale = \"zh-CN\" | \"zh-TW\" | \"en\"",
+    "example": "ctx.locale",
+    "fields": []
+  },
+  {
+    "name": "LuminaLabel",
+    "description": [
+      "一段文字或按语言分别提供的文案，使用 ctx.t 选择。",
+      "一段文字或各語言的文案，交給 ctx.t 選擇。",
+      "Plain text or a set of localized strings. Use ctx.t to select one."
+    ],
+    "syntax": "type LuminaLabel = string | Partial<Record<LuminaLocale, string>>",
+    "example": "({ \"zh-CN\": \"房间\", \"zh-TW\": \"房間\", en: \"Room\" })",
+    "fields": []
+  },
+  {
+    "name": "LuminaPermission",
+    "description": [
+      "清单 permissions 中的一项。用 ctx.has 检查。",
+      "資訊清單 permissions 中的一項。用 ctx.has 檢查。",
+      "One entry in manifest permissions. Test availability with ctx.has."
+    ],
+    "syntax": "type LuminaPermission = \"storage\" | \"instances.read\" | \"content.read\" | \"blueprints.read\" |\n  \"network\" | \"servers.status\" | \"game.launch\" | \"game.join\" | \"clipboard.write\" | \"files.export\" | \"appearance\" |\n  \"ui.webview2\" | \"ui.scene\" | \"tasks.read\" | \"tasks.cancel\" | \"settings.read\" | \"settings.write\" | \"instances.select\" | \"catalog.read\"",
+    "example": "\"ui.scene\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaJSON",
+    "description": [
+      "可以序列化为 JSON 的值。使用有限数值，不得保存函数或循环引用。",
+      "可序列化為 JSON 的值。請用有限數值，避免函式和循環參照。",
+      "A JSON value. Use finite numbers and avoid functions or cyclic references."
+    ],
+    "syntax": "type LuminaJSON = string | number | boolean | null | LuminaJSON[] | { [key: string]: LuminaJSON }",
+    "example": "({ enabled: true, slots: [1, 2] })",
+    "fields": []
+  },
+  {
+    "name": "LuminaTone",
+    "description": [
+      "表达状态含义的语义颜色。请同时提供文字说明。",
+      "表示狀態的色彩。請同時提供文字。",
+      "A semantic color. Include a text label so users can identify the state."
+    ],
+    "syntax": "type LuminaTone = \"normal\" | \"muted\" | \"accent\" | \"success\" | \"warning\" | \"danger\"",
+    "example": "\"success\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaRoute",
+    "description": [
+      "启动器内置目的地，用于 ctx.navigate。自定义子页面请使用 ctx.router。",
+      "啟動器內建目的地，用於 ctx.navigate。自訂子頁面請用 ctx.router。",
+      "A launcher destination for ctx.navigate. Use ctx.router for pages within the extension."
+    ],
+    "syntax": "type LuminaRoute = \"home\" | \"browse\" | \"settings\" | \"extensions\" | \"blueprints\" | \"overview\" | \"mods\" |\n  \"accounts\" | \"tasks\" | \"create\" | \"import\" | \"export\" | \"instanceSettings\" | \"community\"",
+    "example": "\"mods\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaEvent",
+    "description": [
+      "当前事件。只有 action 提供控件 ID 与值。",
+      "目前的事件。只有 action 會提供控制項 ID 及值。",
+      "The current event. Only action includes a control ID and value."
+    ],
+    "syntax": "type LuminaEvent = { type: \"open\" | \"refresh\" | \"context\" | \"tick\", id?: undefined, value?: undefined } |\n  { type: \"action\", id: string, value: string | boolean | number | null }",
+    "example": "ctx.event",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"open\" | \"action\" | \"context\" | \"refresh\" | \"tick\"",
+        "optional": false,
+        "description": [
+          "进入、操作、环境更新、手动刷新或定时刷新。",
+          "進入、操作、環境更新、手動重新整理或定時重新整理。",
+          "Visit, action, context change, manual refresh or scheduled refresh."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "action 的控件 ID，其他事件没有此字段。",
+          "action 的控制項 ID，其他事件無此欄位。",
+          "Control ID on action. Absent on other event types."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "string | number | boolean | null",
+        "optional": true,
+        "description": [
+          "按钮可能为 null。滑块返回比例，开关返回布尔值，输入框也可从 ctx.form 读取。",
+          "按鈕可能為 null。滑桿回傳比例，開關回傳布林值。輸入框亦可從 ctx.form 讀取。",
+          "A button can give null. Sliders give a fraction and toggles a boolean. Read text drafts from ctx.form."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCell",
+    "description": [
+      "原生行布局中的一个控件。使用 ui 提供的函数创建。",
+      "原生列版面的一個控制項。使用 ui 提供的函式建立。",
+      "One control in a native row. Create it with a ui helper."
+    ],
+    "syntax": "interface LuminaCell {\n  readonly kind: \"heading\" | \"text\" | \"metric\" | \"badge\" | \"button\" | \"input\" | \"progress\" | \"toggle\" | \"spacer\" | \"divider\"\n  readonly id?: string\n  readonly label?: string\n}",
+    "example": "ui.button(\"open\", \"Open\")",
+    "fields": [
+      {
+        "name": "kind",
+        "type": "LuminaCell[\"kind\"]",
+        "optional": false,
+        "description": [
+          "控件种类，由创建它的函数决定。",
+          "控制項種類，由建立它的函式決定。",
+          "The kind of control produced by the helper."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "交互控件在当前页面内唯一的 ID。",
+          "互動控制項於目前頁面內唯一的 ID。",
+          "Unique ID for an interactive control on this page."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "供显示的文本或输入提示。",
+          "顯示文字或輸入提示。",
+          "Display text or input hint."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLayout",
+    "description": [
+      "ui.page 的第三个参数，所有选项均可省略。",
+      "ui.page 的第三個參數，所有選項皆可省略。",
+      "The third argument to ui.page. Every option is optional."
+    ],
+    "syntax": "interface LuminaLayout {\n  subtitle?: string\n  width?: number\n  gap?: number\n  motion?: \"fade\" | \"slide\" | \"rise\" | \"none\"\n  duration?: number\n  align?: \"left\" | \"center\" | \"right\"\n}",
+    "example": "({ width: 620, gap: 12, motion: \"rise\" })",
+    "fields": [
+      {
+        "name": "subtitle",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "标题下的说明，最多 240 字。",
+          "標題下方的說明，最多 240 字。",
+          "Subtitle under the heading, up to 240 characters."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "内容宽度 320–1200 逻辑像素，默认 800。窄窗口自动收缩。",
+          "內容寬度為 320–1200 邏輯像素，預設 800。窄視窗會縮小。",
+          "Content width in logical pixels, 320–1200. Defaults to 800 and shrinks to fit."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "行距 0–32 逻辑像素，默认 10。",
+          "列距 0–32 邏輯像素，預設 10。",
+          "Gap between rows in logical pixels, 0–32. Defaults to 10."
+        ]
+      },
+      {
+        "name": "motion",
+        "type": "\"fade\" | \"slide\" | \"rise\" | \"none\"",
+        "optional": true,
+        "description": [
+          "入场动效，默认淡入。none 表示无动效。",
+          "進場動畫，預設淡入。none 表示無動畫。",
+          "Entry animation. Defaults to fade. Use none for immediate display."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "入场时长 0–800 毫秒，默认 180。",
+          "進場時間 0–800 毫秒，預設 180。",
+          "Entry duration in milliseconds, 0–800. Defaults to 180."
+        ]
+      },
+      {
+        "name": "align",
+        "type": "\"left\" | \"center\" | \"right\"",
+        "optional": true,
+        "description": [
+          "内容区域水平位置，默认居中。",
+          "內容區域的水平位置，預設置中。",
+          "Horizontal placement of the content area. Centered by default."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPage",
+    "description": [
+      "main 返回的页面，布局选项已补齐默认值。",
+      "main 回傳的頁面，版面選項已填入預設值。",
+      "The view returned by main, with all layout defaults filled in."
+    ],
+    "syntax": "interface LuminaPage extends Required<LuminaLayout> {\n  readonly title: string\n  readonly rows: LuminaCell[][]\n}",
+    "example": "ui.page(\"Home\", [ui.text(\"Ready\")])",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "非空标题，最多 120 字。",
+          "非空白標題，最多 120 字。",
+          "Nonempty title, up to 120 characters."
+        ]
+      },
+      {
+        "name": "rows",
+        "type": "LuminaCell[][]",
+        "optional": false,
+        "description": [
+          "最多 80 行，每行 1–4 个控件。整页场景的行列表为空。",
+          "最多 80 列，每列 1–4 個控制項。整頁場景的列清單為空。",
+          "Up to 80 rows of 1–4 controls each. Empty for full-page scenes."
+        ]
+      },
+      {
+        "name": "subtitle",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "标题下的说明，最多 240 字。",
+          "標題下方的說明，最多 240 字。",
+          "Subtitle under the heading, up to 240 characters."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "内容宽度 320–1200 逻辑像素，默认 800。窄窗口自动收缩。",
+          "內容寬度為 320–1200 邏輯像素，預設 800。窄視窗會縮小。",
+          "Content width in logical pixels, 320–1200. Defaults to 800 and shrinks to fit."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "行距 0–32 逻辑像素，默认 10。",
+          "列距 0–32 邏輯像素，預設 10。",
+          "Gap between rows in logical pixels, 0–32. Defaults to 10."
+        ]
+      },
+      {
+        "name": "motion",
+        "type": "\"fade\" | \"slide\" | \"rise\" | \"none\"",
+        "optional": false,
+        "description": [
+          "入场动效，默认淡入。none 表示无动效。",
+          "進場動畫，預設淡入。none 表示無動畫。",
+          "Entry animation. Defaults to fade. Use none for immediate display."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "入场时长 0–800 毫秒，默认 180。",
+          "進場時間 0–800 毫秒，預設 180。",
+          "Entry duration in milliseconds, 0–800. Defaults to 180."
+        ]
+      },
+      {
+        "name": "align",
+        "type": "\"left\" | \"center\" | \"right\"",
+        "optional": false,
+        "description": [
+          "内容区域水平位置，默认居中。",
+          "內容區域的水平位置，預設置中。",
+          "Horizontal placement of the content area. Centered by default."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaUI",
+    "description": [
+      "原生页面和控件工厂。整页图层和网页方法另需相应权限。",
+      "原生頁面及控制項的建立工具。整頁圖層和網頁方法另需相應權限。",
+      "View and control factories. Full native scenes and web views require their own permissions."
+    ],
+    "syntax": "declare const ui: LuminaUI",
+    "example": "ui",
+    "fields": []
+  },
+  {
+    "name": "LuminaRegistry",
+    "description": [
+      "当前事件内的函数、命令和事件登记表。每次执行时重新注册。",
+      "目前事件內的函式、命令及事件登錄表。每次執行時重新註冊。",
+      "Library, command and event registry. Registrations are recreated on each invocation."
+    ],
+    "syntax": "declare const lumina: LuminaRegistry",
+    "example": "lumina",
+    "fields": []
+  },
+  {
+    "name": "LuminaParams",
+    "description": [
+      "自定义页面的参数字典，随当前访问保存在路由栈中。",
+      "自訂頁面的參數物件，隨本次造訪保存在路由堆疊內。",
+      "Parameters for one entry in the extension’s current navigation history."
+    ],
+    "syntax": "type LuminaParams = Record<string, LuminaJSON>",
+    "example": "({ page: 2, tab: \"mods\" })",
+    "fields": []
+  },
+  {
+    "name": "LuminaMain",
+    "description": [
+      "脚本入口。同步返回页面，或在等待数据后返回页面。",
+      "指令碼入口。可同步回傳頁面，或等待資料後回傳。",
+      "Script entry point. Return the view immediately or after asynchronous work."
+    ],
+    "syntax": "type LuminaMain = (ctx: LuminaContext) => LuminaPage | Promise<LuminaPage>",
+    "example": "(ctx) => ui.page(ctx.extension.name, [])",
+    "fields": []
+  },
+  {
+    "name": "LuminaContext",
+    "description": [
+      "每次调用 main 时传入的对象。以下是数据字段与功能分组，具体方法按 ctx. 前缀查询。",
+      "每次呼叫 main 時傳入的物件。下列為資料欄位與功能群組，方法請用 ctx. 前綴查詢。",
+      "Object passed to main on each event. Fields and groups are listed here. Look up individual methods by the ctx. prefix."
+    ],
+    "syntax": "declare const ctx: LuminaContext",
+    "example": "ctx",
+    "fields": [
+      {
+        "name": "window",
+        "type": "{ width: number, height: number, scale: number }",
+        "optional": false,
+        "description": [
+          "窗口逻辑宽高和屏幕缩放倍数。",
+          "視窗邏輯寬高及螢幕縮放倍數。",
+          "Logical window dimensions and display scale."
+        ]
+      },
+      {
+        "name": "limits",
+        "type": "{ perEvent: number, stateBytes: number, storageBytes: number }",
+        "optional": false,
+        "description": [
+          "请求次数与两种存储的字节预算。",
+          "請求次數與兩種儲存的位元組預算。",
+          "Request count and byte budgets for state and storage."
+        ]
+      },
+      {
+        "name": "ui",
+        "type": "LuminaUI",
+        "optional": false,
+        "description": [
+          "页面与原生控件。",
+          "頁面與原生控制項。",
+          "Page and native control builders."
+        ]
+      },
+      {
+        "name": "scene",
+        "type": "LuminaScene",
+        "optional": true,
+        "description": [
+          "整页图层工具，需 ui.scene 权限。",
+          "整頁圖層工具，需要 ui.scene 權限。",
+          "Full-page layers. Requires ui.scene."
+        ]
+      },
+      {
+        "name": "html",
+        "type": "LuminaHTML",
+        "optional": true,
+        "description": [
+          "仅在声明 ui.webview2 时提供。",
+          "只有宣告 ui.webview2 時才提供。",
+          "Only present with ui.webview2."
+        ]
+      },
+      {
+        "name": "event",
+        "type": "LuminaEvent",
+        "optional": false,
+        "description": [
+          "本次执行的触发原因。",
+          "本次執行的觸發原因。",
+          "What triggered this invocation."
+        ]
+      },
+      {
+        "name": "form",
+        "type": "Record<string, string>",
+        "optional": false,
+        "description": [
+          "按输入框 ID 保存的文本草稿。",
+          "依輸入框 ID 保存的文字草稿。",
+          "Text drafts indexed by input ID."
+        ]
+      },
+      {
+        "name": "state",
+        "type": "Record<string, any>",
+        "optional": false,
+        "description": [
+          "可改写的页面状态，须能转为 JSON。离开页面即丢弃。",
+          "可改寫的頁面狀態，必須能轉為 JSON。離開頁面即捨棄。",
+          "Mutable JSON-serializable state for this visit only."
+        ]
+      },
+      {
+        "name": "locale",
+        "type": "LuminaLocale",
+        "optional": false,
+        "description": [
+          "扩展当前使用的语言。",
+          "擴充功能目前使用的語言。",
+          "Active extension language."
+        ]
+      },
+      {
+        "name": "theme",
+        "type": "LuminaTheme",
+        "optional": false,
+        "description": [
+          "实际显示的配色。",
+          "實際顯示的配色。",
+          "Effective theme."
+        ]
+      },
+      {
+        "name": "app",
+        "type": "{ api: 1, version: string, preview: boolean }",
+        "optional": false,
+        "description": [
+          "接口版本、应用版本和预览标志。",
+          "介面版本、應用程式版本及預覽標記。",
+          "API level, launcher version and simulator flag."
+        ]
+      },
+      {
+        "name": "extension",
+        "type": "LuminaContext[\"extension\"]",
+        "optional": false,
+        "description": [
+          "本包的 id、version、name、permissions、origins 和 servers。",
+          "此套件的 id、version、name、permissions、origins 及 servers。",
+          "This package’s id, version, name, permissions, origins and servers."
+        ]
+      },
+      {
+        "name": "storage",
+        "type": "LuminaContext[\"storage\"]",
+        "optional": false,
+        "description": [
+          "当前扩展独有的持久存储。",
+          "此擴充功能專用的持久儲存。",
+          "Persistent store for this extension."
+        ]
+      },
+      {
+        "name": "router",
+        "type": "LuminaContext[\"router\"]",
+        "optional": false,
+        "description": [
+          "扩展内部页面和历史。",
+          "擴充功能內部的頁面與歷史。",
+          "Extension pages and history."
+        ]
+      },
+      {
+        "name": "motion",
+        "type": "LuminaContext[\"motion\"]",
+        "optional": false,
+        "description": [
+          "读取 reduced。CSS 动效仅适用于 WebView2。",
+          "讀取 reduced。CSS 動畫僅適用於 WebView2。",
+          "Read reduced here. CSS motion requires WebView2."
+        ]
+      },
+      {
+        "name": "styles",
+        "type": "LuminaContext[\"styles\"]",
+        "optional": false,
+        "description": [
+          "为 WebView2 页面添加样式。",
+          "為 WebView2 頁面加入樣式。",
+          "Styles for a WebView2 view."
+        ]
+      },
+      {
+        "name": "format",
+        "type": "LuminaContext[\"format\"]",
+        "optional": false,
+        "description": [
+          "容量、时间、比例和地址工具。",
+          "容量、時間、比例及位址工具。",
+          "Size, time, percentage and address formatting."
+        ]
+      },
+      {
+        "name": "assets",
+        "type": "LuminaContext[\"assets\"]",
+        "optional": false,
+        "description": [
+          "包内 PNG 的名称与尺寸。",
+          "套件內 PNG 的名稱及尺寸。",
+          "Names and dimensions of packaged PNGs."
+        ]
+      },
+      {
+        "name": "tasks",
+        "type": "LuminaContext[\"tasks\"]",
+        "optional": false,
+        "description": [
+          "本机下载任务和取消请求。",
+          "本機下載工作與取消請求。",
+          "Local download tasks and cancellation requests."
+        ]
+      },
+      {
+        "name": "settings",
+        "type": "LuminaContext[\"settings\"]",
+        "optional": false,
+        "description": [
+          "可查询和修改的启动器设置。",
+          "可查詢與修改的啟動器設定。",
+          "Supported launcher preferences."
+        ]
+      },
+      {
+        "name": "catalog",
+        "type": "LuminaContext[\"catalog\"]",
+        "optional": false,
+        "description": [
+          "Modrinth 目录查询。",
+          "Modrinth 目錄查詢。",
+          "Modrinth catalog queries."
+        ]
+      },
+      {
+        "name": "instances",
+        "type": "LuminaContext[\"instances\"]",
+        "optional": false,
+        "description": [
+          "实例摘要与选择。",
+          "實例摘要與選擇。",
+          "Instance summaries and selection."
+        ]
+      },
+      {
+        "name": "content",
+        "type": "LuminaContext[\"content\"]",
+        "optional": false,
+        "description": [
+          "当前实例的文件摘要。",
+          "目前實例的檔案摘要。",
+          "File summaries in the current instance."
+        ]
+      },
+      {
+        "name": "blueprints",
+        "type": "LuminaContext[\"blueprints\"]",
+        "optional": false,
+        "description": [
+          "从蓝图页共享的材料列表。",
+          "從藍圖頁共用的材料清單。",
+          "Materials shared by the blueprints page."
+        ]
+      },
+      {
+        "name": "servers",
+        "type": "LuminaContext[\"servers\"]",
+        "optional": false,
+        "description": [
+          "声明的 Minecraft Java 服务器。",
+          "已宣告的 Minecraft Java 伺服器。",
+          "Declared Minecraft Java servers."
+        ]
+      },
+      {
+        "name": "net",
+        "type": "LuminaContext[\"net\"]",
+        "optional": false,
+        "description": [
+          "到已声明来源的 HTTPS JSON 请求。",
+          "送往已宣告來源的 HTTPS JSON 請求。",
+          "HTTPS JSON requests to declared origins."
+        ]
+      },
+      {
+        "name": "game",
+        "type": "LuminaContext[\"game\"]",
+        "optional": false,
+        "description": [
+          "启动游戏或加入服务器的请求。",
+          "啟動遊戲或加入伺服器的請求。",
+          "Launch and join requests."
+        ]
+      },
+      {
+        "name": "clipboard",
+        "type": "LuminaContext[\"clipboard\"]",
+        "optional": false,
+        "description": [
+          "经玩家操作写入剪贴板。",
+          "由玩家操作寫入剪貼簿。",
+          "Player-triggered clipboard writes."
+        ]
+      },
+      {
+        "name": "files",
+        "type": "LuminaContext[\"files\"]",
+        "optional": false,
+        "description": [
+          "导出文本，由玩家选位置。",
+          "匯出文字，由玩家選擇位置。",
+          "Text export to a player-selected location."
+        ]
+      }
+    ]
+  }
+]

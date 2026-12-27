@@ -1,0 +1,18 @@
+{
+  "api": 1,
+  "id": "example.orbit",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "星轨",
+    "zh-TW": "星軌",
+    "en": "Orbit"
+  },
+  "description": {
+    "zh-CN": "为彗星设计飞行轨迹，调整节奏、配色和时长，停在任一刻度检查画面。示例组合了四个可单独复用的原生界面工具库。",
+    "zh-TW": "為彗星設計飛行軌跡，調整節奏、配色和時長，停在任一刻度檢查畫面。範例組合了四個可單獨重複使用的原生介面工具庫。",
+    "en": "Shape a comet’s path, pace, palette and duration. Inspect individual poses at five points in time and reuse the four independent libraries in your own native scene."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": ["ui.scene"]
+}

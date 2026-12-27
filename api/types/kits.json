@@ -1,0 +1,311 @@
+[
+  {
+    "name": "CurveKitPoint",
+    "library": "curve",
+    "description": [
+      "路径上的点、控制点或轨道中心。传入曲线函数时，两轴都必须是绝对值不超过 1 000 000 的有限数。",
+      "路徑上的點、控制點或軌道中心。傳入曲線函式時，兩軸都必須是絕對值不超過 1 000 000 的有限數。",
+      "A path point, control point or orbit center. Each input coordinate must be finite with an absolute value of at most 1,000,000."
+    ],
+    "syntax": "type CurveKitPoint = { x: number, y: number }",
+    "example": "({ x: 24, y: 48 })",
+    "fields": [
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "水平坐标。场景中以逻辑像素计，向右为正。",
+          "水平座標。場景中以邏輯像素計，向右為正。",
+          "Horizontal position in scene logical pixels, increasing to the right."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "垂直坐标。场景中以逻辑像素计，向下为正。",
+          "垂直座標。場景中以邏輯像素計，向下為正。",
+          "Vertical position in scene logical pixels, increasing downward."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "CurveKitEase",
+    "library": "curve",
+    "description": [
+      "把 0–1 的进度映射为一个数值。弹簧等曲线的结果可能超出 0–1，适合用来计算位移。用作不透明度时，须限制在 0–1。",
+      "將 0–1 的進度映射為一個數值。彈簧等曲線的結果可能超出 0–1，適合用來計算位移。用作不透明度時，須限制在 0–1。",
+      "Maps progress from 0 to 1 to a number. Curves such as springs can overshoot. Use the result for displacement or clamp it to 0–1 before setting opacity."
+    ],
+    "syntax": "type CurveKitEase = (progress: number) => number",
+    "example": "(progress = 0) => progress * (2 - progress)",
+    "fields": []
+  },
+  {
+    "name": "CurveKitPath",
+    "library": "curve",
+    "description": [
+      "按 0–1 的进度返回路径坐标。用 curveKit.offset 转为图层位移，省略锚点时以起点为基准。",
+      "依 0–1 的進度回傳路徑座標。用 curveKit.offset 轉成圖層位移，省略錨點時以起點為基準。",
+      "Returns a point along a path for progress from 0 to 1. Pass the function to curveKit.offset for layer displacement relative to the path start or a chosen anchor."
+    ],
+    "syntax": "type CurveKitPath = (progress: number) => CurveKitPoint",
+    "example": "(progress = 0) => ({ x: 120 * progress, y: 60 * progress * progress })",
+    "fields": []
+  },
+  {
+    "name": "Key",
+    "library": "data",
+    "description": [
+      "用于去重、分组和索引的键。可用字符串、有限数或布尔值。比较时区分类型和大小写，数字 1 与字符串 \"1\" 是不同的键。",
+      "用於去重、分組和索引的鍵。可用字串、有限數或布林值。比較時區分類型和大小寫，數字 1 與字串 \"1\" 是不同的鍵。",
+      "A string, finite number or boolean used for deduplication, grouping and indexing. Matching is case-sensitive and keeps types distinct, so 1 and \"1\" are different keys."
+    ],
+    "syntax": "type Key = string | number | boolean",
+    "example": "\"oak\"",
+    "fields": []
+  },
+  {
+    "name": "Field",
+    "library": "data",
+    "description": [
+      "搜索或排序时提取的字段值。搜索把 null 和 undefined 当成空文本，升序和降序排序都把它们放在最后。",
+      "搜尋或排序時擷取的欄位值。搜尋將 null 和 undefined 視為空字串，升冪和降冪排序都會將它們放在最後。",
+      "A field selected for searching or sorting. Search treats null and undefined as empty text. Both ascending and descending sorts place them last."
+    ],
+    "syntax": "type Field = Key | null | undefined",
+    "example": "null",
+    "fields": []
+  },
+  {
+    "name": "LayoutRect",
+    "library": "layout",
+    "description": [
+      "布局计算用的矩形，单位为逻辑像素，可用小数。传给原生图层前，可用 layoutKit.args 检查更严格的场景范围。",
+      "版面配置用的矩形，單位為邏輯像素，可用小數。傳給原生圖層前，可用 layoutKit.args 檢查更嚴格的場景範圍。",
+      "A rectangle for layout calculations in logical pixels. Fractions are allowed. Use layoutKit.args to check the tighter scene limits before creating a native layer."
+    ],
+    "syntax": "type LayoutRect = { x: number, y: number, width: number, height: number }",
+    "example": "({ x: 16, y: 24, width: 320, height: 48 })",
+    "fields": [
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "左边缘横坐标，向右为正，范围 ±1 000 000。",
+          "左邊緣的水平座標，向右為正，範圍 ±1 000 000。",
+          "Left edge, positive to the right, from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "上边缘纵坐标，向下为正，范围 ±1 000 000。",
+          "上邊緣的垂直座標，向下為正，範圍 ±1 000 000。",
+          "Top edge, positive downward, from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "矩形宽度，0.000001–1 000 000 逻辑像素。",
+          "矩形寬度，0.000001–1 000 000 邏輯像素。",
+          "Width in logical pixels, from 0.000001 to 1,000,000."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "矩形高度，0.000001–1 000 000 逻辑像素。",
+          "矩形高度，0.000001–1 000 000 邏輯像素。",
+          "Height in logical pixels, from 0.000001 to 1,000,000."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "TimelineKitTrack",
+    "library": "timeline",
+    "description": [
+      "一条轨道含 1–64 帧。每帧的 at 是绝对时间，取 0–10000 的整数毫秒，必须逐帧递增。每帧省略的位移和角度默认为 0，缩放和不透明度默认为 1。",
+      "一條軌道含 1–64 幀。每幀的 at 是絕對時間，取 0–10000 的整數毫秒，必須逐幀遞增。每幀省略的位移和角度預設為 0，縮放和不透明度預設為 1。",
+      "A track of 1–64 frames. Set at to an absolute time in whole milliseconds from 0 to 10,000. Each time must exceed the previous one. Each frame defaults to zero movement and rotation, full size and full opacity."
+    ],
+    "syntax": "type TimelineKitTrack = readonly (LuminaPose & { at: number })[]",
+    "example": "[{ at: 0, dy: 16, opacity: 0 }, { at: 240, dy: 0, opacity: 1 }]",
+    "fields": []
+  },
+  {
+    "name": "TimelineKitProperty",
+    "library": "timeline",
+    "description": [
+      "timelineKit.lane 每次控制一个属性。dx、dy 分别是 ±1920、±1200 逻辑像素的位移，scale 是 0.01–3 倍缩放，opacity 是 0–1 的不透明度。angle 是 ±3600° 的顺时针角度，仅形状和图片可旋转。",
+      "timelineKit.lane 每次控制一個屬性。dx、dy 分別是 ±1920、±1200 邏輯像素的位移，scale 是 0.01–3 倍縮放，opacity 是 0–1 的不透明度。angle 是 ±3600° 的順時針角度，僅形狀和圖片可旋轉。",
+      "Choose one property for timelineKit.lane. Offsets dx and dy are limited to ±1920 and ±1200 logical pixels respectively. Use scale from 0.01 to 3, opacity from 0 to 1 or angle within ±3600° clockwise. Only shapes and images can rotate."
+    ],
+    "syntax": "type TimelineKitProperty = keyof LuminaPose",
+    "example": "\"dy\"",
+    "fields": []
+  },
+  {
+    "name": "TimelineKitOrder",
+    "library": "timeline",
+    "description": [
+      "timelineKit.cascade 的启动顺序。forward 从第一层开始，reverse 从最后一层开始，center 从中心向两侧，edges 从两侧向中心。后两种顺序让对称图层同时启动。",
+      "timelineKit.cascade 的啟動順序。forward 從第一層開始，reverse 從最後一層開始，center 從中心向兩側，edges 從兩側向中心。後兩種順序讓對稱圖層同時啟動。",
+      "Start order for timelineKit.cascade. Use forward for first to last, reverse for last to first, center for inside out or edges for outside in. The last two start symmetric layers together."
+    ],
+    "syntax": "type TimelineKitOrder = \"forward\" | \"reverse\" | \"center\" | \"edges\"",
+    "example": "\"center\"",
+    "fields": []
+  },
+  {
+    "name": "WidgetChoice",
+    "library": "widget",
+    "description": [
+      "一个标签页或选择器选项。至少保留一个可用项。指定的 ID 不在列表中或对应项已禁用时，控件显示第一个可用项。",
+      "一個分頁或選擇器選項。至少保留一個可用項目。目前的 ID 找不到或已停用時，控制項會顯示第一個可用項目。",
+      "An item in a tab strip or picker. Keep at least one item enabled. The first enabled item is shown if the selected ID is unknown or disabled."
+    ],
+    "syntax": "type WidgetChoice = { id: string, label: LuminaLabel, disabled?: boolean }",
+    "example": "({ id: \"home\", label: { \"zh-CN\": \"首页\", \"zh-TW\": \"首頁\", en: \"Home\" } })",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "列表内唯一的 ID，1–64 个字符。用英文字母开头，后续可用英文字母、数字、点、下划线、冒号和连字符。不可用 constructor 或 prototype。",
+          "清單中唯一的 ID，1–64 個字元。以英文字母開頭，後續可用英文字母、數字、點、底線、冒號和連字號。不可使用 constructor 或 prototype。",
+          "Unique ID of 1–64 characters. Start with an ASCII letter, then use ASCII letters, digits, dots, underscores, colons or hyphens. The names constructor and prototype are reserved."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "LuminaLabel",
+        "optional": false,
+        "description": [
+          "文本或多语言标签。当前语言下须为非空单行，标签页最多 118 个 Unicode 码点，选择器最多 120 个。",
+          "文字或多語言標籤。目前語言下須為非空單行，分頁最多 118 個 Unicode 碼位，選擇器最多 120 個。",
+          "Text or localized labels. The resolved label must be one nonblank line of up to 118 Unicode code points for tabs or 120 for pickers."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "默认为 false。设为 true 时，标签页仍显示但不能点击，选择器会跳过这一项。",
+          "預設為 false。設為 true 時，分頁仍會顯示但無法點選，選擇器會略過這一項。",
+          "Defaults to false. When true, the tab stays visible but cannot be activated, and pickers skip the item."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WidgetBounds",
+    "library": "widget",
+    "description": [
+      "计数器的上下限和步长。所有值都必须是安全整数，不能填 null。下一步会越界时，对应按钮自动禁用。",
+      "計數器的上下限和步長。所有值都必須是安全整數，不可填入 null。下一步會超出範圍時，對應按鈕會自動停用。",
+      "Limits and step size for a counter. Use safe integers. Null is invalid. A button is disabled if its next step would go out of range."
+    ],
+    "syntax": "type WidgetBounds = { min?: number, max?: number, step?: number }",
+    "example": "({ min: 2, max: 12, step: 2 })",
+    "fields": [
+      {
+        "name": "min",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "允许的最小值，默认为 0，不能高于当前值。",
+          "允許的最小值，預設為 0，不可高於目前值。",
+          "Inclusive lower limit, default 0. Must be at most the current value."
+        ]
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "允许的最大值，默认为 100，不能低于当前值。",
+          "允許的最大值，預設為 100，不可低於目前值。",
+          "Inclusive upper limit, default 100. Must be at least the current value."
+        ]
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每次增加或减少的数量，必须为正整数，默认为 1。",
+          "每次增加或減少的數量，必須為正整數，預設為 1。",
+          "Amount added or subtracted per action. A positive integer, default 1."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "WidgetArea",
+    "library": "widget",
+    "description": [
+      "原生场景里分配给整行控件的矩形，以左上角为原点，单位为逻辑像素。相邻元素间的 8 像素间距计入总宽。",
+      "原生場景中分配給整列控制項的矩形，以左上角為原點，單位為邏輯像素。相鄰元素間的 8 像素間距計入總寬。",
+      "The rectangle for an entire row of native controls in logical pixels from the top left of the scene. Its width includes the 8-pixel gaps between elements."
+    ],
+    "syntax": "type WidgetArea = { x: number, y: number, width: number, height: number }",
+    "example": "({ x: 16, y: 16, width: 320, height: 40 })",
+    "fields": [
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "左边缘横坐标，范围 ±1920。每个子控件的起点也不能超过 1920。",
+          "左邊緣的水平座標，範圍 ±1920。每個子控制項的起點也不能超過 1920。",
+          "Left edge from −1920 to 1920. Each child control must also start at or before x = 1920."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "上边缘纵坐标，范围 ±1200，向下为正。",
+          "上邊緣的垂直座標，範圍 ±1200，向下為正。",
+          "Top edge from −1200 to 1200, positive downward."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "总宽最多 1920。徽章至少 40，搜索栏至少 176，选择器和分页器至少 240。其他控件的最小宽度见各方法。",
+          "總寬最多 1920。徽章至少 40，搜尋列至少 176，選擇器和分頁器至少 240。其他控制項的最小寬度見各方法。",
+          "Total width up to 1920. Allow at least 40 for a badge, 176 for search or 240 for a picker or pager. Other minimums depend on the control."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "控件高度 36–1200，徽章可低至 24。",
+          "控制項高度 36–1200，徽章可低至 24。",
+          "Height from 36 to 1200. Badges may be as short as 24."
+        ]
+      }
+    ]
+  }
+]

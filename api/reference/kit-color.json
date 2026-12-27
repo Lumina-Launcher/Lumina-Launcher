@@ -1,0 +1,646 @@
+[
+  {
+    "name": "colorKit.rgb",
+    "signature": "colorKit.rgb(r, g, b, a?)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把 0–255 的红、绿、蓝分量四舍五入为整数字节，不透明度 a 取 0–1，默认 1。结果使用大写 #RRGGBB，含透明度时在末尾附加 AA。",
+      "把 0–255 的紅、綠、藍分量四捨五入為整數位元組，不透明度 a 取 0–1，預設為 1。結果使用大寫 #RRGGBB，含透明度時在末尾附加 AA。",
+      "Round red, green and blue channels from 0–255 to bytes with optional opacity a from 0–1 (default 1). The result is uppercase #RRGGBB with AA appended for non-opaque colors."
+    ],
+    "example": "colorKit.rgb(22, 95, 87, 0.8)",
+    "params": [
+      {
+        "name": "r",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "红色分量，0–255，允许小数。",
+          "紅色分量，0–255，可含小數。",
+          "Red channel from 0 to 255, including fractional values."
+        ]
+      },
+      {
+        "name": "g",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "绿色分量，0–255，允许小数。",
+          "綠色分量，0–255，可含小數。",
+          "Green channel from 0 to 255, including fractional values."
+        ]
+      },
+      {
+        "name": "b",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "蓝色分量，0–255，允许小数。",
+          "藍色分量，0–255，可含小數。",
+          "Blue channel from 0 to 255, including fractional values."
+        ]
+      },
+      {
+        "name": "a",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "不透明度，0–1，默认 1。0 表示全透明。",
+          "不透明度，0–1，預設為 1。0 代表全透明。",
+          "Opacity from 0 (transparent) to 1 (opaque). Defaults to 1."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.toRgb",
+      "colorKit.hsl",
+      "colorKit.alpha"
+    ],
+    "result": [
+      "返回可用作图层 fill、stroke 或 color 的十六进制颜色。示例得到 #165F57CC。",
+      "傳回可用於圖層 fill、stroke 或 color 的十六進位顏色。範例得到 #165F57CC。",
+      "Returns a hex color for a layer’s fill, stroke or color. The example produces #165F57CC."
+    ]
+  },
+  {
+    "name": "colorKit.toRgb",
+    "signature": "colorKit.toRgb(hex)",
+    "returns": "{ r: number, g: number, b: number, a: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "解析 #RRGGBB 或 #RRGGBBAA，字母不区分大小写。r、g、b 为 0–255 的整数，a 是末尾字节除以 255，省略时为 1。",
+      "解析 #RRGGBB 或 #RRGGBBAA，字母不分大小寫。r、g、b 為 0–255 的整數，a 是末尾位元組除以 255，省略時為 1。",
+      "Read #RRGGBB or #RRGGBBAA in either case to get integer channels r, g and b from 0–255. Opacity a is the final byte divided by 255, or 1 if omitted."
+    ],
+    "example": "colorKit.toRgb(\"#165f57cc\")",
+    "params": [
+      {
+        "name": "hex",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "输入颜色用 #RRGGBB 或 #RRGGBBAA，字母不区分大小写。",
+          "輸入顏色使用 #RRGGBB 或 #RRGGBBAA，字母不分大小寫。",
+          "Input color as #RRGGBB or #RRGGBBAA, case-insensitive."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.rgb",
+      "colorKit.toHsl",
+      "colorKit.alpha"
+    ],
+    "result": [
+      "返回含 r、g、b 和 a 的对象。修改分量后，可按这个顺序传给 rgb 重新编码。",
+      "傳回包含 r、g、b 和 a 的物件。修改分量後，可依此順序傳給 rgb 重新編碼。",
+      "Returns an object with r, g, b and a. Pass those fields to rgb in that order after editing the channels."
+    ]
+  },
+  {
+    "name": "colorKit.hsl",
+    "signature": "colorKit.hsl(h, s, l, a?)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用色相 h、饱和度 s、明度 l 和可选的不透明度 a 生成颜色。色相以度为单位，每 360° 循环，其余分量取 0–1，a 默认 1。",
+      "用色相 h、飽和度 s、明度 l 和選填的不透明度 a 產生顏色。色相以度為單位，每 360° 循環，其餘分量取 0–1，a 預設為 1。",
+      "Build a color from hue h in degrees, wrapping every 360°. Saturation s, lightness l and optional opacity a range from 0–1 with a defaulting to 1."
+    ],
+    "example": "colorKit.hsl(168, 0.62, 0.4, 0.9)",
+    "params": [
+      {
+        "name": "h",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "色相角，单位为度，允许任意有限值。0°、120°、240° 分别对应红、绿、蓝。",
+          "色相角，以度為單位，可用任意有限數值。0°、120°、240° 分別對應紅、綠、藍。",
+          "Hue in degrees, any finite number. Red, green and blue sit at 0°, 120° and 240°."
+        ]
+      },
+      {
+        "name": "s",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "饱和度，0–1。0 为灰阶，1 为最高饱和度。",
+          "飽和度，0–1。0 為灰階，1 為最高飽和度。",
+          "Saturation from 0 for gray to 1 for full saturation."
+        ]
+      },
+      {
+        "name": "l",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "明度，0–1。0 为黑色，1 为白色。",
+          "明度，0–1。0 為黑色，1 為白色。",
+          "Lightness from 0 for black to 1 for white."
+        ]
+      },
+      {
+        "name": "a",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "不透明度，0–1，默认 1。0 表示全透明。",
+          "不透明度，0–1，預設為 1。0 代表全透明。",
+          "Opacity from 0 (transparent) to 1 (opaque). Defaults to 1."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.toHsl",
+      "colorKit.rgb",
+      "colorKit.rotate"
+    ],
+    "result": [
+      "返回量化到 8 位分量的 sRGB 颜色。完全不透明时为 #RRGGBB，否则为 #RRGGBBAA。",
+      "傳回各分量量化為 8 位元的 sRGB 顏色。完全不透明時為 #RRGGBB，否則為 #RRGGBBAA。",
+      "Returns an sRGB color rounded to 8 bits per channel, as #RRGGBB when opaque or #RRGGBBAA otherwise."
+    ]
+  },
+  {
+    "name": "colorKit.toHsl",
+    "signature": "colorKit.toHsl(hex)",
+    "returns": "{ h: number, s: number, l: number, a: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把十六进制颜色转成 HSL 和不透明度。色相 h 从 0° 到不足 360°，灰色的色相记为 0°，s、l、a 取 0–1。",
+      "把十六進位顏色轉成 HSL 和不透明度。色相 h 從 0° 到不足 360°，灰色的色相記為 0°，s、l、a 取 0–1。",
+      "Get hue h in [0°, 360°) with 0° for grays. Saturation s, lightness l and opacity a range from 0–1."
+    ],
+    "example": "colorKit.toHsl(\"#8ADAC7\")",
+    "params": [
+      {
+        "name": "hex",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "输入颜色用 #RRGGBB 或 #RRGGBBAA，字母不区分大小写。",
+          "輸入顏色使用 #RRGGBB 或 #RRGGBBAA，字母不分大小寫。",
+          "Input color as #RRGGBB or #RRGGBBAA, case-insensitive."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.hsl",
+      "colorKit.rotate",
+      "colorKit.toRgb"
+    ],
+    "result": [
+      "可直接读取 h、s、l、a，修改明度 l 后传回 hsl 生成明暗变体。a 保留原不透明度。",
+      "可直接讀取 h、s、l、a，調整明度 l 後傳回 hsl 產生明暗變化。a 保留原不透明度。",
+      "Read h, s, l and a. Adjust l and pass all four fields to hsl for lighter or darker variants without changing opacity."
+    ]
+  },
+  {
+    "name": "colorKit.alpha",
+    "signature": "colorKit.alpha(hex, a)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "保留原颜色的 RGB 分量，直接把不透明度替换为 a。0 表示全透明，1 表示完全不透明。",
+      "保留原顏色的 RGB 分量，直接把不透明度替換為 a。0 表示全透明，1 表示完全不透明。",
+      "Replace the opacity of a hex color while preserving its RGB channels. Use 0 for transparent and 1 for opaque."
+    ],
+    "example": "colorKit.alpha(\"#165F57CC\", 0.25)",
+    "params": [
+      {
+        "name": "hex",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "输入颜色用 #RRGGBB 或 #RRGGBBAA，字母不区分大小写。",
+          "輸入顏色使用 #RRGGBB 或 #RRGGBBAA，字母不分大小寫。",
+          "Input color as #RRGGBB or #RRGGBBAA, case-insensitive."
+        ]
+      },
+      {
+        "name": "a",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "新的不透明度，取 0–1，直接替换原值。",
+          "新的不透明度，取 0–1，直接取代原值。",
+          "Replacement opacity from 0 to 1, independent of the previous value."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.over",
+      "colorKit.toRgb",
+      "colorKit.mix"
+    ],
+    "result": [
+      "返回保留原 RGB 的颜色。示例将 CC 替换为 40，得到 #165F5740。",
+      "傳回保留原 RGB 的顏色。範例將 CC 替換為 40，得到 #165F5740。",
+      "Returns the original RGB channels with the new opacity. The example replaces CC with 40 to give #165F5740."
+    ]
+  },
+  {
+    "name": "colorKit.rotate",
+    "signature": "colorKit.rotate(hex, degrees)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "沿 HSL 色环将色相旋转指定角度，保留饱和度、明度和不透明度。负数表示反向旋转，旋转 180° 可取互补色。",
+      "沿 HSL 色環將色相旋轉指定角度，保留飽和度、明度和不透明度。負數表示反向旋轉，旋轉 180° 可取得互補色。",
+      "Shift hue by a signed angle in degrees, preserving HSL saturation, lightness and opacity. Rotate by 180° for the opposite hue."
+    ],
+    "example": "colorKit.rotate(\"#165F57\", 180)",
+    "params": [
+      {
+        "name": "hex",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "输入颜色用 #RRGGBB 或 #RRGGBBAA，字母不区分大小写。",
+          "輸入顏色使用 #RRGGBB 或 #RRGGBBAA，字母不分大小寫。",
+          "Input color as #RRGGBB or #RRGGBBAA, case-insensitive."
+        ]
+      },
+      {
+        "name": "degrees",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "旋转角度，允许任意有限值，每 360° 循环。负数向反方向旋转。",
+          "旋轉角度，可用任意有限數值，每 360° 循環。負數向反方向旋轉。",
+          "Signed rotation in degrees. Any finite value wraps every 360°, with negative angles reversing the direction."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.hsl",
+      "colorKit.toHsl",
+      "colorKit.scale"
+    ],
+    "result": [
+      "返回旋转后的十六进制颜色。原色是灰色或旋转整圈时，可见颜色不变。",
+      "傳回旋轉後的十六進位顏色。原色是灰色或旋轉整圈時，可見顏色不變。",
+      "Returns the rotated hex color. Gray tones and whole-turn rotations retain the same visible color."
+    ]
+  },
+  {
+    "name": "colorKit.mix",
+    "signature": "colorKit.mix(from, to, t?)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在两色间混色，进度 t 从 0 到 1，默认取中点 0.5。在 sRGB 中先把各分量乘以不透明度再插值，避免全透明端点影响可见颜色。",
+      "在兩色間混色，進度 t 從 0 到 1，預設取中點 0.5。在 sRGB 中先把各分量乘以不透明度再內插，避免全透明端點影響可見顏色。",
+      "Blend from one color to another at progress t from 0–1, defaulting to 0.5. Interpolation uses premultiplied sRGB so a transparent endpoint cannot tint the visible color."
+    ],
+    "example": "colorKit.mix(\"#165F57\", \"#8ADAC7\", 0.35)",
+    "params": [
+      {
+        "name": "from",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "起始色，#RRGGBB 或 #RRGGBBAA。",
+          "起始色，#RRGGBB 或 #RRGGBBAA。",
+          "Start color as #RRGGBB or #RRGGBBAA."
+        ]
+      },
+      {
+        "name": "to",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "结束色，#RRGGBB 或 #RRGGBBAA。",
+          "結束色，#RRGGBB 或 #RRGGBBAA。",
+          "End color as #RRGGBB or #RRGGBBAA."
+        ]
+      },
+      {
+        "name": "t",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "进度，0 取起始色，1 取结束色，默认 0.5。",
+          "進度，0 取起始色，1 取結束色，預設為 0.5。",
+          "Progress from 0 at the start to 1 at the end. Defaults to 0.5."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.gradient",
+      "colorKit.scale",
+      "colorKit.over"
+    ],
+    "result": [
+      "返回混合后的十六进制颜色。不透明度也随进度变化，两个端点都全透明时结果仍全透明。",
+      "傳回混合後的十六進位顏色。不透明度也隨進度變化，兩端都全透明時結果仍全透明。",
+      "Returns a blended hex color. Opacity varies with progress and stays zero when both endpoints are transparent."
+    ]
+  },
+  {
+    "name": "colorKit.over",
+    "signature": "colorKit.over(foreground, background)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把第一个颜色作为前景，按不透明度叠加到第二个颜色上。两者都可以半透明，结果包含叠加后的不透明度。",
+      "把第一個顏色當作前景，依不透明度疊加到第二個顏色上。兩者都可以半透明，結果包含疊加後的不透明度。",
+      "Composite the first color over the second in sRGB. Both may be translucent and the result includes the combined opacity."
+    ],
+    "example": "colorKit.over(\"#FFFFFF40\", \"#165F57\")",
+    "params": [
+      {
+        "name": "foreground",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "前景色，用 #RRGGBB 或 #RRGGBBAA，可带透明度。",
+          "前景色，使用 #RRGGBB 或 #RRGGBBAA，可含透明度。",
+          "Foreground as #RRGGBB or #RRGGBBAA, including translucent colors."
+        ]
+      },
+      {
+        "name": "background",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "底色，#RRGGBB 或 #RRGGBBAA，可以半透明。",
+          "底色，#RRGGBB 或 #RRGGBBAA，可以半透明。",
+          "Base color as #RRGGBB or #RRGGBBAA. It may be translucent."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.alpha",
+      "colorKit.mix",
+      "colorKit.luminance",
+      "colorKit.contrast"
+    ],
+    "result": [
+      "返回合成后的颜色。底色不透明时结果为 #RRGGBB，可直接用作场景背景或传给 luminance。",
+      "傳回合成後的顏色。底色不透明時結果為 #RRGGBB，可直接用作場景背景或傳給 luminance。",
+      "An opaque base produces #RRGGBB, ready to use as a scene background or as input to luminance."
+    ]
+  },
+  {
+    "name": "colorKit.gradient",
+    "signature": "colorKit.gradient(stops, t)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把 2–64 个颜色等距排成渐变，在进度 t 处用 mix 的规则取色。t 取 0–1，0 和 1 分别对应首尾颜色。",
+      "把 2–64 個顏色等距排成漸層，在進度 t 處依 mix 的規則取色。t 取 0–1，0 和 1 分別對應首尾顏色。",
+      "Sample 2–64 evenly spaced gradient stops using the same blending as mix. Progress t runs from 0 at the first stop to 1 at the last."
+    ],
+    "example": "colorKit.gradient([\"#165F57\", \"#8ADAC7\", \"#FFCF83\"], 0.7)",
+    "params": [
+      {
+        "name": "stops",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "按顺序传入 2–64 个等距色标，每项用 #RRGGBB 或 #RRGGBBAA。",
+          "依序傳入 2–64 個等距色標，每項使用 #RRGGBB 或 #RRGGBBAA。",
+          "Supply 2–64 evenly spaced color stops in order, each as #RRGGBB or #RRGGBBAA."
+        ]
+      },
+      {
+        "name": "t",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "取样位置，0–1。0 是第一个色标，1 是最后一个。",
+          "取樣位置，0–1。0 是第一個色標，1 是最後一個。",
+          "Sample position from 0 at the first stop to 1 at the last."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.scale",
+      "colorKit.mix"
+    ],
+    "result": [
+      "返回一个十六进制颜色。需要同时生成多种等距颜色时，可改用 scale 一次取样。",
+      "傳回一個十六進位顏色。若要同時產生多種等距顏色，可用 scale 一次取樣。",
+      "Returns one hex color. Use scale to obtain multiple evenly spaced samples in a single call."
+    ]
+  },
+  {
+    "name": "colorKit.scale",
+    "signature": "colorKit.scale(stops, count)",
+    "returns": "string[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "从 2–64 个渐变颜色中等距取样，生成包含首尾的色阶数组。count 必须是 2–256 的整数。",
+      "從 2–64 個漸層顏色中等距取樣，產生包含首尾的色階陣列。count 必須是 2–256 的整數。",
+      "Build a palette by sampling 2–64 gradient stops at even intervals, including both endpoints. Set count to an integer from 2–256."
+    ],
+    "example": "colorKit.scale([\"#165F57\", \"#8ADAC7\", \"#FFCF83\"], 6)",
+    "params": [
+      {
+        "name": "stops",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "按顺序传入 2–64 个等距色标，每项用 #RRGGBB 或 #RRGGBBAA。",
+          "依序傳入 2–64 個等距色標，每項使用 #RRGGBB 或 #RRGGBBAA。",
+          "Supply 2–64 evenly spaced color stops in order, each as #RRGGBB or #RRGGBBAA."
+        ]
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "输出颜色总数，整数 2–256，包含两端。",
+          "輸出顏色總數，整數 2–256，包含兩端。",
+          "Number of colors to return, an integer from 2 to 256 including both ends."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.gradient",
+      "colorKit.mix",
+      "colorKit.foreground"
+    ],
+    "result": [
+      "返回长度为 count 的颜色数组。第 i 项对应渐变进度 i / (count − 1)，i 从 0 开始。",
+      "傳回長度為 count 的顏色陣列。第 i 項對應漸層進度 i / (count − 1)，i 從 0 起算。",
+      "Returns count hex colors. At zero-based index i, the gradient position is i / (count − 1)."
+    ]
+  },
+  {
+    "name": "colorKit.luminance",
+    "signature": "colorKit.luminance(hex)",
+    "returns": "number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把不透明的 sRGB 颜色转为线性分量，计算 0–1 的相对亮度。遇到半透明颜色，先用 over 把它叠加到不透明底色上。",
+      "把不透明的 sRGB 顏色轉為線性分量，計算 0–1 的相對亮度。遇到半透明顏色，先用 over 把它疊加到不透明底色上。",
+      "Compute relative luminance from 0–1 for an opaque color using linearized sRGB channels. For a translucent color, use over to apply it to an opaque base first."
+    ],
+    "example": "colorKit.luminance(\"#165F57\")",
+    "params": [
+      {
+        "name": "hex",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "不透明的 #RRGGBB 或末尾为 FF 的 #RRGGBBAA。",
+          "不透明的 #RRGGBB 或結尾為 FF 的 #RRGGBBAA。",
+          "Opaque #RRGGBB or #RRGGBBAA with AA set to FF."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.over",
+      "colorKit.contrast",
+      "colorKit.foreground"
+    ],
+    "result": [
+      "返回相对亮度，黑色为 0，白色为 1。若要比较文字和底色，请用 contrast。",
+      "傳回相對亮度，黑色為 0，白色為 1。若要比較文字和底色，請用 contrast。",
+      "Relative luminance runs from 0 for black to 1 for white. Use contrast to compare text against its background."
+    ]
+  },
+  {
+    "name": "colorKit.contrast",
+    "signature": "colorKit.contrast(foreground, background)",
+    "returns": "number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "将前景叠加到不透明的纯色背景上，按相对亮度计算 1–21 的对比度。此值仅比较这组颜色，无法判断整个界面的可读性。",
+      "將前景疊加到不透明的純色背景上，依相對亮度計算 1–21 的對比度。此值僅比較這組顏色，無法判斷整個介面的可讀性。",
+      "Measure contrast from 1–21 using relative luminance after compositing the foreground over a solid, opaque background. This ratio describes the color pair alone and cannot establish readability for the whole interface."
+    ],
+    "example": "colorKit.contrast(\"#FFFFFFCC\", \"#165F57\")",
+    "params": [
+      {
+        "name": "foreground",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "前景色，用 #RRGGBB 或 #RRGGBBAA，可带透明度。",
+          "前景色，使用 #RRGGBB 或 #RRGGBBAA，可含透明度。",
+          "Foreground as #RRGGBB or #RRGGBBAA, including translucent colors."
+        ]
+      },
+      {
+        "name": "background",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "不透明的纯色背景，用 #RRGGBB 或末尾为 FF 的 #RRGGBBAA。",
+          "不透明的純色背景，使用 #RRGGBB 或結尾為 FF 的 #RRGGBBAA。",
+          "Opaque solid background as #RRGGBB or #RRGGBBAA with AA set to FF."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.foreground",
+      "colorKit.over",
+      "colorKit.luminance"
+    ],
+    "result": [
+      "返回数值比。1 表示合成前景和背景的亮度相同，黑白对比为 21。比较候选色时可选择比值较高的颜色。",
+      "傳回數值比。1 代表合成前景與背景的亮度相同，黑白對比為 21。比較候選色時可選擇比值較高的顏色。",
+      "A ratio of 1 means equal luminance after compositing. Black against white gives 21. A higher value indicates greater contrast for that pair."
+    ]
+  },
+  {
+    "name": "colorKit.foreground",
+    "signature": "colorKit.foreground(background, candidates?)",
+    "returns": "string",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "为不透明的纯色背景挑选对比度最高的前景色，可提供 1–64 个候选色，默认比较黑色和白色。并列时取第一个，保留原不透明度，实际文字效果需在界面中检查。",
+      "為不透明的純色背景挑選對比度最高的前景色，可提供 1–64 個候選色，預設比較黑色和白色。並列時取第一個，保留原不透明度，實際文字效果需在介面中檢查。",
+      "Choose the first highest-contrast foreground on an opaque solid background from 1–64 candidates, defaulting to black and white. The chosen color keeps its opacity, so check rendered text in context."
+    ],
+    "example": "colorKit.foreground(\"#165F57\", [\"#FFFFFF\", \"#FFCF83\", \"#101A19\"])",
+    "params": [
+      {
+        "name": "background",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "不透明的纯色背景，用 #RRGGBB 或末尾为 FF 的 #RRGGBBAA。",
+          "不透明的純色背景，使用 #RRGGBB 或結尾為 FF 的 #RRGGBBAA。",
+          "Opaque solid background as #RRGGBB or #RRGGBBAA with AA set to FF."
+        ]
+      },
+      {
+        "name": "candidates",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "按优先顺序传入 1–64 个十六进制颜色，可含透明度。默认按黑、白顺序比较。",
+          "依優先順序傳入 1–64 個十六進位顏色，可含透明度。預設依黑、白順序比較。",
+          "Supply 1–64 hex colors in priority order, optionally with alpha. Defaults to black followed by white."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "colorKit.contrast",
+      "colorKit.luminance",
+      "scene.text"
+    ],
+    "result": [
+      "返回选中的前景色，可直接传给文字图层的 color。要显示对应比值，再调用 contrast。",
+      "傳回選取的前景色，可直接傳給文字圖層的 color。若要顯示對應比值，再呼叫 contrast。",
+      "Use the selected foreground as the text layer’s color. Call contrast with that foreground and background to display its ratio."
+    ]
+  }
+]

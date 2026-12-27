@@ -1,0 +1,837 @@
+[
+  {
+    "name": "LuminaPose",
+    "description": [
+      "描述图层相对初始位置的位移、缩放、旋转和不透明度。传给 scene.frame 时只需写要改变的属性。",
+      "描述圖層相對起始位置的位移、縮放、旋轉與不透明度。傳給 scene.frame 時只需填寫要變更的屬性。",
+      "Describe displacement, scale, rotation and opacity relative to a layer’s initial geometry. Pass just the properties you want to change to scene.frame."
+    ],
+    "syntax": "interface LuminaPose {\n  dx?: number\n  dy?: number\n  scale?: number\n  opacity?: number\n  angle?: number\n}",
+    "example": "({ dx: 24, dy: -8, scale: 1.1, opacity: 0.9, angle: 15 })",
+    "fields": [
+      {
+        "name": "dx",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "水平位移，−1920 至 1920 个场景单位，向右为正，默认 0。",
+          "水平位移，−1920 至 1920 個場景單位，向右為正，預設 0。",
+          "Horizontal offset in scene units, −1920 to 1920. Positive moves right. Defaults to 0."
+        ]
+      },
+      {
+        "name": "dy",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "垂直位移，−1200 至 1200 个场景单位，向下为正，默认 0。",
+          "垂直位移，−1200 至 1200 個場景單位，向下為正，預設 0。",
+          "Vertical offset in scene units, −1200 to 1200. Positive moves down. Defaults to 0."
+        ]
+      },
+      {
+        "name": "scale",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "围绕图层中心等比缩放，范围 0.01–3。默认 1 保持原始大小。",
+          "以圖層中心等比例縮放，範圍 0.01–3。預設 1 會保留原始大小。",
+          "Uniform scale about the layer center, 0.01–3. The default of 1 preserves its original size."
+        ]
+      },
+      {
+        "name": "opacity",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "不透明度，0 为完全透明，1 为完全不透明，默认 1。",
+          "不透明度，0 為完全透明，1 為完全不透明，預設 1。",
+          "Opacity from 0 for transparent to 1 for opaque. Defaults to 1."
+        ]
+      },
+      {
+        "name": "angle",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "绕图层中心顺时针旋转的角度，−3600° 至 3600°，默认 0。仅 box、path 和 image 可旋转。",
+          "繞圖層中心順時針旋轉的角度，−3600° 至 3600°，預設 0。僅 box、path 與 image 可旋轉。",
+          "Clockwise degrees about the center, −3600 to 3600. Defaults to 0. Only box, path and image layers can rotate."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFrame",
+    "description": [
+      "一个带时间的完整姿态。scene.frame 补齐默认值。相邻帧之间做线性插值，时间范围外保持最近端点。",
+      "一個帶時間的完整姿態。scene.frame 會補齊預設值。相鄰影格之間做線性內插，時間範圍外保持最近端點。",
+      "A complete pose at a given time. The scene.frame helper fills defaults. Playback interpolates linearly between frames and holds the closest endpoint outside their range."
+    ],
+    "syntax": "interface LuminaFrame extends Required<LuminaPose> {\n  at: number\n}",
+    "example": "scene.frame(240, { dx: 36, opacity: 0.8 })",
+    "fields": [
+      {
+        "name": "dx",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "水平位移，−1920 至 1920 个场景单位，向右为正，默认 0。",
+          "水平位移，−1920 至 1920 個場景單位，向右為正，預設 0。",
+          "Horizontal offset in scene units, −1920 to 1920. Positive moves right. Defaults to 0."
+        ]
+      },
+      {
+        "name": "dy",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "垂直位移，−1200 至 1200 个场景单位，向下为正，默认 0。",
+          "垂直位移，−1200 至 1200 個場景單位，向下為正，預設 0。",
+          "Vertical offset in scene units, −1200 to 1200. Positive moves down. Defaults to 0."
+        ]
+      },
+      {
+        "name": "scale",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "围绕图层中心等比缩放，范围 0.01–3。默认 1 保持原始大小。",
+          "以圖層中心等比例縮放，範圍 0.01–3。預設 1 會保留原始大小。",
+          "Uniform scale about the layer center, 0.01–3. The default of 1 preserves its original size."
+        ]
+      },
+      {
+        "name": "opacity",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "不透明度，0 为完全透明，1 为完全不透明，默认 1。",
+          "不透明度，0 為完全透明，1 為完全不透明，預設 1。",
+          "Opacity from 0 for transparent to 1 for opaque. Defaults to 1."
+        ]
+      },
+      {
+        "name": "angle",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "绕图层中心顺时针旋转的角度，−3600° 至 3600°，默认 0。仅 box、path 和 image 可旋转。",
+          "繞圖層中心順時針旋轉的角度，−3600° 至 3600°，預設 0。僅 box、path 與 image 可旋轉。",
+          "Clockwise degrees about the center, −3600 to 3600. Defaults to 0. Only box, path and image layers can rotate."
+        ]
+      },
+      {
+        "name": "at",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "从整段场景动画开始计算的整数毫秒，范围 0–10000。同一图层的时刻必须严格递增。",
+          "自整段場景動畫開始計算的整數毫秒，範圍 0–10000。同一圖層的時刻必須嚴格遞增。",
+          "Integer milliseconds from the start of the scene, 0–10000. Times must increase strictly within a layer."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaEasing",
+    "description": [
+      "把 0–1 的时间进度映射为 0–1 的动画进度。可选匀速 linear、加速 in、减速 out、先加速后减速 inOut，或返回该范围内有限数值的同步函数。",
+      "將 0–1 的時間進度對應到 0–1 的動畫進度。可選等速 linear、加速 in、減速 out、先加速再減速的 inOut，或傳回此範圍內有限數值的同步函式。",
+      "Map elapsed progress in 0–1 to animation progress in 0–1. Choose linear for constant speed, in for acceleration, out for deceleration, inOut for both or a synchronous function returning a finite value in range."
+    ],
+    "syntax": "type LuminaEasing = \"linear\" | \"in\" | \"out\" | \"inOut\" | ((t: number) => number)",
+    "example": "t => t * t",
+    "fields": []
+  },
+  {
+    "name": "LuminaSampling",
+    "description": [
+      "配置 scene.sample 和 scene.tween 生成的有限关键帧。自定义函数只在生成时运行，播放时由原生界面插值。",
+      "設定 scene.sample 和 scene.tween 產生的有限關鍵影格。自訂函式只在產生時執行，播放時由原生介面內插。",
+      "Configure the finite keyframes produced by scene.sample or scene.tween. Custom functions run during sampling. Native playback handles interpolation."
+    ],
+    "syntax": "interface LuminaSampling {\n  delay?: number\n  steps?: number\n  easing?: LuminaEasing\n}",
+    "example": "({ delay: 80, steps: 12, easing: \"inOut\" })",
+    "fields": [
+      {
+        "name": "delay",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "开始前的延迟，默认 0 毫秒。须为非负整数，与动画时长相加最多 10000 毫秒。",
+          "開始前的延遲，預設 0 毫秒。須為非負整數，加上動畫時長最多 10000 毫秒。",
+          "Start delay in whole milliseconds, default 0. Delay and duration combined must fit within 10000 ms."
+        ]
+      },
+      {
+        "name": "steps",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "采样区间数，1–63 的整数，不超过动画时长的毫秒数。生成 steps + 1 帧。默认取 12 和时长的较小值，线性 tween 默认 1。",
+          "取樣區間數，1–63 的整數，不超過動畫時長的毫秒數。產生 steps + 1 格。預設取 12 和時長的較小值，線性 tween 預設 1。",
+          "Number of intervals, an integer from 1 to 63 capped at the duration in milliseconds. Produces steps + 1 frames. Defaults to the smaller of 12 and the duration, or 1 for a linear tween."
+        ]
+      },
+      {
+        "name": "easing",
+        "type": "LuminaEasing",
+        "optional": true,
+        "description": [
+          "采样所用的缓动曲线。scene.sample 默认 linear，scene.tween 默认 out。",
+          "取樣所用的緩動曲線。scene.sample 預設 linear，scene.tween 預設 out。",
+          "Easing used to sample progress. The default is linear for scene.sample and out for scene.tween."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLayerStyle",
+    "description": [
+      "图层工厂的外观与动画选项。只填写该工厂支持的字段，省略时由工厂按图层种类补齐。",
+      "圖層工廠的外觀與動畫選項。只填寫該工廠支援的欄位，省略時由工廠依圖層種類補齊。",
+      "Appearance and animation options for layer factories. Use only fields supported by the chosen factory. Defaults depend on the layer kind."
+    ],
+    "syntax": "interface LuminaLayerStyle {\n  fill?: string\n  radius?: number\n  stroke?: string\n  border?: number\n  color?: string\n  size?: number\n  weight?: number\n  align?: \"left\" | \"center\" | \"right\"\n  frames?: readonly LuminaFrame[]\n}",
+    "example": "({ fill: \"#215A50\", radius: 12, stroke: \"#12372F\", border: 2 })",
+    "fields": [
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "填充色，使用 #RRGGBB 或 #RRGGBBAA，最后两位表示不透明度。矩形默认白色，按钮默认 #235D53。",
+          "填色使用 #RRGGBB 或 #RRGGBBAA，最後兩位表示不透明度。矩形預設白色，按鈕預設 #235D53。",
+          "Fill as #RRGGBB or #RRGGBBAA, with opacity last. Boxes default to white and buttons to #235D53."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "圆角半径，0–600 个场景单位。矩形默认 0，按钮默认 10，圆形由 scene.circle 设定。",
+          "圓角半徑，0–600 個場景單位。矩形預設 0，按鈕預設 10，圓形由 scene.circle 設定。",
+          "Corner radius in scene units, 0–600. Defaults to 0 for boxes and 10 for buttons. The scene.circle helper sets it automatically."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "描边色，格式为 #RRGGBB 或 #RRGGBBAA。矩形默认透明。开关使用此色表示开启状态。",
+          "描邊顏色，格式為 #RRGGBB 或 #RRGGBBAA。矩形預設透明。開關以此色表示開啟狀態。",
+          "Outline color as #RRGGBB or #RRGGBBAA. Boxes default to transparent. Toggles use it for the active state."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "描边宽度，0–12 个场景单位。0 隐藏描边，矩形默认 0。",
+          "描邊寬度，0–12 個場景單位。0 會隱藏描邊，矩形預設 0。",
+          "Stroke width in scene units, 0–12. Zero hides the outline and is the default for boxes."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "文字颜色，格式为 #RRGGBB 或 #RRGGBBAA。普通文字默认 #1D2929，按钮文字默认白色。",
+          "文字顏色，格式為 #RRGGBB 或 #RRGGBBAA。一般文字預設 #1D2929，按鈕文字預設白色。",
+          "Text color as #RRGGBB or #RRGGBBAA. Defaults to #1D2929 for plain text and white for button labels."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字号，8–128 个场景单位，默认 16。随场景等比缩放。",
+          "字級，8–128 個場景單位，預設 16。會隨場景等比例縮放。",
+          "Font size in scene units, 8–128. Defaults to 16 and scales with the scene."
+        ]
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字重，100–900 的整数。普通文字默认 400，按钮默认 600。",
+          "字重，100–900 的整數。一般文字預設 400，按鈕預設 600。",
+          "Integer font weight from 100 to 900. Defaults to 400 for text and 600 for buttons."
+        ]
+      },
+      {
+        "name": "align",
+        "type": "\"left\" | \"center\" | \"right\"",
+        "optional": true,
+        "description": [
+          "文字水平对齐方式。普通文字默认 left，按钮默认 center。",
+          "文字水平對齊方式。一般文字預設 left，按鈕預設 center。",
+          "Horizontal text alignment. Defaults to left for text and center for buttons."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "readonly LuminaFrame[]",
+        "optional": true,
+        "description": [
+          "按时间递增的关键帧，默认空数组。每层最多 64 帧，整页合计最多 768 帧。",
+          "依時間遞增的關鍵影格，預設空陣列。每層最多 64 格，整頁合計最多 768 格。",
+          "Keyframes in increasing time order. Defaults to an empty array. Allow up to 64 per layer and 768 across a scene."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLayer",
+    "description": [
+      "scene 工厂生成的完整图层，包含位置、尺寸、外观和关键帧。标为可选的字段仅出现在对应种类的图层中，建议用工厂创建。",
+      "scene 工廠產生的完整圖層，包含位置、尺寸、外觀與關鍵影格。標示選填的欄位只會出現在對應種類的圖層中，建議使用工廠建立。",
+      "A complete layer from a scene factory, including geometry, styling and keyframes. Optional fields belong to specific layer kinds. Use the matching factory to populate them."
+    ],
+    "syntax": "interface LuminaLayer extends Required<LuminaLayerStyle> {\n  kind: \"box\" | \"text\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"path\"\n  fit?: \"contain\" | \"cover\" | \"fill\"\n  alt?: string\n  position?: number\n  steps?: number\n  value?: string\n  checked?: boolean\n  x: number\n  y: number\n  width: number\n  height: number\n  text: string\n  id: string\n  enabled: boolean\n}",
+    "example": "scene.button(\"start\", \"Start\", 24, 36, 140, 44)",
+    "fields": [
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "填充色，使用 #RRGGBB 或 #RRGGBBAA，最后两位表示不透明度。矩形默认白色，按钮默认 #235D53。",
+          "填色使用 #RRGGBB 或 #RRGGBBAA，最後兩位表示不透明度。矩形預設白色，按鈕預設 #235D53。",
+          "Fill as #RRGGBB or #RRGGBBAA, with opacity last. Boxes default to white and buttons to #235D53."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "圆角半径，0–600 个场景单位。矩形默认 0，按钮默认 10，圆形由 scene.circle 设定。",
+          "圓角半徑，0–600 個場景單位。矩形預設 0，按鈕預設 10，圓形由 scene.circle 設定。",
+          "Corner radius in scene units, 0–600. Defaults to 0 for boxes and 10 for buttons. The scene.circle helper sets it automatically."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "描边色，格式为 #RRGGBB 或 #RRGGBBAA。矩形默认透明。开关使用此色表示开启状态。",
+          "描邊顏色，格式為 #RRGGBB 或 #RRGGBBAA。矩形預設透明。開關以此色表示開啟狀態。",
+          "Outline color as #RRGGBB or #RRGGBBAA. Boxes default to transparent. Toggles use it for the active state."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "描边宽度，0–12 个场景单位。0 隐藏描边，矩形默认 0。",
+          "描邊寬度，0–12 個場景單位。0 會隱藏描邊，矩形預設 0。",
+          "Stroke width in scene units, 0–12. Zero hides the outline and is the default for boxes."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "文字颜色，格式为 #RRGGBB 或 #RRGGBBAA。普通文字默认 #1D2929，按钮文字默认白色。",
+          "文字顏色，格式為 #RRGGBB 或 #RRGGBBAA。一般文字預設 #1D2929，按鈕文字預設白色。",
+          "Text color as #RRGGBB or #RRGGBBAA. Defaults to #1D2929 for plain text and white for button labels."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "字号，8–128 个场景单位，默认 16。随场景等比缩放。",
+          "字級，8–128 個場景單位，預設 16。會隨場景等比例縮放。",
+          "Font size in scene units, 8–128. Defaults to 16 and scales with the scene."
+        ]
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "字重，100–900 的整数。普通文字默认 400，按钮默认 600。",
+          "字重，100–900 的整數。一般文字預設 400，按鈕預設 600。",
+          "Integer font weight from 100 to 900. Defaults to 400 for text and 600 for buttons."
+        ]
+      },
+      {
+        "name": "align",
+        "type": "\"left\" | \"center\" | \"right\"",
+        "optional": false,
+        "description": [
+          "文字水平对齐方式。普通文字默认 left，按钮默认 center。",
+          "文字水平對齊方式。一般文字預設 left，按鈕預設 center。",
+          "Horizontal text alignment. Defaults to left for text and center for buttons."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "readonly LuminaFrame[]",
+        "optional": false,
+        "description": [
+          "按时间递增的关键帧，默认空数组。每层最多 64 帧，整页合计最多 768 帧。",
+          "依時間遞增的關鍵影格，預設空陣列。每層最多 64 格，整頁合計最多 768 格。",
+          "Keyframes in increasing time order. Defaults to an empty array. Allow up to 64 per layer and 768 across a scene."
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "\"box\" | \"text\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"path\"",
+        "optional": false,
+        "description": [
+          "图层种类。scene.circle 生成圆角矩形 box，线段和多边形等生成 path。",
+          "圖層種類。scene.circle 產生圓角矩形 box，線段及多邊形等會產生 path。",
+          "Layer kind. The circle factory creates a rounded box. Lines and polygons produce a path."
+        ]
+      },
+      {
+        "name": "fit",
+        "type": "\"contain\" | \"cover\" | \"fill\"",
+        "optional": true,
+        "description": [
+          "仅图片使用。contain 完整等比显示（默认），cover 等比铺满并裁剪，fill 拉伸到图层尺寸。",
+          "僅圖片使用。contain 完整等比例顯示（預設），cover 等比例鋪滿並裁切，fill 拉伸至圖層尺寸。",
+          "Images only. Use contain to fit the whole image (default), cover to crop proportionally or fill to stretch to the layer bounds."
+        ]
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "图片的单行替代文字，最多 200 个字符，默认空字符串。",
+          "圖片的單行替代文字，最多 200 個字元，預設空字串。",
+          "Single-line alternative text for images, up to 200 characters. Defaults to an empty string."
+        ]
+      },
+      {
+        "name": "position",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "滑块位置，0–1 的比例。创建时四舍五入到最近的刻度。",
+          "滑桿位置，0–1 的比例。建立時會四捨五入至最接近的刻度。",
+          "Slider position as a fraction from 0 to 1. The factory rounds to the nearest step."
+        ]
+      },
+      {
+        "name": "steps",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "滑块从 0 到 1 的等分数，1–10000 的整数，默认 100。",
+          "滑桿從 0 到 1 的等分數，1–10000 的整數，預設 100。",
+          "Number of slider intervals from 0 to 1. An integer from 1 to 10000, default 100."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "输入框当前的单行文字，最多 1024 个字符。默认沿用 ctx.form[id]，没有草稿时为空字符串。",
+          "輸入框目前的單行文字，最多 1024 個字元。預設沿用 ctx.form[id]，沒有草稿時為空字串。",
+          "Current input text, a single line of up to 1024 characters. Defaults to ctx.form[id] or an empty string if no draft exists."
+        ]
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "开关当前是否开启。用户切换后的布尔值由 ctx.event.value 提供。",
+          "開關目前是否開啟。使用者切換後的布林值由 ctx.event.value 提供。",
+          "Current toggle state. Read the next boolean from ctx.event.value when the user toggles it."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层左上角相对场景左边的水平坐标，−1920 至 1920 个场景单位。",
+          "圖層左上角相對場景左側的水平座標，−1920 至 1920 個場景單位。",
+          "Left edge relative to the scene’s left edge, −1920 to 1920 scene units."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层左上角相对场景顶部的垂直坐标，−1200 至 1200 个场景单位。",
+          "圖層左上角相對場景頂部的垂直座標，−1200 至 1200 個場景單位。",
+          "Top edge relative to the scene’s top edge, −1200 to 1200 scene units."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层原始宽度，1–1920 个场景单位，可带小数。",
+          "圖層原始寬度，1–1920 個場景單位，可含小數。",
+          "Unscaled width in scene units, 1–1920. Fractional values are allowed."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层原始高度，1–1200 个场景单位，可带小数。",
+          "圖層原始高度，1–1200 個場景單位，可含小數。",
+          "Unscaled height in scene units, 1–1200. Fractional values are allowed."
+        ]
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "文字、控件标签或输入框提示，单行最多 200 个字符，控件须非空。图片用资源名，路径用绘制指令，矩形留空。",
+          "文字、控制項標籤或輸入框提示，單行最多 200 個字元，控制項須非空。圖片使用資源名稱，路徑使用繪製指令，矩形留空。",
+          "Text, control label or input placeholder, one line of up to 200 characters. Control labels must be nonblank. Images use an asset name, paths use drawing commands and boxes use an empty string."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "控件在场景内唯一的操作 ID，1–64 位，以英文字母开头，后续可含英文字母、数字和 _ . : -。其他图层为空字符串。禁用 constructor 和 prototype。",
+          "控制項在場景內唯一的操作 ID，1–64 位，以英文字母開頭，後續可含英文字母、數字和 _ . : -。其他圖層為空字串。禁用 constructor 和 prototype。",
+          "Unique control ID in this scene. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. Other layers use an empty string. The names constructor and prototype are reserved."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "控件默认启用。设为 false 可阻止操作。动画结束时完全透明的控件也无法触发操作。",
+          "控制項預設啟用。設為 false 可阻止操作。動畫結束時完全透明的控制項也無法觸發操作。",
+          "Controls are enabled by default. A disabled control or one that ends fully transparent cannot trigger an action."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLayers",
+    "description": [
+      "单个图层或嵌套数组，按从后到前的顺序绘制。null、false 和 undefined 会被跳过，便于条件显示。ui.scene 展开后需要 1–192 层。",
+      "單一圖層或巢狀陣列，依由後到前的順序繪製。會略過 null、false 和 undefined，方便依條件顯示。ui.scene 展開後需要 1–192 層。",
+      "A layer or nested array drawn back to front. Conditional entries equal to null, false or undefined are skipped. A ui.scene page needs 1–192 layers after flattening."
+    ],
+    "syntax": "type LuminaLayers = LuminaLayer | readonly LuminaLayers[] | null | false | undefined",
+    "example": "[scene.box(12, 12, 180, 48), [scene.text(\"Ready\", 24, 20, 140, 32), false]]",
+    "fields": []
+  },
+  {
+    "name": "LuminaSceneOptions",
+    "description": [
+      "ui.scene 的标题、画布尺寸、背景和重播设置。画布按相同的宽高比例缩放，居中放入窗口。",
+      "ui.scene 的標題、畫布尺寸、背景與重播設定。畫布依相同的寬高比例縮放，置中放入視窗。",
+      "Title, dimensions, background and replay settings for ui.scene. The canvas scales uniformly and stays centered in the window."
+    ],
+    "syntax": "interface LuminaSceneOptions {\n  title?: string\n  width?: number\n  height?: number\n  background?: string\n  play?: string\n}",
+    "example": "({ title: \"Garden\", width: 640, height: 360, background: \"#F6F5F1\", play: \"intro\" })",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "非空单行标题，最多 120 个字符，默认使用扩展的本地化名称。",
+          "非空單行標題，最多 120 個字元，預設使用擴充功能的當地語系名稱。",
+          "Nonblank, single-line title of up to 120 characters. Defaults to the localized extension name."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "画布宽度，320–1920 个逻辑像素，须为整数，默认 900。",
+          "畫布寬度，320–1920 個邏輯像素，須為整數，預設 900。",
+          "Canvas width in logical pixels, an integer from 320 to 1920. Defaults to 900."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "画布高度，200–1200 个逻辑像素，须为整数，默认 540。",
+          "畫布高度，200–1200 個邏輯像素，須為整數，預設 540。",
+          "Canvas height in logical pixels, an integer from 200 to 1200. Defaults to 540."
+        ]
+      },
+      {
+        "name": "background",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "覆盖画布及周围留白的不透明背景，格式为 #RRGGBB，默认 #F6F5F1。",
+          "覆蓋畫布及周圍留白的不透明背景，格式為 #RRGGBB，預設 #F6F5F1。",
+          "Opaque #RRGGBB color under the canvas and in its margins. Defaults to #F6F5F1."
+        ]
+      },
+      {
+        "name": "play",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "重播标识，默认 main。使用 1–64 位英文字母、数字或 _ . : -，以英文字母开头。改变标识可从头播放。禁用 constructor 和 prototype。",
+          "重播識別碼，預設 main。使用 1–64 位英文字母、數字或 _ . : -，以英文字母開頭。變更識別碼可從頭播放。禁用 constructor 和 prototype。",
+          "Replay key, default main. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. Change this key to restart playback. The names constructor and prototype are reserved."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSceneData",
+    "description": [
+      "ui.scene 返回的页面中已补齐默认值的 scene 数据。启用减少动效时，带动画的图层只保留最后姿态，时刻设为 0。",
+      "ui.scene 傳回頁面中的 scene 資料，已補齊預設值。啟用減少動態效果時，有動畫的圖層只保留最後姿態，時刻設為 0。",
+      "The scene data on a page returned by ui.scene, with defaults filled in. Reduced motion keeps just the final pose of each animated layer at time zero."
+    ],
+    "syntax": "interface LuminaSceneData extends Required<LuminaSceneOptions> {\n  layers: LuminaLayer[]\n}",
+    "example": "ui.scene([scene.box(24, 24, 120, 48)], { title: \"Garden\" }).scene",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "非空单行标题，最多 120 个字符，默认使用扩展的本地化名称。",
+          "非空單行標題，最多 120 個字元，預設使用擴充功能的當地語系名稱。",
+          "Nonblank, single-line title of up to 120 characters. Defaults to the localized extension name."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "画布宽度，320–1920 个逻辑像素，须为整数，默认 900。",
+          "畫布寬度，320–1920 個邏輯像素，須為整數，預設 900。",
+          "Canvas width in logical pixels, an integer from 320 to 1920. Defaults to 900."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "画布高度，200–1200 个逻辑像素，须为整数，默认 540。",
+          "畫布高度，200–1200 個邏輯像素，須為整數，預設 540。",
+          "Canvas height in logical pixels, an integer from 200 to 1200. Defaults to 540."
+        ]
+      },
+      {
+        "name": "background",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "覆盖画布及周围留白的不透明背景，格式为 #RRGGBB，默认 #F6F5F1。",
+          "覆蓋畫布及周圍留白的不透明背景，格式為 #RRGGBB，預設 #F6F5F1。",
+          "Opaque #RRGGBB color under the canvas and in its margins. Defaults to #F6F5F1."
+        ]
+      },
+      {
+        "name": "play",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "重播标识，默认 main。使用 1–64 位英文字母、数字或 _ . : -，以英文字母开头。改变标识可从头播放。禁用 constructor 和 prototype。",
+          "重播識別碼，預設 main。使用 1–64 位英文字母、數字或 _ . : -，以英文字母開頭。變更識別碼可從頭播放。禁用 constructor 和 prototype。",
+          "Replay key, default main. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. Change this key to restart playback. The names constructor and prototype are reserved."
+        ]
+      },
+      {
+        "name": "layers",
+        "type": "LuminaLayer[]",
+        "optional": false,
+        "description": [
+          "按绘制顺序展开的 1–192 个图层。全场景最多 64 个输入框、768 个关键帧和 2048 条路径指令。",
+          "依繪製順序展開的 1–192 個圖層。整個場景最多 64 個輸入框、768 個關鍵影格及 2048 條路徑指令。",
+          "Flattened array of 1–192 layers in drawing order. Each scene allows up to 64 inputs, 768 keyframes and 2048 path commands."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPoint",
+    "description": [
+      "折线或多边形的一个绝对坐标 [x, y]。x 范围为 ±1920，y 范围为 ±1200。所有点的外接矩形最多宽 1920、高 1200 个场景单位。",
+      "折線或多邊形的一組絕對座標 [x, y]。x 範圍為 ±1920，y 範圍為 ±1200。所有點的外接矩形最多寬 1920、高 1200 個場景單位。",
+      "An absolute [x, y] point for a polyline or polygon. Use x within ±1920 and y within ±1200. The points must fit a bounding box of at most 1920 × 1200 scene units."
+    ],
+    "syntax": "type LuminaPoint = readonly [number, number]",
+    "example": "[48, 72]",
+    "fields": []
+  },
+  {
+    "name": "LuminaPathStep",
+    "description": [
+      "路径指令的坐标相对于路径框左上角，须在框内。M 移动，L 画直线，Q 和 C 分别在终点前提供一对和两对控制点坐标，Z 闭合。以 M 开始，至少画一段，每条路径最多 192 条指令。",
+      "路徑指令的座標相對於路徑框左上角，須在框內。M 移動，L 畫直線，Q 和 C 分別在終點前提供一組和兩組控制點座標，Z 閉合。以 M 開始，至少畫一段，每條路徑最多 192 條指令。",
+      "Use coordinates inside the path box measured from its top left. M moves, L draws a line, Q and C take one and two control points before the endpoint, and Z closes. Start with M, draw at least one segment and use up to 192 commands."
+    ],
+    "syntax": "type LuminaPathStep = readonly [\"M\" | \"L\", number, number] | readonly [\"Q\", number, number, number, number] | readonly [\"C\", number, number, number, number, number, number] | readonly [\"Z\"]",
+    "example": "[\"Q\", 40, 0, 80, 40]",
+    "fields": []
+  },
+  {
+    "name": "LuminaPathStyle",
+    "description": [
+      "路径图形的填充、描边和关键帧选项。未指定填充时默认绘制轮廓，指定填充后若仍需轮廓，请同时设置 stroke 和 border。",
+      "路徑圖形的填色、描邊與關鍵影格選項。未指定填色時預設繪製輪廓，指定填色後若仍需輪廓，請同時設定 stroke 和 border。",
+      "Fill, outline and animation options for paths. Without a fill, paths default to an outline. To outline a filled path, supply both stroke and border."
+    ],
+    "syntax": "type LuminaPathStyle = Pick<LuminaLayerStyle, \"fill\" | \"stroke\" | \"border\" | \"frames\">",
+    "example": "({ fill: \"#E4F1ED\", stroke: \"#235D53\", border: 2 })",
+    "fields": [
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "路径填充色，格式为 #RRGGBB 或 #RRGGBBAA，默认透明。",
+          "路徑填色，格式為 #RRGGBB 或 #RRGGBBAA，預設透明。",
+          "Path fill as #RRGGBB or #RRGGBBAA. Defaults to transparent."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "路径描边色，格式为 #RRGGBB 或 #RRGGBBAA。未传 fill 时默认 #235D53，否则默认透明。",
+          "路徑描邊色，格式為 #RRGGBB 或 #RRGGBBAA。未傳入 fill 時預設 #235D53，否則預設透明。",
+          "Outline as #RRGGBB or #RRGGBBAA. Defaults to #235D53 without fill and transparent with fill."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "描边宽度，0–12 个场景单位。未传 fill 时默认 2，否则默认 0。",
+          "描邊寬度，0–12 個場景單位。未傳入 fill 時預設 2，否則預設 0。",
+          "Outline width in scene units, 0–12. Defaults to 2 without fill and 0 with fill."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "readonly LuminaFrame[]",
+        "optional": true,
+        "description": [
+          "按时间递增的关键帧，默认空数组。每层最多 64 帧，整页合计最多 768 帧。",
+          "依時間遞增的關鍵影格，預設空陣列。每層最多 64 格，整頁合計最多 768 格。",
+          "Keyframes in increasing time order. Defaults to an empty array. Allow up to 64 per layer and 768 across a scene."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMeterStyle",
+    "description": [
+      "scene.ring 与 scene.progress 共用的配色。环形可另设 border 控制线宽，条形可另设 radius 控制圆角。",
+      "scene.ring 與 scene.progress 共用的配色。環形可另設 border 控制線寬，條形可另設 radius 控制圓角。",
+      "Shared palette for scene.ring and scene.progress. Rings also accept border for stroke width, and bars accept radius for rounded corners."
+    ],
+    "syntax": "interface LuminaMeterStyle {\n  track?: string\n  color?: string\n}",
+    "example": "({ track: \"#CBDAD9\", color: \"#235D53\" })",
+    "fields": [
+      {
+        "name": "track",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "进度底色，格式为 #RRGGBB 或 #RRGGBBAA，默认 #CBDAD9。",
+          "進度底色，格式為 #RRGGBB 或 #RRGGBBAA，預設 #CBDAD9。",
+          "Background track color as #RRGGBB or #RRGGBBAA. Defaults to #CBDAD9."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "已完成部分的颜色，格式为 #RRGGBB 或 #RRGGBBAA，默认 #235D53。进度为 0 时只显示底色。",
+          "已完成部分的顏色，格式為 #RRGGBB 或 #RRGGBBAA，預設 #235D53。進度為 0 時只顯示底色。",
+          "Completed portion as #RRGGBB or #RRGGBBAA. Defaults to #235D53. At zero progress only the track is drawn."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaScene",
+    "description": [
+      "声明 ui.scene 权限后，通过全局 scene 或 ctx.scene 创建图层、控件和关键帧。未授权时 ctx.scene 为 undefined。完成布局后从 main 返回 ui.scene 生成的页面。",
+      "宣告 ui.scene 權限後，透過全域 scene 或 ctx.scene 建立圖層、控制項及關鍵影格。未授權時 ctx.scene 為 undefined。完成版面配置後從 main 傳回 ui.scene 產生的頁面。",
+      "Declare ui.scene to use the global scene or ctx.scene for layers, controls and keyframes. Without permission ctx.scene is undefined. Return the page built by ui.scene from main."
+    ],
+    "syntax": "declare const scene: LuminaScene",
+    "example": "scene",
+    "fields": []
+  },
+  {
+    "name": "LuminaAsset",
+    "description": [
+      "已打包 PNG 的名称和原始尺寸。用 ctx.assets.list 获取清单，ctx.assets.get 找不到资源时返回 null。脚本只能读取这些元数据。",
+      "已封裝 PNG 的名稱與原始尺寸。用 ctx.assets.list 取得清單，ctx.assets.get 找不到資源時傳回 null。指令碼只能讀取這些中繼資料。",
+      "Name and original dimensions of a bundled PNG. Use ctx.assets.list to enumerate assets. A missing asset yields null from ctx.assets.get. Only metadata is exposed to scripts."
+    ],
+    "syntax": "interface LuminaAsset {\n  name: string\n  width: number\n  height: number\n}",
+    "example": "({ name: \"badge\", width: 64, height: 64 })",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "assets 目录下不含 .png 的文件名。1–48 位，以小写英文字母开头，后续可用小写英文字母、数字、_ 和 -。避开系统保留名、constructor 和 prototype。",
+          "assets 目錄下不含 .png 的檔名。1–48 位，以小寫英文字母開頭，後續可用小寫英文字母、數字、_ 和 -。避開系統保留名稱、constructor 和 prototype。",
+          "Filename under assets without .png. Use 1–48 lowercase ASCII letters, digits, underscores or hyphens, starting with a letter. Avoid device names, constructor and prototype."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "原始像素宽度，1–1920 的整数。scene.image 的显示宽度可单独设置。",
+          "原始像素寬度，1–1920 的整數。scene.image 的顯示寬度可另行設定。",
+          "Source width in pixels, an integer from 1 to 1920. Set the rendered width separately with scene.image."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "原始像素高度，1–1200 的整数。包内全部 PNG 合计最多 2097152 像素。",
+          "原始像素高度，1–1200 的整數。套件內所有 PNG 合計最多 2097152 像素。",
+          "Source height in pixels, an integer from 1 to 1200. The combined budget for all PNGs is 2,097,152 pixels."
+        ]
+      }
+    ]
+  }
+]

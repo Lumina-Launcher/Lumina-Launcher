@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-QYJuEK06I0J03WzAB7dC6fNnuTTQ0lbx9lgGyCDCVEQ='; style-src 'unsafe-inline'; img-src data:; frame-src 'none'; connect-src 'none'; object-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumina</title>
+<style>
+:root {
+  color-scheme:light;
+  --bg:#faf8f5; --surface:#fff; --inset:#f1ede7; --line:#211c161c; --fg:#211c16;
+  --muted:#686058; --accent:#b93e0d; --accent-fg:#fff; --danger:#bc2525; --ok:#047857; --warn:#97570b;
+  --radius:12px; --gap:14px;
+  font:14px/1.5 "Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft JhengHei UI",sans-serif;
+  background:var(--bg); color:var(--fg); accent-color:var(--accent); overflow-wrap:anywhere;
+}
+:root[data-theme=dark], :root[data-theme=oled] {
+  color-scheme:dark; --bg:#0e0d0b; --surface:#191613; --inset:#282420; --line:#ffffff20;
+  --fg:#edeae5; --muted:#b5ada4; --accent:#e89065; --accent-fg:#211c16; --danger:#ff9898; --ok:#60d9ac; --warn:#fac55a;
+}
+:root[data-theme=oled] { --bg:#000; --surface:#0b0a09; --inset:#181614; }
+*, *::before, *::after { box-sizing:border-box; }
+body, h1, h2, h3, h4, h5, h6, p, pre, figure, fieldset, ul, ol { margin:0; }
+body { min-height:100vh; }
+.lm-screen { min-height:100vh; padding:clamp(14px, 3vw, 36px); }
+h1,h2,h3,h4 { font-weight:620; line-height:1.25; text-wrap:balance; }
+h1 { font-size:clamp(22px,3.6vw,34px); letter-spacing:-.03em; }
+h2 { font-size:18px; } h3 { font-size:16px; }
+a, button, input, select, textarea { font:inherit; color:inherit; }
+button, select, input[type=checkbox], input[type=range], summary { cursor:pointer; }
+button, select, textarea, input:not([type=checkbox],[type=range]) {
+  padding:7px 11px; min-width:0; border:1px solid var(--line);
+  background:var(--surface); border-radius:calc(var(--radius) * .65); min-height:36px;
+  transition:background .14s, border-color .14s, opacity .14s, transform .14s;
+}
+input:not([type=checkbox]), select, textarea { width:100%; max-width:100%; }
+input[type=checkbox] { width:16px; height:16px; margin:0; }
+textarea { resize:vertical; min-height:64px; }
+button { display:inline-flex; align-items:center; justify-content:center; gap:7px; font-weight:550; }
+button.lm-primary { background:var(--accent); color:var(--accent-fg); border-color:transparent; }
+button.lm-quiet { border-color:transparent; background:transparent; }
+button:hover:enabled { border-color:var(--accent); }
+button.lm-quiet:hover:enabled { background:var(--inset); border-color:transparent; }
+button.lm-primary:hover:enabled { opacity:.88; }
+button:active:enabled { transform:scale(.975); }
+:disabled { cursor:default; opacity:.5; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+hr { border:0; border-top:1px solid var(--line); width:100%; margin:0; }
+summary { font-weight:550; }
+details[open] > summary { margin-bottom:8px; }
+code, kbd { font: .92em/1.6 Consolas,monospace; }
+pre { overflow:auto; white-space:pre-wrap; background:var(--inset); padding:12px; border-radius:var(--radius); }
+kbd { border:1px solid var(--line); border-radius:5px; padding:2px 5px; }
+fieldset { border:1px solid var(--line); border-radius:var(--radius); padding:var(--gap); min-width:0; }
+legend { padding-inline:6px; }
+progress { width:100%; height:9px; border:0; border-radius:9px; overflow:hidden; }
+progress::-webkit-progress-bar { background:var(--inset); }
+progress::-webkit-progress-value { background:var(--accent); border-radius:inherit; transition:width .25s; }
+img,svg { max-width:100%; vertical-align:middle; }
+.lm-stack, .lm-grid, .lm-card, .lm-field, .lm-metric, .lm-titles, .lm-split { display:grid; min-width:0; gap:var(--gap); align-content:start; }
+.lm-grid { grid-template-columns:repeat(var(--columns,2),minmax(0,1fr)); }
+.lm-cols-1 { --columns:1; } .lm-cols-3 { --columns:3; } .lm-cols-4 { --columns:4; }
+.lm-cols-5 { --columns:5; } .lm-cols-6 { --columns:6; }
+.lm-split { grid-template-columns:minmax(158px,25%) minmax(0,1fr); }
+.lm-stack > *, .lm-grid > *, .lm-card > *, .lm-split > *, .lm-row > *, .lm-header > * { min-width:0; }
+.lm-header, .lm-row, .lm-tabs, .lm-check { display:flex; align-items:center; flex-wrap:wrap; gap:10px; }
+.lm-header { justify-content:space-between; gap:var(--gap); }
+.lm-titles, .lm-field, .lm-metric { gap:5px; }
+.lm-row > :is(input,select,textarea,.lm-field) { flex:1 1 140px; }
+.lm-check { gap:8px; cursor:pointer; }
+.lm-card { padding:calc(var(--gap) + 2px); background:var(--surface); border-radius:var(--radius); border:1px solid var(--line); }
+.lm-tabs { gap:3px; padding:4px; border-radius:var(--radius); background:var(--inset); width:fit-content; max-width:100%; }
+.lm-tabs button { background:transparent; min-height:30px; border-color:transparent; font-size:13px; color:var(--muted); }
+.lm-tabs button[aria-current=page] { color:var(--fg); background:var(--surface); box-shadow:0 1px 3px #0001; }
+.lm-metric strong { font-size:clamp(22px,3.4vw,34px); font-weight:600; font-variant-numeric:tabular-nums; line-height:1.12; }
+.lm-metric > span, .lm-muted, small, figcaption { color:var(--muted); }
+figcaption { margin-top:8px; font-size:13px; }
+.lm-table { max-width:100%; overflow:auto; }
+table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums; }
+td, th { padding:9px 10px; border-bottom:1px solid var(--line); }
+th { font-size:12px; font-weight:600; color:var(--muted); }
+.lm-accent { color:var(--accent); } .lm-danger { color:var(--danger); }
+.lm-warning { color:var(--warn); } .lm-success { color:var(--ok); }
+.lm-badge, .lm-callout { background:color-mix(in srgb,currentColor 9%, transparent); }
+.lm-badge { display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:550; border-radius:99px; padding:3px 9px; width:fit-content; }
+.lm-callout { border-left:3px solid; border-radius:calc(var(--radius) * .6); padding:12px 14px; }
+.lm-message { margin-top:4px; color:var(--fg); }
+.lm-avatar { display:inline-grid; place-items:center; border-radius:50%; object-fit:cover; width:40px; height:40px; background:var(--inset); font-weight:600; }
+.lm-icon { flex-shrink:0; }
+.lm-chart, .lm-ring { color:var(--accent); }
+.lm-chart svg, .lm-ring svg { width:100%; display:block; }
+.lm-ring { width:88px; max-width:100%; }
+@media(max-width:820px) { .lm-grid:is(.lm-cols-4,.lm-cols-5,.lm-cols-6) { --columns:2; } }
+@media(max-width:610px) {
+  .lm-grid:not(.lm-cols-1), .lm-split { grid-template-columns:minmax(0,1fr); }
+  .lm-header { align-items:flex-start; }
+}
+@keyframes lm-fade { from { opacity:0; } }
+@keyframes lm-rise { from { opacity:0; transform:translateY(10px); } }
+@keyframes lm-slide { from { opacity:0; transform:translateX(12px); } }
+.lm-enter[data-motion=fade] { animation:lm-fade .18s ease-out; }
+.lm-enter[data-motion=rise] { animation:lm-rise .22s ease-out; }
+.lm-enter[data-motion=slide] { animation:lm-slide .22s ease-out; }
+</style>
+<style id="lm-styles"></style>
+<style>
+:root[data-reduce=true] *, :root[data-reduce=true] *::before, :root[data-reduce=true] *::after {
+  animation:none !important; transition:none !important; scroll-behavior:auto !important;
+}
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+</style>
+</head>
+<body>
+<div id="lm-root"></div>
+<script>
+(() => {
+  'use strict';
+  const root = document.getElementById('lm-root');
+  const styles = document.getElementById('lm-styles');
+  const webview = window.parent === window && window.chrome?.webview;
+  const parentOrigin = new URL(location.href === 'about:srcdoc' ? document.baseURI : location.href).origin;
+  if (!webview && (window.parent === window || parentOrigin === 'null')) return;
+  function emit(message) {
+    if (webview) webview.postMessage(message);
+    else window.parent.postMessage(message, parentOrigin);
+  }
+
+  const htmlNS = 'http://www.w3.org/1999/xhtml';
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const htmlTags = new Set(('main nav section article aside header footer div span h1 h2 h3 h4 h5 h6 p br hr ' +
+    'strong em b i u s small mark code pre kbd samp sub sup blockquote q abbr cite time bdi ruby rt rp wbr ' +
+    'label input textarea select option optgroup progress meter button fieldset legend output ul ol li dl dt dd ' +
+    'table thead tbody tfoot tr th td caption colgroup col details summary figure figcaption img').split(' '));
+  const svgTags = new Set('svg g path rect circle line polyline polygon ellipse text tspan'.split(' '));
+  const drawing = new Set(('viewBox width height x y x1 y1 x2 y2 cx cy r rx ry d points pathLength ' +
+    'fill fill-rule fill-opacity stroke stroke-width stroke-opacity stroke-linecap stroke-linejoin ' +
+    'stroke-dashoffset stroke-dasharray transform opacity text-anchor font-size font-weight dy dx ' +
+    'preserveAspectRatio vector-effect').split(' '));
+  const allowed = new Set(('class title role lang dir hidden aria-label aria-hidden aria-current aria-live ' +
+    'aria-checked aria-pressed aria-selected aria-disabled aria-describedby aria-labelledby aria-expanded').split(' '));
+  const attributes = {
+    input: ['min', 'max', 'step', 'value', 'placeholder', 'disabled', 'checked', 'readonly'],
+    select: ['disabled'], textarea: ['placeholder', 'disabled', 'readonly'],
+    option: ['disabled', 'selected', 'value', 'label'], optgroup: ['label', 'disabled'],
+    progress: ['max', 'value'], meter: ['min', 'max', 'low', 'high', 'optimum', 'value'],
+    button: ['disabled'], fieldset: ['disabled'], img: ['alt'], details: ['open'],
+    ol: ['start', 'reversed'], th: ['scope']
+  };
+  const encoder = new TextEncoder();
+  const fits = (value, limit) => typeof value === 'string' && value.length <= limit && encoder.encode(value).length <= limit;
+  const valid = value => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9._:-]{0,63}$/.test(value) &&
+    !['constructor', 'prototype', '__proto__'].includes(value);
+  const text = value => [...value.replace(/[\p{Cs}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, '')]
+    .slice(0, 1024).join('');
+  const bool = new Set(['disabled', 'readonly', 'checked', 'selected', 'hidden', 'open', 'reversed']);
+  const inputTypes = new Set(['text', 'search', 'tel', 'number', 'checkbox', 'range']);
+
+  // CSP is the network boundary. Reject resource syntax as well, including escaped names.
+  // Never interpolate a stylesheet into markup or let extensions create style/link nodes.
+  function css(value) {
+    const normalized = value.replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\\([a-f\d]{1,6})\s?|\\([\s\S])/gi, (m, hex, c) =>
+        hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : c)
+      .replace(/[\u0000-\u0020]/g, '').toLowerCase();
+    if (/(?:url|src|image|image-set|paint|element|cross-fade|expression)\(|-webkit-(?:app-region|user-modify)|behavior:/.test(normalized) ||
+        /@(?!(?:media|supports|keyframes|container|layer|starting-style))/.test(normalized)) return '';
+    return value;
+  }
+
+  // Accept a bounded, static raster only. Inspect dimensions before involving an image decoder.
+  function raster(src, budget) {
+    const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(src);
+    if (!match || match[2].length > 98304) return false;
+    try {
+      const binary = atob(match[2]);
+      const data = new DataView(Uint8Array.from(binary, c => c.charCodeAt(0)).buffer);
+      let width = 0, height = 0;
+      if (match[1] === 'png' && binary.startsWith('\x89PNG\r\n\x1a\n') &&
+          binary.slice(12, 16) === 'IHDR' && !binary.includes('acTL')) {
+        width = data.getUint32(16);
+        height = data.getUint32(20);
+      } else if (match[1] === 'jpeg' && data.getUint16(0) === 0xffd8) {
+        for (let i = 2; i + 9 < binary.length && data.getUint8(i) === 255;) {
+          const marker = data.getUint8(i + 1), size = data.getUint16(i + 2);
+          if (size < 2 || marker === 0xda || marker === 0xd9) break;
+          if ([0xc0, 0xc1, 0xc2].includes(marker)) {
+            height = data.getUint16(i + 5);
+            width = data.getUint16(i + 7);
+            break;
+          }
+          i += size + 2;
+        }
+      } else if (match[1] === 'webp' && binary.startsWith('RIFF') &&
+          binary.slice(8, 12) === 'WEBP' && !binary.includes('ANIM')) {
+        const format = binary.slice(12, 16);
+        if (format === 'VP8X' && !(data.getUint8(20) & 2)) {
+          width = 1 + (data.getUint32(24, true) & 0xffffff);
+          height = 1 + (data.getUint32(26, true) >>> 8);
+        } else if (format === 'VP8L' && data.getUint8(20) === 47) {
+          const size = data.getUint32(21, true);
+          width = (size & 0x3fff) + 1;
+          height = ((size >>> 14) & 0x3fff) + 1;
+        } else if (format === 'VP8 ') {
+          width = data.getUint16(26, true) & 0x3fff;
+          height = data.getUint16(28, true) & 0x3fff;
+        }
+      }
+      if (width < 1 || height < 1 || width > 4096 || height > 4096 || width * height > budget.pixels) return false;
+      budget.pixels -= width * height;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  function copyAttributes(source, target, tag, svg, budget) {
+    for (const { name, value } of source.attributes) {
+      if (name === 'src' && tag === 'img') {
+        if (raster(value, budget)) target.src = value;
+        continue;
+      }
+      if (value.length > 8192) continue;
+      if ((name === 'id' || (name === 'for' && tag === 'label')) && valid(value) && !value.startsWith('lm-')) {
+        target.setAttribute(name, value);
+      } else if (allowed.has(name) || (!svg && attributes[tag]?.includes(name)) ||
+          (/^data-[a-z0-9-]{1,48}$/.test(name) && !['data-action', 'data-value'].includes(name))) {
+        if (!bool.has(name) || value !== 'false') target.setAttribute(name, value);
+      } else if (name === 'style' || (svg && drawing.has(name))) {
+        const clean = css(value);
+        if (clean) target.setAttribute(name, clean);
+      } else if ((name === 'width' || name === 'height') && tag === 'img' && /^[1-9]\d{0,3}$/.test(value)) {
+        target.setAttribute(name, value);
+      } else if (name === 'tabindex' && (value === '0' || value === '-1')) {
+        target.setAttribute(name, value);
+      } else if (name === 'rows' && tag === 'textarea' && /^\d{1,2}$/.test(value)) {
+        target.rows = Math.max(1, Math.min(20, Number(value)));
+      } else if (['td', 'th'].includes(tag) && ['rowspan', 'colspan'].includes(name) && /^[1-9]\d?$/.test(value)) {
+        target.setAttribute(name, value);
+      }
+    }
+  }
+
+  function build(data) {
+    const template = document.createElement('template');
+    template.innerHTML = data.html;
+    const budget = { pixels: 12 * 1024 * 1024, nodes: 8192, elements: 2048 };
+    const fields = new Map();
+    const actions = new Map();
+    const permitted = data.actions == null ? null : new Set(data.actions.filter(valid));
+    const editable = data.inputs == null ? null : new Set(data.inputs.filter(valid));
+    const form = data.form ?? {};
+    function copy(source, parent, depth) {
+      if (depth > 48) return;
+      for (const child of source.childNodes) {
+        if (--budget.nodes < 0) return;
+        if (child.nodeType === Node.TEXT_NODE) {
+          parent.append(document.createTextNode(child.data));
+          continue;
+        }
+        if (child.nodeType !== Node.ELEMENT_NODE) continue;
+        if (--budget.elements < 0) return;
+        const tag = child.localName;
+        const svg = child.namespaceURI === svgNS;
+        if (svg ? !svgTags.has(tag) : child.namespaceURI !== htmlNS || !htmlTags.has(tag)) continue;
+        // Rebuild each element rather than adopting parsed nodes or serializing their innerHTML.
+        const node = document.createElementNS(svg ? svgNS : htmlNS, tag);
+        if (tag === 'input') {
+          const kind = child.getAttribute('type') ?? 'text';
+          if (!inputTypes.has(kind)) continue;
+          node.type = kind;
+        }
+        if (tag === 'button') node.type = 'button';
+        copyAttributes(child, node, tag, svg, budget);
+        const field = ['input', 'select', 'textarea'].includes(tag);
+        const name = child.getAttribute('name');
+        if (field) {
+          if (!valid(name) || fields.has(name) || fields.size >= 64 || (editable && !editable.has(name))) continue;
+          fields.set(name, node);
+          node.name = name;
+          node.setAttribute('autocomplete', 'off');
+          node.spellcheck = false;
+          if (tag !== 'select') node.maxLength = 2048;
+        }
+        if (field || tag === 'button') {
+          const id = child.getAttribute('data-action') ?? (field ? name : null);
+          if (valid(id) && (!permitted || permitted.has(id)) && (actions.has(id) || actions.size < 256)) {
+            node.dataset.action = id;
+            if (tag === 'button' && child.hasAttribute('data-value')) node.dataset.value = text(child.getAttribute('data-value'));
+            if (!actions.has(id)) actions.set(id, []);
+            actions.get(id).push(node);
+          } else if (!field) node.disabled = true;
+        }
+        copy(child, node, depth + 1);
+        if (field) {
+          const saved = Object.hasOwn(form, name) && typeof form[name] === 'string' ? text(form[name]) : null;
+          if (node.type === 'checkbox') {
+            if (saved !== null) node.checked = saved === 'true';
+          } else if (saved !== null && (tag !== 'select' || [...node.options].some(o => o.value === saved))) {
+            node.value = saved;
+          } else if (tag !== 'select') node.value = text(node.value);
+        }
+        parent.append(node);
+      }
+    }
+    const fragment = document.createDocumentFragment();
+    copy(template.content, fragment, 0);
+    return { fragment, fields, actions };
+  }
+
+  let revision = -1;
+  let page = '';
+  let fields = new Map();
+  let actions = new Map();
+  let editFrame = 0, editVersion = 0;
+  const changed = new Map();
+  function render(data) {
+    if (!data || data.type !== 'render' || !Number.isSafeInteger(data.revision) || data.revision <= revision ||
+        !fits(data.html, 131072) || !fits(data.styles ?? '', 196609) ||
+        (data.actions != null && (!Array.isArray(data.actions) || data.actions.length > 256)) ||
+        (data.inputs != null && (!Array.isArray(data.inputs) || data.inputs.length > 64))) return;
+
+    const next = build(data);
+    const surface = next.fragment.firstElementChild;
+    const pageKey = surface?.dataset.page ?? 'main';
+    const preserve = page === pageKey && revision !== -1;
+    const active = root.contains(document.activeElement) ? document.activeElement : null;
+    const selected = active?.selectionStart != null ? [active.selectionStart, active.selectionEnd, active.selectionDirection] : null;
+    const x = preserve ? scrollX : 0, y = preserve ? scrollY : 0;
+    const selector = '.lm-table,.lm-side,[data-scroll],textarea';
+    const offsets = preserve ? [...root.querySelectorAll(selector)].map(n => [n.scrollLeft, n.scrollTop]) : [];
+    if (preserve) {
+      const details = [...root.querySelectorAll('details')];
+      next.fragment.querySelectorAll('details').forEach((node, i) => {
+        const previous = details[i];
+        if (previous && previous.querySelector('summary')?.textContent === node.querySelector('summary')?.textContent) {
+          node.open = previous.open;
+        }
+      });
+    } else if (surface) surface.classList.add('lm-enter');
+
+    // A resize or polling response may arrive before the next input frame.
+    // Preserve only values changed since that request, never a previous page's form.
+    const acknowledged = Number.isSafeInteger(data.editVersion) ? data.editVersion : 0;
+    for (const [key, stamp] of changed) {
+      const from = fields.get(key), to = next.fields.get(key);
+      if (!preserve || stamp <= acknowledged || !from || !to || from.type !== to.type) {
+        changed.delete(key);
+        continue;
+      }
+      if (to.type === 'checkbox') to.checked = from.checked;
+      else if (to.type !== 'select-one' || [...to.options].some(o => o.value === from.value)) {
+        to.value = text(from.value);
+      }
+    }
+    if (editFrame) cancelAnimationFrame(editFrame);
+    editFrame = 0;
+    page = pageKey;
+    revision = data.revision;
+    fields = next.fields;
+    actions = next.actions;
+    document.documentElement.lang = ['zh-CN', 'zh-TW', 'en'].includes(data.locale) ? data.locale : 'en';
+    document.documentElement.dataset.theme = ['dark', 'oled'].includes(data.theme) ? data.theme : 'light';
+    document.documentElement.dataset.reduce = String(data.reducedMotion === true);
+    const sheet = css(data.styles ?? '');
+    if (styles.textContent !== sheet) styles.textContent = sheet;
+    root.replaceChildren(next.fragment);
+    if (preserve) {
+      root.querySelectorAll(selector).forEach((n, i) => {
+        if (offsets[i]) n.scrollTo({ left: offsets[i][0], top: offsets[i][1], behavior: 'instant' });
+      });
+      if (active) {
+        const focus = fields.get(active.name) ?? actions.get(active.dataset.action)?.find(n => n.dataset.value === active.dataset.value);
+        if (focus && !focus.disabled) {
+          focus.focus({ preventScroll: true });
+          if (selected && focus.selectionStart != null) focus.setSelectionRange(...selected);
+        }
+      }
+    }
+    window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    // Report defaults, script-cleared values and retained drafts for the next event.
+    if (fields.size) emit({ type: 'edit', form: form(), revision, editVersion });
+  }
+
+  function form() {
+    const entries = [];
+    for (const [name, field] of fields) {
+      entries.push([name, field.type === 'checkbox' ? String(field.checked) : text(field.value)]);
+    }
+    return Object.fromEntries(entries);
+  }
+  function action(node, value) {
+    const id = node.dataset.action;
+    if (!actions.get(id)?.includes(node) || node.matches(':disabled')) return;
+    if (editFrame) cancelAnimationFrame(editFrame);
+    editFrame = 0;
+    emit({ type: 'action', id, value, form: form(), revision, editVersion });
+  }
+  root.addEventListener('click', e => {
+    const node = e.target.closest('button');
+    if (!e.isTrusted || e.button !== 0 || !node) return;
+    e.preventDefault();
+    action(node, node.dataset.value ?? null);
+  });
+  root.addEventListener('input', e => {
+    const node = e.target;
+    if (!e.isTrusted || e.isComposing || fields.get(node.name) !== node || node.matches(':disabled')) return;
+    if (!['checkbox', 'range', 'select-one'].includes(node.type)) {
+      const trimmed = text(node.value);
+      if (trimmed !== node.value) node.value = trimmed;
+    }
+    changed.set(node.name, ++editVersion);
+    if (!editFrame) {
+      editFrame = requestAnimationFrame(() => {
+        editFrame = 0;
+        emit({ type: 'edit', form: form(), revision, editVersion });
+      });
+    }
+  });
+  root.addEventListener('change', e => {
+    const node = e.target;
+    if (!e.isTrusted || fields.get(node.name) !== node || !['checkbox', 'range', 'select-one'].includes(node.type)) return;
+    action(node, node.type === 'checkbox' ? node.checked : text(node.value));
+  });
+  root.addEventListener('keydown', e => {
+    const node = e.target;
+    if (!e.isTrusted || e.isComposing || e.repeat || e.key !== 'Enter' || fields.get(node.name) !== node) return;
+    if (!['text', 'number', 'search', 'tel'].includes(node.type) && !(node.type === 'textarea' && (e.ctrlKey || e.metaKey))) return;
+    e.preventDefault();
+    action(node, text(node.value));
+  });
+  document.addEventListener('dragover', e => e.preventDefault());
+  document.addEventListener('drop', e => e.preventDefault());
+  document.addEventListener('submit', e => e.preventDefault());
+  if (webview) webview.addEventListener('message', e => render(e.data));
+  else window.addEventListener('message', e => {
+    if (e.isTrusted && e.source === window.parent && e.origin === parentOrigin) render(e.data);
+  });
+  emit({ type: 'ready' });
+})();
+</script>
+</body>
+</html>

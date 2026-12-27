@@ -1,0 +1,832 @@
+[
+  {
+    "name": "curveKit.mix",
+    "signature": "curveKit.mix(from, to, t)",
+    "returns": "number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按进度 t 在两个数值间做线性插值，0 对应起点，1 对应终点。起止值的绝对值最多 100 万，t 可取 −100 至 100，超出 0 到 1 时会沿同一方向延伸。",
+      "依進度 t 在兩個數值間做線性插值，0 對應起點，1 對應終點。起訖值的絕對值最多 100 萬，t 可取 −100 至 100，超出 0 到 1 時會沿同一方向延伸。",
+      "Blend two numbers linearly, with t equal to 0 at the start and 1 at the end. Each endpoint has a maximum magnitude of 1,000,000, and t can range from −100 to 100 to extend the line beyond either endpoint."
+    ],
+    "example": "curveKit.mix(10, 50, 1.25)",
+    "params": [
+      {
+        "name": "from",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "起始值，范围为 ±1,000,000。",
+          "起始值，範圍為 ±1,000,000。",
+          "Starting value from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "to",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "结束值，范围为 ±1,000,000。",
+          "結束值，範圍為 ±1,000,000。",
+          "Ending value from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "t",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "进度，−100 到 100。取 0–1 在两端之间移动，超出时沿直线延伸。",
+          "進度，−100 到 100。取 0–1 在兩端之間移動，超出時沿直線延伸。",
+          "Progress from −100 to 100. Values outside 0–1 extend the line beyond the endpoints."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.stops",
+      "curveKit.spring",
+      "colorKit.mix"
+    ],
+    "result": [
+      "直接得到一个数值。示例返回 60，因为进度 1.25 比终点多走了全程的四分之一。",
+      "直接取得一個數值。範例傳回 60，因為進度 1.25 比終點多走了全程的四分之一。",
+      "Returns a number immediately. The example gives 60 because progress 1.25 extends a quarter of the full distance past the end."
+    ]
+  },
+  {
+    "name": "curveKit.stops",
+    "signature": "curveKit.stops(values)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "传入 2 至 256 个数值，得到一个接受 0 到 1 进度的函数，相邻数值之间各占相同时间。每个数值的绝对值最多 100 万，创建后修改原数组不会影响曲线。",
+      "傳入 2 至 256 個數值，取得一個接受 0 到 1 進度的函式，相鄰數值之間各占相同時間。每個數值的絕對值最多 100 萬，建立後修改原陣列不會影響曲線。",
+      "Create a function that moves through 2–256 values with equal time between adjacent stops as progress runs from 0 to 1. Values are copied and must have magnitudes at most 1,000,000."
+    ],
+    "example": "curveKit.stops([0, 40, 100])(0.75)",
+    "params": [
+      {
+        "name": "values",
+        "type": "readonly number[]",
+        "optional": false,
+        "description": [
+          "按时间排列的 2–256 个有限数值，单项绝对值不超过 1,000,000。",
+          "依時間排列的 2–256 個有限數值，單項絕對值不超過 1,000,000。",
+          "Provide 2–256 finite values in time order, each between −1,000,000 and 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.mix",
+      "curveKit.steps",
+      "scene.sample"
+    ],
+    "result": [
+      "返回插值函数。用 0–1 的进度调用，首尾分别得到数组的第一项和最后一项。示例在后半段的中点得到 70。",
+      "傳回內插函式。以 0–1 的進度呼叫，首尾分別取得陣列的第一項和最後一項。範例在後半段的中點得到 70。",
+      "Call the returned function with progress from 0 to 1. The endpoints give the first and last values. The example gives 70 halfway through the second segment."
+    ]
+  },
+  {
+    "name": "curveKit.cubicBezier",
+    "signature": "curveKit.cubicBezier(x1, y1, x2, y2)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用两个控制点创建与 CSS cubic-bezier 对应的缓动函数，传入 0 到 1 的时间进度即可得到动画进度。两个 x 值都在 0 到 1 之间，两个 y 值可取 −50 至 50，结果可能超出起止范围。",
+      "用兩個控制點建立對應 CSS cubic-bezier 的緩動函式，傳入 0 到 1 的時間進度即可取得動畫進度。兩個 x 值都介於 0 與 1 之間，兩個 y 值可取 −50 至 50，結果可能超出起訖範圍。",
+      "Build a CSS-style cubic Bézier easing function that converts elapsed progress from 0 to 1 into animation progress. Both x coordinates must be in 0–1, while y coordinates can range from −50 to 50 to allow overshoot."
+    ],
+    "example": "curveKit.cubicBezier(0.42, 0, 0.58, 1)(0.5)",
+    "params": [
+      {
+        "name": "x1",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "第一个控制点的时间位置，0–1。",
+          "第一個控制點的時間位置，0–1。",
+          "Time coordinate of the first control point, from 0 to 1."
+        ]
+      },
+      {
+        "name": "y1",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "第一个控制点的进度值，−50 到 50，影响起步变化。",
+          "第一個控制點的進度值，−50 到 50，影響起步變化。",
+          "Progress coordinate of the first control point, from −50 to 50. Shapes the start."
+        ]
+      },
+      {
+        "name": "x2",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "第二个控制点的时间位置，0–1。",
+          "第二個控制點的時間位置，0–1。",
+          "Time coordinate of the second control point, from 0 to 1."
+        ]
+      },
+      {
+        "name": "y2",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "第二个控制点的进度值，−50 到 50，影响收尾变化。",
+          "第二個控制點的進度值，−50 到 50，影響收尾變化。",
+          "Progress coordinate of the second control point, from −50 to 50. Shapes the finish."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.spring",
+      "curveKit.decay",
+      "curveKit.reverse",
+      "scene.sample"
+    ],
+    "result": [
+      "返回时间到进度的函数，起点为 0，终点为 1。若中途可能超出 0–1，请在 scene.sample 的绘制回调中用它计算位移。",
+      "傳回時間到進度的函式，起點為 0，終點為 1。若途中可能超出 0–1，請在 scene.sample 的繪製回呼中用它計算位移。",
+      "Returns a timing function that starts at 0 and ends at 1. If the curve can overshoot, use it to compute displacement inside the scene.sample drawing callback."
+    ]
+  },
+  {
+    "name": "curveKit.spring",
+    "signature": "curveKit.spring(cycles?, damping?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "生成弹簧曲线，输入进度从 0 到 1，途中可能越过目标，适合计算位移。振荡周期数可取 0.1 至 16，默认 1.5，阻尼可取 0 至 60，默认 6。",
+      "產生彈簧曲線，輸入進度從 0 到 1，途中可能越過目標，適合計算位移。振盪週期數可取 0.1 至 16，預設 1.5，阻尼可取 0 至 60，預設 6。",
+      "Create a spring curve for progress from 0 to 1 that can overshoot the target, useful for displacement. The cycle count ranges from 0.1 to 16 with a default of 1.5, and damping ranges from 0 to 60 with a default of 6."
+    ],
+    "example": "curveKit.spring(1.5, 6)(0.5)",
+    "params": [
+      {
+        "name": "cycles",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "全程的振荡周期数，0.1–16，默认 1.5。",
+          "全程的振盪週期數，0.1–16，預設為 1.5。",
+          "Oscillation cycles across the track, from 0.1 to 16. Defaults to 1.5."
+        ]
+      },
+      {
+        "name": "damping",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "阻尼强度，0–60，默认 6。值越大，振荡衰减越快。",
+          "阻尼強度，0–60，預設為 6。值越大，振盪衰減越快。",
+          "Damping from 0 to 60, default 6. Larger values settle the oscillation faster."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.bounce",
+      "curveKit.decay",
+      "curveKit.mix",
+      "scene.sample"
+    ],
+    "result": [
+      "返回在进度 0 和 1 处准确到达起点和终点的函数。可用返回值乘以目标位移，保留越过目标后回弹的效果。",
+      "傳回在進度 0 和 1 處準確抵達起點和終點的函式。可將傳回值乘上目標位移，保留越過目標後回彈的效果。",
+      "The returned function maps 0 to 0 and 1 to 1. Multiply its output by the target displacement to retain overshoot and rebound."
+    ]
+  },
+  {
+    "name": "curveKit.decay",
+    "signature": "curveKit.decay(rate?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "创建先快后慢的指数减速曲线，输入进度 0 和 1 分别对应起点和终点。rate 可取 0 至 60，默认 5，设为 0 时匀速前进。",
+      "建立先快後慢的指數減速曲線，輸入進度 0 和 1 分別對應起點和終點。rate 可取 0 至 60，預設 5，設為 0 時等速前進。",
+      "Create an exponential slowdown that maps progress 0 and 1 to the exact start and end. The rate ranges from 0 to 60 and defaults to 5, with zero producing constant speed."
+    ],
+    "example": "curveKit.decay(5)(0.5)",
+    "params": [
+      {
+        "name": "rate",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "减速强度，0–60，默认 5。0 表示匀速，值越大越早接近终点。",
+          "減速強度，0–60，預設為 5。0 代表等速，值越大越早接近終點。",
+          "Deceleration rate from 0 to 60, default 5. Zero is linear. Larger values approach the end sooner."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.reverse",
+      "curveKit.cubicBezier",
+      "scene.tween"
+    ],
+    "result": [
+      "返回把 0–1 时间映射为 0–1 进度的函数，可直接作为 scene.tween 的 easing。",
+      "傳回將 0–1 時間映射為 0–1 進度的函式，可直接作為 scene.tween 的 easing。",
+      "The returned function maps time from 0 to 1 into progress in the same range. Use it as easing in scene.tween."
+    ]
+  },
+  {
+    "name": "curveKit.bounce",
+    "signature": "curveKit.bounce(rebounds?, retention?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "创建下落后逐次减弱的弹跳曲线，输入进度为 0 到 1。反弹次数为 1 至 12 的整数，默认 3，每次保留的速度比例为 0.1 至 0.95，默认 0.5。",
+      "建立落下後逐次減弱的彈跳曲線，輸入進度為 0 到 1。反彈次數為 1 至 12 的整數，預設 3，每次保留的速度比例為 0.1 至 0.95，預設 0.5。",
+      "Model a drop followed by diminishing rebounds over progress 0–1. Choose 1–12 whole rebounds, defaulting to 3, and retain a fraction of speed between 0.1 and 0.95 after each bounce, defaulting to 0.5."
+    ],
+    "example": "curveKit.bounce(1, 0.5)(0.75)",
+    "params": [
+      {
+        "name": "rebounds",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "落地后的反弹次数，整数 1–12，默认 3。",
+          "落地後的反彈次數，整數 1–12，預設為 3。",
+          "Number of rebounds after impact, an integer from 1 to 12. Defaults to 3."
+        ]
+      },
+      {
+        "name": "retention",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每次反弹保留的速度比例，0.1–0.95，默认 0.5。",
+          "每次反彈保留的速度比例，0.1–0.95，預設為 0.5。",
+          "Fraction of speed retained per rebound, from 0.1 to 0.95. Defaults to 0.5."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.spring",
+      "curveKit.reverse",
+      "scene.sample"
+    ],
+    "result": [
+      "返回以 0–1 进度取样的函数。输出为 1 时物体接触落点，之后暂时变小表示弹起，最终停在 1。",
+      "傳回以 0–1 進度取樣的函式。輸出為 1 時物體接觸落點，之後短暫變小代表彈起，最終停在 1。",
+      "Call with progress from 0 to 1. A value of 1 marks contact. Lower values after contact show the rebound before settling at 1."
+    ]
+  },
+  {
+    "name": "curveKit.steps",
+    "signature": "curveKit.steps(n, side?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把 0 到 1 的进度分成 1 至 256 个等长台阶，适合逐帧切换图案。默认 end 在每段结束时跳到下一档，start 在每段开始时跳变。",
+      "將 0 到 1 的進度分成 1 至 256 個等長階段，適合逐格切換圖案。預設 end 在每段結束時跳到下一格，start 在每段開始時跳轉。",
+      "Divide progress from 0 to 1 into 1–256 equal steps for frame-by-frame changes. The default end setting jumps at the end of each interval, while start jumps at its beginning."
+    ],
+    "example": "curveKit.steps(4, \"end\")(0.62)",
+    "params": [
+      {
+        "name": "n",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "台阶数，整数 1–256。",
+          "階數，整數 1–256。",
+          "Number of equal steps, an integer from 1 to 256."
+        ]
+      },
+      {
+        "name": "side",
+        "type": "\"start\" | \"end\"",
+        "optional": true,
+        "description": [
+          "默认 end 在每段末尾跳变，start 在每段开头跳变。",
+          "預設 end 在每段結尾跳變，start 在每段開頭跳變。",
+          "Choose end (default) to jump at the end of each interval or start to jump at its beginning."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.stops",
+      "curveKit.mix",
+      "scene.sample"
+    ],
+    "result": [
+      "返回阶梯函数，输入为 0–1。起始值在 end 模式下为 0，在 start 模式下为 1 / n，两种模式最终都为 1。",
+      "傳回階梯函式，輸入為 0–1。起始值在 end 模式下為 0，在 start 模式下為 1 / n，兩種模式最終都為 1。",
+      "Call the step function with progress from 0 to 1. It starts at 0 for end and 1 / n for start. Both modes finish at 1."
+    ]
+  },
+  {
+    "name": "curveKit.reverse",
+    "signature": "curveKit.reverse(curve)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把已有或自定义曲线的加速与减速顺序反过来，计算结果为 1 − curve(1 − t)。输入进度为 0 到 1，自定义函数须返回绝对值不超过 100 万的有限数。",
+      "將既有或自訂曲線的加速與減速順序反過來，計算結果為 1 − curve(1 − t)。輸入進度為 0 到 1，自訂函式須傳回絕對值不超過 100 萬的有限數。",
+      "Reverse the timing of a built-in or custom curve by computing 1 − curve(1 − t). Progress must be in 0–1 and the supplied function must return a finite value with magnitude at most 1,000,000."
+    ],
+    "example": "curveKit.reverse(t => t * t)(0.5)",
+    "params": [
+      {
+        "name": "curve",
+        "type": "CurveKitEase",
+        "optional": false,
+        "description": [
+          "原曲线函数，接收 0–1 的进度，返回绝对值不超过 1,000,000 的有限数。",
+          "原曲線函式，接收 0–1 的進度，傳回絕對值不超過 1,000,000 的有限數值。",
+          "Original curve function receiving progress from 0 to 1. Return a finite number from −1,000,000 to 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.mirror",
+      "curveKit.chain",
+      "curveKit.decay"
+    ],
+    "result": [
+      "返回新函数。输入 0–1 的时间进度，原曲线的先慢后快会变为先快后慢，原函数可继续复用。",
+      "傳回新函式。輸入 0–1 的時間進度，原曲線的先慢後快會變為先快後慢，原函式仍可重複使用。",
+      "Call the new function with time from 0 to 1 to turn an ease-in into an ease-out or vice versa. The original remains available."
+    ]
+  },
+  {
+    "name": "curveKit.mirror",
+    "signature": "curveKit.mirror(curve)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "创建往返动效，前半程沿曲线从 0 走到 1，后半程原路返回 0。可传入自定义曲线，适合让提示轻轻亮起再淡出。",
+      "建立往返動效，前半段沿曲線從 0 走到 1，後半段沿原路回到 0。可傳入自訂曲線，適合讓提示輕輕亮起再淡出。",
+      "Run a curve forward from 0 to 1 in the first half of a track and retrace it in the second half. A custom curve can give a notification a gentle pulse."
+    ],
+    "example": "curveKit.mirror(t => t * t)(0.75)",
+    "params": [
+      {
+        "name": "curve",
+        "type": "CurveKitEase",
+        "optional": false,
+        "description": [
+          "原曲线函数，接收 0–1 的进度，返回绝对值不超过 1,000,000 的有限数。",
+          "原曲線函式，接收 0–1 的進度，傳回絕對值不超過 1,000,000 的有限數值。",
+          "Original curve function receiving progress from 0 to 1. Return a finite number from −1,000,000 to 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.reverse",
+      "curveKit.chain",
+      "curveKit.wave"
+    ],
+    "result": [
+      "返回往返函数。输入 0 和 1 都会得到 curve(0)，输入 0.5 得到 curve(1)，适合做一次呼吸动效。",
+      "傳回往返函式。輸入 0 和 1 都會得到 curve(0)，輸入 0.5 得到 curve(1)，適合製作一次呼吸動效。",
+      "The round trip returns curve(0) at both ends and curve(1) at time 0.5. Use it for a single pulse."
+    ]
+  },
+  {
+    "name": "curveKit.chain",
+    "signature": "curveKit.chain(first, second, split?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把两条缓动曲线首尾相接，split 同时指定第一段占用的时间与进度比例，范围 0.001 至 0.999，默认 0.5。要让衔接处连续，请让第一条曲线在 1 处返回 1，第二条在 0 处返回 0。",
+      "將兩條緩動曲線首尾相接，split 同時指定第一段占用的時間與進度比例，範圍 0.001 至 0.999，預設 0.5。若要讓銜接處連續，請讓第一條曲線在 1 時傳回 1，第二條在 0 時傳回 0。",
+      "Join two easing functions at a shared fraction of time and progress given by split, from 0.001 to 0.999 and defaulting to 0.5. For a continuous join, the first curve should end at 1 and the second should start at 0."
+    ],
+    "example": "curveKit.chain(t => t * t, t => 1 - (1 - t) ** 2, 0.4)(0.7)",
+    "params": [
+      {
+        "name": "first",
+        "type": "CurveKitEase",
+        "optional": false,
+        "description": [
+          "第一段曲线函数，接收 0–1 的进度，返回绝对值不超过 1,000,000 的有限数。",
+          "第一段曲線函式，接收 0–1 的進度，傳回絕對值不超過 1,000,000 的有限數值。",
+          "First curve function receiving progress from 0 to 1. Return a finite number from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "second",
+        "type": "CurveKitEase",
+        "optional": false,
+        "description": [
+          "第二段曲线函数，接收 0–1 的进度，返回绝对值不超过 1,000,000 的有限数。",
+          "第二段曲線函式，接收 0–1 的進度，傳回絕對值不超過 1,000,000 的有限數值。",
+          "Second curve function receiving progress from 0 to 1. Return a finite number from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "split",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "两段之间的分界点，0.001–0.999，默认 0.5，同时分配时间和进度。",
+          "兩段之間的分界點，0.001–0.999，預設為 0.5，同時分配時間與進度。",
+          "Time and progress fraction given to the first segment, from 0.001 to 0.999. Defaults to 0.5."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.reverse",
+      "curveKit.mirror",
+      "curveKit.cubicBezier"
+    ],
+    "result": [
+      "返回接受 0–1 进度的组合函数。从 split 开始取第二段的值，传入的两条曲线均可单独复用。",
+      "傳回接受 0–1 進度的組合函式。從 split 開始取第二段的值，傳入的兩條曲線仍可單獨使用。",
+      "Returns a function of progress from 0 to 1. The second curve takes over at split, and both original curves remain reusable."
+    ]
+  },
+  {
+    "name": "curveKit.wave",
+    "signature": "curveKit.wave(cycles?, phase?)",
+    "returns": "(t: number) => number",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在进度 0 到 1 之间生成正弦波，输出范围为 −1 至 1，可乘以振幅控制摆动距离。周期数可取 −64 至 64，默认 1，相位用角度表示，默认 0，绝对值最多 100 万。",
+      "在進度 0 到 1 之間產生正弦波，輸出範圍為 −1 至 1，可乘以振幅控制擺動距離。週期數可取 −64 至 64，預設 1，相位用角度表示，預設 0，絕對值最多 100 萬。",
+      "Generate a sine wave ranging from −1 to 1 over progress 0–1, then multiply by an amplitude to control travel. Cycles range from −64 to 64 with a default of 1, and phase is in degrees with a default of 0 and maximum magnitude of 1,000,000."
+    ],
+    "example": "curveKit.wave(2, 90)(0.25)",
+    "params": [
+      {
+        "name": "cycles",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "全程的周期数，−64 到 64，默认 1。负数反向，0 保持初始值。",
+          "全程的週期數，−64 到 64，預設為 1。負數反向，0 保持初始值。",
+          "Cycles over the track, from −64 to 64. Defaults to 1. Negative values reverse direction and zero holds the initial value."
+        ]
+      },
+      {
+        "name": "phase",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "初始相位角，单位为度，范围为 ±1,000,000°，默认 0°。",
+          "初始相位角，以度為單位，範圍為 ±1,000,000°，預設為 0°。",
+          "Initial phase in degrees from −1,000,000 to 1,000,000. Defaults to 0°."
+        ]
+      }
+    ],
+    "errors": [
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.mirror",
+      "curveKit.orbit",
+      "scene.sample"
+    ],
+    "result": [
+      "返回波形函数，输入 0–1 时输出为 −1 到 1。若用于不透明度，可先用 (值 + 1) / 2 转到 0–1。",
+      "傳回波形函式，輸入 0–1 時輸出為 −1 到 1。若用於不透明度，可先以 (值 + 1) / 2 轉為 0–1。",
+      "The function maps progress from 0 to 1 to values between −1 and 1. For opacity, use (value + 1) / 2."
+    ]
+  },
+  {
+    "name": "curveKit.orbit",
+    "signature": "curveKit.orbit(center, rx, ry?, degrees?, start?)",
+    "returns": "(t: number) => { x: number, y: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "给定圆心和半径，按 0 到 1 的进度返回圆或椭圆上的坐标，ry 默认等于 rx。半径可取 0 至 100 万，默认从右侧 0° 开始顺时针转 360°，总转角范围为 −23,040° 至 23,040°。",
+      "給定圓心和半徑，依 0 到 1 的進度傳回圓或橢圓上的座標，ry 預設等於 rx。半徑可取 0 至 100 萬，預設從右側 0° 開始順時針轉 360°，總轉角範圍為 −23,040° 至 23,040°。",
+      "Create a circular or elliptical path for progress 0–1, with ry defaulting to rx and radii from 0 to 1,000,000. It starts on the right at 0° and turns clockwise by 360° on screen by default, with total rotation from −23,040° to 23,040°."
+    ],
+    "example": "curveKit.orbit({ x: 120, y: 80 }, 40, 20)(0.25)",
+    "params": [
+      {
+        "name": "center",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "轨道中心 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "軌道中心 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Orbit center as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "rx",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "水平半径，0–1,000,000，与中心坐标使用相同单位。",
+          "水平半徑，0–1,000,000，與中心座標使用相同單位。",
+          "Horizontal radius from 0 to 1,000,000 in the same units as the center."
+        ]
+      },
+      {
+        "name": "ry",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "垂直半径，0–1,000,000，默认等于 rx，形成圆形。",
+          "垂直半徑，0–1,000,000，預設等於 rx，形成圓形。",
+          "Vertical radius from 0 to 1,000,000. Defaults to rx for a circle."
+        ]
+      },
+      {
+        "name": "degrees",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "总转角，−23,040° 到 23,040°，默认 360°。屏幕坐标中正值顺时针。",
+          "總轉角，−23,040° 到 23,040°，預設為 360°。螢幕座標中正值為順時針。",
+          "Total sweep from −23,040° to 23,040°. Defaults to 360°. Positive angles run clockwise in screen coordinates."
+        ]
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "起始角，范围为 ±1,000,000°。默认 0° 从中心右侧开始。",
+          "起始角，範圍為 ±1,000,000°。預設 0° 從中心右側開始。",
+          "Starting angle from −1,000,000° to 1,000,000°. Defaults to 0° on the right."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.offset",
+      "curveKit.wave",
+      "curveKit.polyline"
+    ],
+    "result": [
+      "返回绝对坐标路径，按进度取出 {x, y}。角度匀速变化时，椭圆上的移动速度会变化。",
+      "傳回絕對座標路徑，依進度取得 {x, y}。角度等速變化時，橢圓上的移動速度會改變。",
+      "Call the path to get absolute {x, y} coordinates. Equal angular steps on an ellipse can cover different distances."
+    ]
+  },
+  {
+    "name": "curveKit.quadratic",
+    "signature": "curveKit.quadratic(from, control, to)",
+    "returns": "(t: number) => { x: number, y: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用起点、一个控制点和终点创建二次贝塞尔路径，传入 0 到 1 的进度得到平面坐标。每个输入坐标分量的绝对值最多 100 万，控制点决定弯曲方向，路径未必经过它。",
+      "用起點、一個控制點和終點建立二次貝茲路徑，傳入 0 到 1 的進度取得平面座標。每個輸入座標分量的絕對值最多 100 萬，控制點決定彎曲方向，路徑未必經過它。",
+      "Create a quadratic Bézier path from a start, one control point and an end, then sample a position from 0 to 1. Each input coordinate has a maximum magnitude of 1,000,000, and the control point bends the path without requiring it to pass through that point."
+    ],
+    "example": "curveKit.quadratic({ x: 0, y: 0 }, { x: 5, y: 10 }, { x: 10, y: 0 })(0.5)",
+    "params": [
+      {
+        "name": "from",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "路径起点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "路徑起點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Path start as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "control",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "决定弯曲方向的控制点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "決定彎曲方向的控制點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Control point that sets the bend as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "to",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "路径终点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "路徑終點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Path end as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.cubic",
+      "curveKit.offset",
+      "curveKit.polyline"
+    ],
+    "result": [
+      "返回以 0–1 进度取样的 {x, y} 路径。示例在进度 0.5 时得到点 (5, 5)。",
+      "傳回以 0–1 進度取樣的 {x, y} 路徑。範例在進度 0.5 時取得點 (5, 5)。",
+      "Call with progress from 0 to 1 for an {x, y} point. At 0.5 the example reaches (5, 5)."
+    ]
+  },
+  {
+    "name": "curveKit.cubic",
+    "signature": "curveKit.cubic(from, c1, c2, to)",
+    "returns": "(t: number) => { x: number, y: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "用两个控制点分别调整离开起点和进入终点的方向，得到三次贝塞尔路径。输入坐标分量的绝对值最多 100 万，传入 0 到 1 的进度返回位置，等时间采样的点间距可能不同。",
+      "用兩個控制點分別調整離開起點和進入終點的方向，取得三次貝茲路徑。輸入座標分量的絕對值最多 100 萬，傳入 0 到 1 的進度會傳回位置，等時間取樣的點間距可能不同。",
+      "Build a cubic Bézier path with two control points shaping departure and arrival directions. Input coordinates have a maximum magnitude of 1,000,000, and equal increments of progress from 0 to 1 can cover different distances."
+    ],
+    "example": "curveKit.cubic({ x: 0, y: 0 }, { x: 0, y: 20 }, { x: 20, y: 20 }, { x: 20, y: 0 })(0.5)",
+    "params": [
+      {
+        "name": "from",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "路径起点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "路徑起點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Path start as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "c1",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "控制起步方向的第一个点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "控制起步方向的第一個點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "First control point for departure as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "c2",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "控制收尾方向的第二个点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "控制收尾方向的第二個點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Second control point for arrival as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      },
+      {
+        "name": "to",
+        "type": "CurveKitPoint",
+        "optional": false,
+        "description": [
+          "路径终点 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "路徑終點 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Path end as {x, y}. Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.quadratic",
+      "curveKit.offset",
+      "curveKit.polyline"
+    ],
+    "result": [
+      "返回绝对坐标路径。用 0–1 的进度取出 {x, y}，或先用 offset 转成图层位移。",
+      "傳回絕對座標路徑。以 0–1 的進度取得 {x, y}，或先用 offset 轉為圖層位移。",
+      "Call with progress from 0 to 1 to get absolute {x, y} coordinates. Use offset to convert this path to layer displacement."
+    ]
+  },
+  {
+    "name": "curveKit.polyline",
+    "signature": "curveKit.polyline(points)",
+    "returns": "(t: number) => { x: number, y: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "按路径长度在 2 至 256 个点之间匀速移动，输入进度为 0 到 1。相邻重复点会被跳过，所有点都相同时位置保持不变。",
+      "依路徑長度在 2 至 256 個點之間等速移動，輸入進度為 0 到 1。相鄰重複點會略過，所有點皆相同時位置維持不變。",
+      "Move at constant speed along a polyline of 2–256 points as progress goes from 0 to 1. Adjacent duplicates are skipped, and a path of identical points stays still."
+    ],
+    "example": "curveKit.polyline([{ x: 0, y: 0 }, { x: 3, y: 0 }, { x: 3, y: 4 }])(0.5)",
+    "params": [
+      {
+        "name": "points",
+        "type": "readonly CurveKitPoint[]",
+        "optional": false,
+        "description": [
+          "按行进顺序提供 2–256 个 {x, y}，每个坐标的绝对值不超过 1,000,000。",
+          "依行進順序提供 2–256 個 {x, y}，每個座標的絕對值不超過 1,000,000。",
+          "Provide 2–256 points in travel order, each with x and y between −1,000,000 and 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.offset",
+      "curveKit.quadratic",
+      "curveKit.cubic",
+      "scene.polyline"
+    ],
+    "result": [
+      "返回按总路程比例定位的函数。输入 0.5 得到走完一半路程时的 {x, y}，该点可能位于两顶点之间。",
+      "傳回以總路程比例定位的函式。輸入 0.5 取得走完一半路程時的 {x, y}，該點可能位於兩個頂點之間。",
+      "The function samples by fraction of total distance. At 0.5 it returns the halfway {x, y} point, which may lie between vertices."
+    ]
+  },
+  {
+    "name": "curveKit.offset",
+    "signature": "curveKit.offset(path, anchor?)",
+    "returns": "(t: number) => { dx: number, dy: number }",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "把绝对位置路径转换为相对锚点的位移函数，省略锚点时以路径起点为基准。可以把结果交给 scene.sample，使用时请让水平位移绝对值不超过 1,920，垂直位移绝对值不超过 1,200。",
+      "將絕對位置路徑轉為相對錨點的位移函式，省略錨點時以路徑起點為基準。可將結果交給 scene.sample，使用時請讓水平位移絕對值不超過 1,920，垂直位移絕對值不超過 1,200。",
+      "Convert an absolute path into offsets from an anchor, defaulting to the path’s initial point. When passing the result to scene.sample, keep the horizontal displacement within ±1,920 and vertical displacement within ±1,200."
+    ],
+    "example": "curveKit.offset(t => ({ x: 120 + 40 * t, y: 80 - 20 * t }))(0.5)",
+    "params": [
+      {
+        "name": "path",
+        "type": "CurveKitPath",
+        "optional": false,
+        "description": [
+          "路径函数，接收 0–1 进度并返回 {x, y}，每个坐标的绝对值不超过 1,000,000。",
+          "路徑函式，接收 0–1 進度並傳回 {x, y}，每個座標的絕對值不超過 1,000,000。",
+          "Path function receiving progress from 0 to 1 and returning {x, y}, with each coordinate between −1,000,000 and 1,000,000."
+        ]
+      },
+      {
+        "name": "anchor",
+        "type": "CurveKitPoint",
+        "optional": true,
+        "description": [
+          "位移基准，默认为 path(0) 的坐标 {x, y}，两个坐标的绝对值均不超过 1,000,000。",
+          "位移基準，預設為 path(0) 的座標 {x, y}，兩個座標的絕對值均不超過 1,000,000。",
+          "Anchor {x, y} defaults to path(0). Each coordinate ranges from −1,000,000 to 1,000,000."
+        ]
+      }
+    ],
+    "errors": [
+      "TypeError",
+      "RangeError"
+    ],
+    "related": [
+      "curveKit.orbit",
+      "curveKit.cubic",
+      "curveKit.polyline",
+      "scene.sample"
+    ],
+    "result": [
+      "返回接收 0–1 进度的位移函数。每次取样得到相对锚点的 {dx, dy}，默认起始位移为零。",
+      "傳回接收 0–1 進度的位移函式。每次取樣得到相對錨點的 {dx, dy}，預設起始位移為零。",
+      "Call the function with progress from 0 to 1 for {dx, dy} relative to the anchor. With the default anchor, displacement starts at zero."
+    ]
+  }
+]

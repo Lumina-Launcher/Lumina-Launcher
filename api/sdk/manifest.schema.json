@@ -1,0 +1,140 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Lumina Extension API 1 · lumina.json",
+  "description": "Source manifest. The Lumina CLI checks addresses, source syntax and package size. Put local PNGs in assets/ and omit the assets field here. The CLI adds it only to the packed file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["api", "id", "version", "author", "name", "permissions"],
+  "properties": {
+    "api": { "const": 1 },
+    "id": {
+      "description": "Choose a stable, unique ID. Keep it across updates.",
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 64,
+      "pattern": "^(?!lumina[.-]|org\\.lumina\\.|(?:con|prn|aux|nul|com[1-9]|lpt[1-9])\\.)[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+$",
+      "examples": ["studio.garden"]
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(?:0|[1-9]\\d{0,3})(?:\\.(?:0|[1-9]\\d{0,3})){2}$",
+      "examples": ["0.1.0"]
+    },
+    "author": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 60 }] },
+    "name": {
+      "description": "A short navigation label, shared or translated into all three languages.",
+      "oneOf": [
+        { "$ref": "#/definitions/name" },
+        {
+          "allOf": [
+            { "$ref": "#/definitions/translations" },
+            { "additionalProperties": { "$ref": "#/definitions/name" } }
+          ]
+        }
+      ]
+    },
+    "description": {
+      "oneOf": [
+        { "$ref": "#/definitions/description" },
+        {
+          "allOf": [
+            { "$ref": "#/definitions/translations" },
+            { "additionalProperties": { "$ref": "#/definitions/description" } }
+          ]
+        }
+      ]
+    },
+    "support": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 160 }] },
+    "license": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 80 }] },
+    "permissions": {
+      "description": "Request only the permissions needed. An empty array is valid. Include style.css with ui.webview2. Local assets/*.png require ui.scene, with at most 16 PNGs, 262144 Base64 characters and 2097152 pixels in total.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "storage", "instances.read", "content.read", "blueprints.read", "network",
+          "servers.status", "game.launch", "game.join", "clipboard.write", "files.export", "appearance",
+          "ui.webview2", "ui.scene", "tasks.read", "settings.read", "instances.select", "catalog.read", "tasks.cancel", "settings.write"
+        ]
+      }
+    },
+    "origins": {
+      "description": "Only with network. Exact public HTTPS origins without paths, trailing slashes or an explicit default port. CurseForge origins are reserved.",
+      "type": "array",
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 267,
+        "not": { "pattern": "^https://(?:[a-z0-9.-]+\\.)?curseforge\\.com(?::[0-9]+)?$" },
+        "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!(?:local|localhost|invalid|internal|arpa|home|onion|lan|corp|test)(?::|$))(?:[a-z]{2,63}|xn--[a-z0-9-]+)(?::(?!443$)(?:[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$",
+        "examples": ["https://api.example.com"]
+      }
+    },
+    "servers": {
+      "description": "Only with servers.status or game.join. Use public host names, IPv4 or bracketed IPv6. Port defaults to 25565.",
+      "type": "array",
+      "maxItems": 16,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 259,
+        "pattern": "^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?!(?:local|localhost|invalid|internal|arpa|home|onion|lan|corp|test)(?::|$))(?:[a-z]{2,63}|xn--[a-z0-9-]+)|(?:\\d{1,3}\\.){3}\\d{1,3}|\\[[a-f0-9:]+\\])(?::(?:[1-9]\\d{0,3}|[1-5]\\d{4}|6[0-4]\\d{3}|65[0-4]\\d{2}|655[0-2]\\d|6553[0-5]))?$",
+        "examples": ["play.example.com:25565"]
+      }
+    },
+    "refreshMs": {
+      "description": "Page refresh interval in milliseconds. Omit for manual refresh.",
+      "type": "integer",
+      "minimum": 3000,
+      "maximum": 3600000
+    },
+    "appearance": {
+      "description": "Launcher appearance options. Requires appearance permission. Supply both accent colors together.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "accentLight": { "$ref": "#/definitions/color" },
+        "accentDark": { "$ref": "#/definitions/color" },
+        "radius": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "motionScale": { "type": "number", "minimum": 0, "maximum": 2 },
+        "railSide": { "enum": ["left", "right"] },
+        "homeAlign": { "enum": ["left", "center", "right"] }
+      },
+      "dependencies": { "accentLight": ["accentDark"], "accentDark": ["accentLight"] }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "network" } } } },
+      "then": { "required": ["origins"], "properties": { "origins": { "minItems": 1 } } },
+      "else": { "properties": { "origins": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "enum": ["servers.status", "game.join"] } } } },
+      "then": { "required": ["servers"], "properties": { "servers": { "minItems": 1 } } },
+      "else": { "properties": { "servers": { "maxItems": 0 } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "appearance" } } } },
+      "then": { "required": ["appearance"] },
+      "else": { "not": { "required": ["appearance"] } }
+    }
+  ],
+  "definitions": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^(?!\\s)(?![\\s\\S]*\\s$)[^\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069]+$"
+    },
+    "translations": {
+      "type": "object",
+      "required": ["en", "zh-CN", "zh-TW"],
+      "propertyNames": { "enum": ["en", "zh-CN", "zh-TW"] }
+    },
+    "name": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 32 }] },
+    "description": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 240 }] },
+    "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" }
+  }
+}
