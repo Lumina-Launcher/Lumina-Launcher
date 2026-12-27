@@ -1,297 +1,118 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lumina Launcher · Minecraft: Java Edition for Windows</title>
-  <meta name="description" content="Lumina is a lightweight Minecraft: Java Edition launcher written in Rust. Explore instance management, mod downloads and Create schematic rendering in the Windows 11 invite-only build.">
-  <meta name="theme-color" content="#fbf9f5">
-  <meta property="og:title" content="Lumina Launcher">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#151517">
+  <title>Lumina · Minecraft Java 版启动器</title>
+  <meta name="description" content="免费的 Windows 启动器。管理 Minecraft Java 版、模组和整合包，按需安装官方扩展或开发社区插件。">
+  <meta property="og:title" content="Lumina · Minecraft: Java Edition Launcher">
+  <meta property="og:description" content="一切皆插件 · 官方扩展、光追演示与社区插件 API">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Manage Minecraft: Java Edition instances and mods, inspect Create schematics and compare rendered views. Invite-only testing.">
-  <meta property="og:image" content="https://lumina-launcher.github.io/Lumina-Launcher/assets/brand/cover.png">
+  <meta property="og:image" content="https://lumina-launcher.github.io/Lumina-Launcher/assets/brand/cover.png?v=wordmark">
   <meta property="og:url" content="https://lumina-launcher.github.io/Lumina-Launcher/">
+  <link rel="icon" href="assets/brand/lumina.png">
   <link rel="canonical" href="https://lumina-launcher.github.io/Lumina-Launcher/">
-  <link rel="icon" href="assets/brand/lumina.png" type="image/png">
-  <link rel="preload" href="assets/demo/scenes/instances.json?v=ac3fc98239" as="fetch" crossorigin>
-  <link rel="preload" href="assets/demo/art/launcher.webp" as="image">
-  <link rel="stylesheet" href="assets/site.css?v=23e4685534">
-  <script src="assets/demo/player.js?v=ac3fc98239" defer></script>
-  <script src="assets/site.js?v=fd8ed86b74" defer></script>
+  <link rel="stylesheet" href="assets/site.css?v=night1">
+  <script defer src="assets/site.js?v=night1"></script>
 </head>
 <body id="top">
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="up-right" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
-    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
-    <symbol id="play-icon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
-    <symbol id="pause-icon" viewBox="0 0 24 24"><path stroke-width="4" d="M7.5 5v14m9-14v14"/></symbol>
-    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></symbol>
-    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
-    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></symbol>
-    <symbol id="black" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="5" fill="currentColor" stroke="none"/></symbol>
-    <symbol id="win" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M2 2h9v9H2zm11 0h9v9h-9zM2 13h9v9H2zm11 0h9v9h-9z"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
-    <symbol id="stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5Zm0 5 10 5 10-5M2 17l10 5 10-5"/></symbol>
-    <symbol id="world" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
-    <symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/></symbol>
-    <symbol id="check" viewBox="0 0 24 24"><path stroke-width="2.5" d="m5 12 5 5L19 7"/></symbol>
-    <symbol id="again" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2.4 7M3 4v7h7"/></symbol>
-  </svg>
-  <a class="skip" href="#main" data-zh="跳至正文">Skip to content</a>
-  <header class="mast">
-    <div class="wrap mast-inner">
-      <a href="#top" class="brand"><img src="assets/brand/lumina.png" alt="" width="34" height="34">Lumina</a>
-      <nav aria-label="On this page" data-label="页面导航">
-        <a href="#measurements" data-zh="性能">Stats</a>
-        <a href="#screenshots" data-zh="界面">Tour</a>
-        <a href="#extensions" data-zh="扩展">Extensions</a>
-        <a href="studio.html" data-page data-zh="渲染">Render</a>
-        <a href="api/" data-page>API</a>
-        <a href="#sign-in" data-zh="状态">Status</a>
-      </nav>
-      <div class="preferences js-only">
-        <div class="themes" role="group" aria-label="Page theme" data-label="网页主题">
-          <button type="button" data-mode="light" aria-label="Light" data-label="浅色" aria-pressed="true"><svg class="ico"><use href="#sun"/></svg></button>
-          <button type="button" data-mode="dark" aria-label="Dark" data-label="深色" aria-pressed="false"><svg class="ico"><use href="#moon"/></svg></button>
-          <button type="button" data-mode="oled" aria-label="OLED Black" data-label="OLED 纯黑" aria-pressed="false"><svg class="ico"><use href="#black"/></svg></button>
-        </div>
-        <button id="language"><svg class="ico"><use href="#world"/></svg><span lang="zh-CN">中文</span></button>
-      </div>
+  <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
+  <header class="wrap">
+    <a href="#top" aria-label="Lumina"><img src="assets/brand/lumina.png" alt="" width="34" height="34"></a>
+    <nav aria-label="导航" data-label="Navigation">
+      <a href="#extensions" data-en="Extensions">官方扩展</a>
+      <a href="#community" data-en="Community">社区插件</a>
+      <a href="api/?lang=zh-CN#start" data-api data-en="API docs ↗">API 文档 ↗</a>
+    </nav>
+    <div class="tools">
+      <a class="git" href="https://github.com/Lumina-Launcher/Lumina-Launcher">GitHub ↗</a>
+      <button id="language" hidden type="button" lang="en">English</button>
     </div>
   </header>
   <main id="main">
-    <section class="intro wrap" aria-labelledby="name">
-      <div class="intro-copy">
-        <p class="platform"><svg class="ico" aria-hidden="true"><use href="#win"/></svg> Windows 11 x64 <i></i> <span data-zh="Minecraft Java 版">Minecraft: Java Edition</span></p>
-        <h1 id="name">Lumina<svg class="spark" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M24 0C27 17 30 21 48 24C31 27 27 31 24 48C21 31 17 27 0 24C17 21 21 17 24 0Z"/></svg></h1>
-        <p class="lead" data-zh="分开管理游戏实例、模组与整合包。&#10;装上蓝图扩展，还能直接预览和渲染作品。">Manage instances, mods and modpacks in a lightweight Rust launcher. Add Blueprints to preview and render your builds.</p>
-        <div class="actions">
-          <a class="button primary" href="#screenshots"><span data-zh="查看演示">Explore Lumina</span><svg class="ico" aria-hidden="true"><use href="#down"/></svg></a>
-          <a class="button secondary" href="https://github.com/Lumina-Launcher/Lumina-Launcher">GitHub <svg class="ico" aria-hidden="true"><use href="#up-right"/></svg></a>
-        </div>
-      </div>
-      <figure class="window hero-clip" id="instances" data-clip="instances">
-          <button type="button" class="preview stage" aria-label="View Lumina on Windows with two installed instances" data-label="查看Lumina 主窗口中的两套游戏实例" data-view>
-            <canvas id="intro-demo" class="demo" width="8" height="5" aria-hidden="true"></canvas>
-            <span class="timeline" aria-hidden="true"><span></span></span>
-            <noscript><img fetchpriority="high" src="assets/screenshots/instances.webp?v=fc11108e64" width="1200" height="750" alt="Lumina on Windows with two installed instances" data-alt="Lumina 主窗口中的两套游戏实例" draggable="false"></noscript>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="Lumina · 启动">Lumina · Play</span>
-            <button class="play js-only" id="intro-play" aria-label="Play"><svg class="ico" aria-hidden="true"><use href="#play-icon"/></svg></button>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Lumina · Play" data-label="放大 · Lumina · 启动"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-    </section>
-    <section class="wrap numbers" id="measurements" aria-label="Performance" data-label="性能">
-      <dl class="highlights">
-        <div><dt data-zh="全新配置 · 空闲内存">Idle · clean profile</dt><dd>32.63<span>MiB</span></dd></div>
-        <div><dt data-zh="启动至输入就绪">Time to input idle</dt><dd>62<span>ms</span></dd></div>
-        <div><dt data-zh="扫描 5 套 Java · 早期测试">Java scan · earlier test</dt><dd>112<span>ms</span></dd></div>
-        <div><dt data-zh="主程序大小">Executable size</dt><dd>22.23<span>MiB</span></dd></div>
-      </dl>
-      <div class="performance">
-        <div class="footprint">
-          <div class="row"><h2 data-zh="内存占用 · 早期版本">Memory · earlier build</h2><span class="unit">MiB</span></div>
-          <dl class="comparison">
-            <div style="--amount:65.88%"><dt data-zh="首页">Home</dt><dd>32.9</dd></div>
-            <div style="--amount:79.52%"><dt data-zh="浏览 224 个模组">Browsing 224 mods</dt><dd>39.8</dd></div>
-            <div style="--amount:83.47%"><dt data-zh="本地分片下载">Local segmented download</dt><dd>41.7</dd></div>
-            <div style="--amount:92.40%"><dt data-zh="启用插件预览 Sable 结构">Sable preview with plugin</dt><dd>46.2</dd></div>
-          </dl>
-        </div>
-        <div class="transfer">
-          <div class="row">
-            <h2 data-zh="分片下载 · 早期限速测试">Segmented download · earlier test</h2>
-            <button type="button" id="replay" class="icon-link js-only" aria-label="Replay the recorded segment timings" data-label="重放实测分片进度"><svg class="ico" aria-hidden="true"><use href="#again"/></svg></button>
-          </div>
-          <div class="rates">
-            <div><span class="parallel" data-zh="16 路并行">16 streams</span><strong>135.4</strong> <span>MiB/s</span></div>
-            <div><span data-zh="单流">Single stream</span> <b>8.1 MiB/s</b></div>
-          </div>
-          <div class="segments" aria-hidden="true" data-schedule="246,246,246,246,247,247,245,246,246,246,246,246,246,246,246,247,497,497,497,497,497,497,496,496,496,497,497,497,496,496,496,496,699,699,699,699,699,700,700,700,701,699,701,699,700,700,700,700,945,945,945,945,945,945,945,945,945,945,945,945,945,945,946,946"></div>
-          <p data-zh="128 MiB 文件 · 64 个分片 · 单连接限速">128 MiB · 64 segments · per-connection limit</p>
-          <div class="observation">
-            <span data-zh="实际下载">Reported online</span>
-            <strong>≈ 33 MB/s</strong>
-            <span><span data-zh="内存">RAM</span> <strong>≈ 88 MB</strong></span>
-          </div>
-        </div>
-      </div>
-      <div class="test-link">
-        <p data-zh="空闲内存和启动时间来自同一次本机测试。分片下载在本机模拟单连接限速，实际网速因线路而异。">Idle memory and startup time come from one local run. The earlier download test capped each connection locally. Internet speeds vary.</p>
-        <a class="text-link" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/benchmarks.md" data-notes><span data-zh="测试条件与原始数据">Method and raw data</span><svg class="ico" aria-hidden="true"><use href="#up-right"/></svg></a>
-      </div>
+    <section class="intro wrap" aria-labelledby="title">
+      <h1 id="title"><img src="assets/brand/banner.svg" alt="Lumina" width="1280" height="216"></h1>
+      <p data-en="A free Minecraft: Java Edition launcher for Windows.">免费的 Minecraft Java 版启动器，适用于 Windows。</p>
+      <div id="sign-in"><i></i><span data-en="Invite-only testing · Public downloads are closed">邀请测试中，暂未开放下载</span></div>
     </section>
 
-    <section class="showroom separator" id="screenshots" aria-labelledby="interface-title">
-      <div class="wrap showcase" id="content">
-        <div class="catalog">
-          <h2 id="interface-title" data-zh="启动器界面">The launcher</h2>
-          <div class="tools" aria-labelledby="interface-title">
-            <a href="#get-mods" data-open="get-mods"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM11 4v16M6 8h2m-2 4h2m-2 4h2m6-8h4m-4 4h4m-4 4h4"/></svg><span data-zh="模组管理与下载">Modrinth split view</span></a>
-            <a href="#new-instance" data-open="new-instance"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4M4 15v5h16v-5"/></svg><span data-zh="游戏安装">Game installation</span></a>
-            <a href="#runtime" data-open="runtime"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h6v6H9zM8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3"/></svg><span data-zh="Java 与内存">Java and memory</span></a>
-            <a href="#instance-files" data-open="instance-files"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h6l2-3h9v5M3 7v13h17v-7M8 12h13m-3-3 3 3-3 3"/></svg><span data-zh="整合包导出">Modpack export</span></a>
-            <a href="#mod-list" data-open="mod-list"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h3v3H4zM4 11h3v3H4zM4 17h3v3H4zM11 6h9m-9 6h9m-9 6h9"/></svg><span data-zh="模组列表">Installed mods</span></a>
-            <a href="#filter-mods" data-open="filter-mods"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-2 5 6 6"/></svg><span data-zh="搜索与筛选">Search and filters</span></a>
-            <a href="#preferences" data-open="preferences"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4M7 5h4v4H7zM13 15h4v4h-4z"/></svg><span data-zh="启动器设置">Preferences</span></a>
-            <a href="#themes" data-open="themes"><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 14a9 9 0 0 1-10-10 8.5 8.5 0 1 0 10 10Z"/></svg><span data-zh="主题">Themes</span></a>
+    <section class="showcase wrap" id="extensions" aria-labelledby="plugins">
+      <div class="copy">
+        <h2 id="plugins" data-en="Everything is a plugin">一切皆插件</h2>
+        <p data-en="Manage game versions, install mods, and import modpacks. Add the official extensions you need.">管理游戏版本、安装模组、导入整合包。需要更多功能时，再安装官方扩展。</p>
+        <h3 class="small" data-en="Official extensions">官方扩展</h3>
+        <dl>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span data-en="Create schematics">机械动力蓝图</span></dt>
+            <dd data-en="Explore each layer and check the materials list.">逐层查看建筑，核对材料清单。</dd>
           </div>
-        </div>
-        <div class="screens">
-          <figure class="window" id="get-mods" data-clip="get-mods">
-          <button type="button" class="preview stage" aria-label="View Installed mods and Modrinth results filtered for the active instance" data-label="查看当前实例的模组与对应版本的 Modrinth 搜索结果" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-            <noscript><img loading="lazy" src="assets/screenshots/get-mods.webp?v=f7b964cf03" width="1200" height="750" alt="Installed mods and Modrinth results filtered for the active instance" data-alt="当前实例的模组与对应版本的 Modrinth 搜索结果" draggable="false"></noscript>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="模组管理与下载">Modrinth split view</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Modrinth split view" data-label="放大 · 模组管理与下载"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="new-instance" data-clip="new-instance">
-          <button type="button" class="preview stage" aria-label="View New instance dialog showing the Minecraft and NeoForge versions" data-label="查看新建实例时选择 Minecraft 和 NeoForge 版本" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="游戏安装">Game installation</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Game installation" data-label="放大 · 游戏安装"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="runtime" data-clip="runtime">
-          <button type="button" class="preview stage" aria-label="View Memory, garbage collection and Java options for one instance" data-label="查看单个实例的内存分配、垃圾回收与 Java 选项" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="Java 与内存">Java and memory</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Java and memory" data-label="放大 · Java 与内存"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="instance-files" data-clip="instance-files">
-          <button type="button" class="preview stage" aria-label="View The mods folder open on page 1 of 23 in Export instance" data-label="查看Export instance 中展开的 mods 文件夹，共 23 页" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="整合包导出">Modpack export</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Modpack export" data-label="放大 · 整合包导出"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="mod-list" data-clip="mod-list">
-          <button type="button" class="preview stage" aria-label="View Enabled and disabled mods shown together with their icons and versions" data-label="查看模组列表中的项目图标、版本和启用状态" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="模组列表">Installed mods</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Installed mods" data-label="放大 · 模组列表"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="filter-mods" data-clip="filter-mods">
-          <button type="button" class="preview stage" aria-label="View Create results in the English mod list" data-label="查看英文模组列表中的 Create 搜索结果" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="搜索与筛选">Search and filters</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Search and filters" data-label="放大 · 搜索与筛选"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="preferences" data-clip="preferences">
-          <button type="button" class="preview stage" aria-label="View Appearance, launch options and memory preferences" data-label="查看外观、启动选项与内存设置" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="启动器设置">Preferences</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Preferences" data-label="放大 · 启动器设置"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-          <figure class="window" id="themes" data-clip="themes">
-          <button type="button" class="preview stage" aria-label="View Lumina settings in Dark mode" data-label="查看深色主题下的启动器设置" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="主题">Themes</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Themes" data-label="放大 · 主题"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
-        </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 5 5 3-3 4 4"/><circle cx="15.5" cy="8" r="1.5"/></svg><span data-en="Render &amp; Export">渲染与导出</span></dt>
+            <dd data-en="Apply resource packs, place lights, and export up to 8K.">加载材质包，调整灯光，导出最高 8K 的图片。</dd>
+          </div>
+          <div>
+            <dt><svg viewBox="0 0 24 24"><path d="m3 8 5-5 6 6-5 5zM10 13l4 8q6-1 7-7l-8-4M4 9l-2 5h5"/></svg><span data-en="Path tracing">重度光影</span></dt>
+            <dd data-en="See reflections and indirect light in real time on a ray-tracing GPU.">在支持光追的显卡上实时预览反射和间接光照。</dd>
+          </div>
+        </dl>
       </div>
+
+      <figure id="studio">
+        <div class="frame">
+          <video id="movie" preload="none" muted playsinline loop poster="assets/night/poster.avif" width="1280" height="720" aria-label="暖白聚光灯扫过栖水茶街" data-label="A warm spotlight moves along Tea Street"></video>
+          <a id="play" href="assets/night/sweep.mp4">
+            <span><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z" fill="currentColor" stroke="none"/></svg><strong data-en="Play lighting demo">播放灯光演示</strong></span>
+          </a>
+        </div>
+        <figcaption>
+          <span data-en="Tea Street · OpenRR">栖水茶街 · OpenRR</span>
+          <button id="speed" type="button" hidden>2×</button>
+          <a id="detail" data-en="1080p vs 8K ↗" href="assets/night/detail.webp">1080p 与 8K 对比 ↗</a>
+        </figcaption>
+      </figure>
     </section>
 
-    <section class="separator" id="extensions">
-      <div class="wrap extension">
-        <div class="extension-copy">
-          <div class="plugin-mark" aria-hidden="true"><i></i><i></i><i></i><b>+</b></div>
-          <h2 data-zh="按需安装扩展">Choose your extensions</h2>
-          <p data-zh="在「+」页安装蓝图，先看结构和材料。想出图时再加上「渲染与导出」，轻量和光追两种光影可以分别安装。">Start with Blueprints in the + menu to explore builds and materials. Add Rendering and Export for still images. Light and Trace can then be installed independently.</p>
-          <p><a class="text-link" data-page href="api/#examples"><span data-zh="用社区 API 设计自己的启动器界面">Design a new UI with the community API</span><svg class="ico" aria-hidden="true"><use href="#up-right"/></svg></a></p>
-          <a class="text-link" data-page href="blueprints.html"><span data-zh="预览 Create 与 Sable 蓝图">Explore Create and Sable</span><svg class="ico" aria-hidden="true"><use href="#up-right"/></svg></a>
-        </div>
-        <figure class="window" id="extension-install" data-clip="extensions">
-          <button type="button" class="preview stage" aria-label="View Installing Create schematics from the plus menu" data-label="查看从顶部加号安装机械动力蓝图库" data-view>
-            <canvas class="demo" width="8" height="5" aria-hidden="true"></canvas>
-          </button>
-          <figcaption>
-            <span class="clip-title sr-only" data-zh="安装插件">Install a plugin</span>
-            <button type="button" class="icon-link" data-view aria-label="Enlarge · Install a plugin" data-label="放大 · 安装插件"><svg class="ico" aria-hidden="true"><use href="#expand"/></svg></button>
-          </figcaption>
-        </figure>
+    <section class="community wrap" id="community" aria-labelledby="develop">
+      <div>
+        <h2 id="develop" data-en="Build a community plugin">开发社区插件</h2>
+        <p data-en="Use Lumina API 1 to customize the home screen, show server status, or count blocks in a schematic.">用 Lumina API 1 自定义首页、显示服务器状态，或统计蓝图用料。</p>
       </div>
-    </section>
-    <section class="separator" id="studio">
-      <div class="wrap render-tour">
-        <a class="render-sample" href="studio.html" data-page aria-label="Compare Light and Trace on the same schematic" data-label="对比同一张蓝图的轻量与光追成图">
-          <img src="assets/studio/day-light.webp" alt="" loading="lazy" width="1600" height="1000">
-          <img src="assets/studio/lamps-trace.webp" alt="" loading="lazy" width="1600" height="1000">
-          <span class="sample-light" data-zh="日光">Daylight</span>
-          <span class="sample-dark" data-zh="点光源">Local lights</span>
-        </a>
+      <div class="resources">
+        <span data-en="API 1 · Developer preview">API 1 · 开发预览</span>
         <div>
-          <p class="eyebrow" data-zh="蓝图扩展">Blueprints</p>
-          <h2 data-zh="渲染与导出">Rendering and Export</h2>
-          <p class="render-note" data-zh="转动太阳，或在仓库外布置几盏灯。选定视角和资源包，把全景或局部排入队列，最高可保存为 8K PNG。">Move the sun or place lights around the warehouse. Pick a view and resource packs, then queue wide shots or close-ups for export as PNGs up to 8K.</p>
-          <a href="studio.html" data-page class="text-link"><span data-zh="拖动对比轻量和光追">Compare Light and Trace</span><svg class="ico" aria-hidden="true"><use href="#up-right"/></svg></a>
+          <a data-api href="api/?lang=zh-CN#start" data-en="API docs ↗">API 文档 ↗</a>
+          <a data-api href="api/?lang=zh-CN#examples" data-en="Try examples ↗">在线示例 ↗</a>
+          <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/api/README.md">SDK ↗</a>
+          <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/tree/main/api/examples" data-en="Source ↗">示例代码 ↗</a>
         </div>
-      </div>
-    </section>
-    <section id="sign-in" class="separator">
-      <div class="wrap release">
-        <h2 data-zh="小范围邀请测试">Invite-only testing</h2>
-        <p data-zh="目前仅在 Windows 11 x64 上验证，暂不开放下载或报名。CurseForge 接口仍待授权。Lumina 免费使用，启动游戏需要拥有 Minecraft Java 版权益的个人 Microsoft 账户。">Tested on Windows 11 x64. Downloads and sign-ups are closed while CurseForge API access is pending. Lumina is free. Playing requires a personal Microsoft account with access to Minecraft: Java Edition.</p>
       </div>
     </section>
   </main>
-  <footer class="separator">
-    <div class="wrap">
-      <div class="row">
-        <a class="brand" href="#top"><img src="assets/brand/lumina.png" width="30" height="30" alt="">Lumina</a>
-        <a href="https://slint.dev/" class="attribution"><img loading="lazy" src="assets/brand/made-with-slint.png" alt="Made with Slint" width="424" height="194"></a>
-      </div>
-      <div class="footer-links">
+  <footer class="wrap">
+    <div>
+      <div class="footlinks">
         <a href="https://github.com/Lumina-Launcher/Lumina-Launcher">GitHub</a>
-        <a data-page href="studio.html" data-zh="渲染与导出">Rendering and Export</a>
-        <a data-page href="api/" data-zh="扩展开发者百科">Extension API</a>
-        <a data-notes="english" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/extensions.md" data-zh="第三方扩展">Third-party extensions</a>
-        <a data-notes="english" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/rights.md" data-zh="使用与许可">Licenses</a>
+        <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/issues" data-en="Feedback">问题反馈</a>
+        <a id="measurements" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/benchmarks.md#简体中文" data-en="Benchmarks">性能测试</a>
+        <a id="rights" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/rights.md#简体中文" data-en="Licenses">使用与许可</a>
       </div>
-      <p data-zh="Lumina 是独立项目，非 Minecraft 官方产品，未获 Mojang 或 Microsoft 批准，与两者均无关联。">Lumina is an independent project. It is not an official Minecraft product and is not approved by or associated with Mojang or Microsoft.</p>
+      <p data-en="Lumina is an independent project. It is not an official Minecraft product or affiliated with Mojang or Microsoft.">Lumina 是独立项目，非 Minecraft 官方产品，与 Mojang 或 Microsoft 均无关联。</p>
     </div>
+    <a href="https://slint.dev/" class="credit"><img src="assets/brand/made-with-slint.png" loading="lazy" width="424" height="194" alt="Made with Slint"></a>
   </footer>
-  <dialog id="cinema" aria-labelledby="clip-name">
-    <form method="dialog" class="row">
-      <h3 id="clip-name"></h3>
-      <div class="viewer-actions">
-        <div class="themes" role="group" aria-label="Theme" data-label="主题">
-          <button type="button" data-mode="light" aria-label="Light" data-label="浅色" aria-pressed="true"><svg class="ico"><use href="#sun"/></svg></button>
-          <button type="button" data-mode="dark" aria-label="Dark" data-label="深色" aria-pressed="false"><svg class="ico"><use href="#moon"/></svg></button>
-          <button type="button" data-mode="oled" aria-label="OLED Black" data-label="OLED 纯黑" aria-pressed="false"><svg class="ico"><use href="#black"/></svg></button>
-        </div>
-        <button class="icon-link" aria-label="Close" data-label="关闭" autofocus><svg class="ico"><use href="#close"/></svg></button>
-      </div>
-    </form>
-    <canvas id="film" class="demo" width="8" height="5" role="img" aria-labelledby="clip-name"></canvas>
-    <div class="slider controls">
-      <button type="button" id="film-play" class="play" aria-label="Play"><svg class="ico"><use href="#play-icon"/></svg></button>
-      <input type="range" min="0" max="1000" step="1" value="0" id="position" aria-label="Animation progress" data-label="演示进度">
+  <dialog id="comparison" aria-labelledby="caption">
+    <div class="dialog-head">
+      <h2 id="caption" data-en="Tea Street · 1080p and 8K">栖水茶街 · 1080p 和 8K</h2>
+      <button id="close" type="button" aria-label="关闭" data-label="Close" autofocus>×</button>
+    </div>
+    <a class="full" href="assets/night/detail.webp">
+      <img id="plate" width="2148" height="810" alt="橙框内的茶桌，右上为 1080p 放大四倍，右下为 8K 原图局部。" data-alt="The table inside the orange frame at 1080p enlarged four times (above) and original 8K detail (below).">
+    </a>
+    <div class="dialog-foot">
+      <span data-en="Top right · 1080p enlarged 4×　 Bottom right · 8K crop">右上为 1080p 放大 4 倍，右下为 8K 原图局部。</span>
+      <a href="assets/night/detail.webp" data-en="Open image ↗">放大查看 ↗</a>
     </div>
   </dialog>
 </body>

@@ -1,16 +1,18 @@
-# Lumina performance
+# Lumina benchmarks · Earlier builds
 
-[Launcher](../README.md) · [简体中文](#简体中文) · [Interactive results](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#measurements)
+[Launcher](../README.md) · [简体中文](#简体中文) · [Lighting demo](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#studio)
 
-## Current invite-only build
+These measurements come from earlier Windows builds. The results depend on the hardware, build and test conditions listed below.
 
-**The launcher** is 22.23 MiB. Official extensions ship separately. Package sizes are 1.07 MiB for Blueprints, 0.37 MiB for Rendering and Export, 8.05 MiB for Light and 54.00 MiB for Trace, including its denoiser.
+## Invite-only build
 
-**One startup check** on Windows 11 x64 used a fresh, empty profile. Windows reported the first input-idle state at 62 ms. The test detected the main window at 66 ms. At idle, the working set was 32.63 MiB with no optional modules loaded. The earlier 25-run test below used a different build and timing method.
+The launcher was 22.23 MiB. Separate packages were 1.07 MiB for Blueprints, 0.37 MiB for Rendering and Export, 8.05 MiB for Light and 54.00 MiB for Trace, including its denoiser.
+
+In one startup test with a fresh, empty profile on Windows 11 x64, Windows reported input idle at 62 ms. The test detected the main window at 66 ms. The idle working set was 32.63 MiB with no optional modules loaded. The 25-run test below used a different build and timing method.
 
 ### Rotating a schematic
 
-These preview measurements predate the latest mirror and redstone changes.
+We tested the preview before the mirror and redstone changes.
 
 We tested a ship with 248,432 quadrilateral faces, including 17,443 faces for layer cuts, and eight enabled resource packs. The test PC used a Ryzen 7 9700X and a Radeon RX 9070 XT. A tester also reported success on NVIDIA hardware with an earlier build. We have no Intel GPU measurements.
 
@@ -49,7 +51,7 @@ Windows x64, Ryzen 7 9700X, 19.79 MiB launcher. Figures are medians on one PC. M
 | Home | 32.94 MiB | 32.70–33.14 |
 | Browsing 224 mods | 39.76 MiB | 39.63–40.25 |
 | Segmented transfer, local | 41.73 MiB | 40.94–42.18 |
-| Sable preview with the Create plugin | 46.20 MiB | 45.06–46.80 |
+| Create schematic preview (`sable` in the CSV) | 46.20 MiB | 45.06–46.80 |
 
 [Page samples](measurements/pages.csv) · Seven new processes per screen, after warm-up. The signed-out profile held two 1.21.1 instances with 224 and 106 mods, cached artwork and a local index. Online queries were blocked. The first reading was taken about four seconds after the 1500 × 938 window appeared. The table uses that reading, excluding later samples and process peaks. The transfer used a separate profile.
 
@@ -64,29 +66,25 @@ Windows x64, Ryzen 7 9700X, 19.79 MiB launcher. Figures are medians on one PC. M
 
 [14 transfers](measurements/download.csv) · The launcher resumed an isolated install job for a generated test file. A loopback server paced each connection separately, with a nominal 16 MiB/s ceiling in 128 KiB chunks. Timer scheduling reduced the effective single-stream rate. It served a single full response when byte ranges were unavailable, or 64 partial responses when available. Both modes alternated over seven rounds after warm-up. All files passed SHA-1 verification.
 
-Throughput covers the first accepted request to the last response finish on the server. It excludes final file verification. Memory was sampled throughout each transfer, then summarized by the median per run. The animation uses the segment completion times of the median-throughput run. These results isolate per-connection limits and do not measure internet capacity.
+We timed each transfer from the first accepted request to the end of the last response, excluding final file verification. Memory is the median of samples taken during each run. The test measures the effect of per-connection limits on a local server.
 
 **Online observation** · A user reported roughly 33 MB/s with about 88 MB of launcher memory in use. The memory counter and sampling time were not recorded. The original units are preserved. This observation is excluded from the benchmark medians.
 
-## Web demos
-
-The original browser demos recreate an earlier launcher layout, using an isolated copy of two real instances. Each demo contains only the visible controls, sample text and artwork. Shared icons come from the launcher’s local cache and Modrinth matching. Light, Dark and OLED Black use the native palettes.
-
-The demos do not sign in, install files or launch Minecraft. The [optional plugin](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=en) displays rendered views of saved structures without simulating physics. The [rendering demo](https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=en) compares six 1600 × 1000 exports from Light and Trace. Each pair uses the same camera, geometry and lighting. The browser displays compressed copies and simulates backgrounds. All timings above come from native software.
-
 ## 简体中文
 
-[启动器](README.zh-CN.md) · [官网实测](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#measurements)
+[启动器](README.zh-CN.md) · [灯光演示](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#studio)
 
-### 当前邀请测试版
+以下是 Windows 旧版的实测记录。测试结果会随版本、硬件和配置变化。
 
-**启动器主程序**为 22.23 MiB。官方扩展单独打包，蓝图为 1.07 MiB，渲染与导出为 0.37 MiB，轻量光影为 8.05 MiB，光追光影含降噪组件共 54.00 MiB。
+### 邀请测试版
 
-**一次启动检查**使用 Windows 11 x64 和全新空配置。系统在第 62 毫秒首次报告进程进入输入空闲状态，测试程序在第 66 毫秒检测到主窗口。空闲时工作集为 32.63 MiB，未加载可选扩展。下文 25 次启动测试使用的版本和计时方式均有差异。
+当时的主程序为 22.23 MiB。官方扩展单独打包，蓝图为 1.07 MiB，渲染与导出为 0.37 MiB，轻量光影为 8.05 MiB，光追光影含降噪组件共 54.00 MiB。
+
+在 Windows 11 x64 上用全新空配置启动一次，系统在第 62 毫秒首次报告进程进入输入空闲状态，测试程序在第 66 毫秒检测到主窗口。未加载可选扩展时，空闲内存占用（工作集）为 32.63 MiB。下文 25 次启动测试使用了不同的版本和计时方法。
 
 #### 旋转蓝图
 
-这组预览数据采集于本次镜面和红石调整之前。
+这组数据采集于镜面和红石调整前。
 
 实测飞船蓝图共有 248,432 个四边形面，其中 17,443 个用于切层封口，启用 8 个资源包。测试机使用 Ryzen 7 9700X 和 Radeon RX 9070 XT。另有测试者反馈此前版本能在 NVIDIA 显卡上运行。暂无 Intel 显卡实测数据。
 
@@ -125,7 +123,7 @@ The demos do not sign in, install files or launch Minecraft. The [optional plugi
 | 首页 | 32.94 MiB | 32.70–33.14 |
 | 浏览 224 个模组 | 39.76 MiB | 39.63–40.25 |
 | 本机分片下载 | 41.73 MiB | 40.94–42.18 |
-| 启用插件预览 Sable 结构 | 46.20 MiB | 45.06–46.80 |
+| 机械动力蓝图预览（CSV 中的 `sable`） | 46.20 MiB | 45.06–46.80 |
 
 [界面采样](measurements/pages.csv) · 预热后，每个界面各启动 7 次。两套 1.21.1 实例分别有 224 和 106 个模组，使用本地索引与图标缓存，未登录且关闭联网查询。窗口为 1500 × 938，出现约 4 秒后采样。表中采用首次读数，后续读数与进程峰值另列在 CSV 中。下载使用独立测试配置。
 
@@ -140,12 +138,6 @@ The demos do not sign in, install files or launch Minecraft. The [optional plugi
 
 [14 次传输](measurements/download.csv) · 由启动器在隔离配置中恢复安装任务，下载本机生成的测试文件。服务端按连接限速，设定上限为每条 16 MiB/s，每次发送 128 KiB，实际速度受系统计时调度影响。服务器不支持分段时传输单个完整文件，支持时返回 64 段。预热后两种模式交替测 7 轮，文件均通过 SHA-1 校验。
 
-计时从服务端接收首个有效请求到最后一段发送完毕，不含最终文件校验。内存取每次传输期间采样的中位数，再取七轮中位数。官网动效按速度居中的一轮回放各分片完成时间。这项测试衡量单连接受限时的并行效果，无法推算公网带宽上限。
+计时从服务端接收首个有效请求到最后一段发送完毕，不含最终文件校验。内存取每次传输期间采样的中位数，再取七轮中位数。这项测试衡量本机单连接限速时的并行效果，无法推算公网带宽上限。
 
 **实际下载** · 用户观察到下载约 33 MB/s 时，启动器内存占用约 88 MB。未记录内存计数器类型与采样时点，保留原单位，未计入上述测试。
-
-### 网页演示
-
-首页的网页演示根据早期版启动器的布局重绘控件。演示取自两个真实实例的隔离副本，仅保留出镜的文字、图标与动作。图标来自启动器本地缓存和 Modrinth 匹配结果，浅色、深色与 OLED 纯黑沿用启动器配色。
-
-演示不会登录、安装文件或启动游戏。[可选插件预览](https://lumina-launcher.github.io/Lumina-Launcher/blueprints.html?lang=zh-CN)展示已保存的结构，不模拟游戏内物理效果。[渲染演示](https://lumina-launcher.github.io/Lumina-Launcher/studio.html?lang=zh-CN)展示轻量和光追实际导出的六张 1600 × 1000 图片。每组使用相同视角、模型和光照，网页仅显示压缩后的样图并模拟背景。上述计时均来自本机软件测试。

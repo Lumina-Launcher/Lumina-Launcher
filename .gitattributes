@@ -1,4 +1,5 @@
 * text=auto eol=lf
 *.png binary
 *.webp binary
-assets/demo/scenes/*.json linguist-generated=true
+*.avif binary
+*.mp4 binary
