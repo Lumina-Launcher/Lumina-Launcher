@@ -7,7 +7,7 @@
   <title>Lumina · Minecraft Java 版启动器</title>
   <meta name="description" content="轻量、高效的 Minecraft Java 版启动器。管理实例、模组和整合包，按需安装扩展，或用开放的 API 开发自己的插件。">
   <meta property="og:title" content="Lumina · Minecraft: Java Edition Launcher">
-  <meta property="og:description" content="启动快，占用低。按需安装蓝图、光追渲染和地形扩展。">
+  <meta property="og:description" content="启动快，占用低。按需安装蓝图、光追渲染和地形调整预览扩展。">
   <meta property="og:type" content="website">
   <meta property="og:image" content="https://lumina-launcher.github.io/Lumina-Launcher/assets/brand/cover.png?v=lumina3">
   <meta property="og:url" content="https://lumina-launcher.github.io/Lumina-Launcher/">
@@ -24,9 +24,9 @@
       html.lang = /^zh/i.test(language) ? 'zh-CN' : 'en';
     })();
   </script>
-  <link rel="stylesheet" href="assets/site.css?v=lumina3">
+  <link rel="stylesheet" href="assets/site.css?v=lumina4">
   <link rel="stylesheet" href="assets/workshop.css">
-  <script type="module" src="assets/site.js?v=lumina3"></script>
+  <script type="module" src="assets/site.js?v=lumina4"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
@@ -90,8 +90,8 @@
         </button>
         <button data-route="terrain" aria-pressed="false" aria-controls="panel-terrain">
           <svg viewBox="0 0 24 24"><path d="M2 19 10 4l5 9 3-5 5 11H2zm5-9 2 1 2-1 3 2"/></svg>
-          <span><b data-en="Terrain">地形预览</b><small data-en="In development">开发中</small>
-            <span data-en="Adjust continent scale and compare elevation and biomes.">调整大陆尺度，预览地形、海拔和生物群系。</span></span>
+          <span><b data-en="Live terrain tuning">地形调整预览</b><small data-en="In development">开发中</small>
+            <span data-en="See terrain and biome changes as you adjust settings in Lumina. No need to open Minecraft and run Chunky after every change.">在启动器里调整地形和群系分布，实时看效果。不用每次都进游戏用 Chunky 预生成区块。</span></span>
         </button>
       </div>
       <div id="workshop" data-view="blueprints">

@@ -16,10 +16,10 @@
 
 官方扩展按需安装，用到时才加载。
 
-| 机械动力蓝图 | 光追渲染与导出 | 地形预览 · 开发中 |
+| 机械动力蓝图 | 光追渲染与导出 | 地形调整预览 · 开发中 |
 | :--- | :--- | :--- |
-| [![逐层查看蓝图](../assets/town/layers.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#blueprints) | [![调整聚光灯并对比导出细节](../assets/night/poster.avif)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#studio) | [![调整大陆尺度](../assets/terrain/cover-200.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#terrain) |
-| 旋转蓝图、逐层查看结构，核对材料清单。 | 加载 PBR 材质，实时调光，最高可导出 8K 图片。 | 调整大陆尺度，预览地形、海拔和生物群系。 |
+| [![逐层查看蓝图](../assets/town/layers.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#blueprints) | [![调整聚光灯并对比导出细节](../assets/night/poster.avif)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#studio) | [![调节大陆尺度，实时查看海岸线变化](../assets/terrain/scale.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=zh-CN#terrain) |
+| 旋转蓝图、逐层查看结构，核对材料清单。 | 加载 PBR 材质，实时调光，最高可导出 8K 图片。 | 调整地形和群系分布，实时看效果。不用每次都进游戏用 Chunky 预生成区块。 |
 
 皮肤编辑器也在开发中。
 

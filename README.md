@@ -16,10 +16,10 @@ Keep worlds and mods separate for each instance. Install mods from Modrinth, imp
 
 Choose the official extensions you need. They load only when you use them.
 
-| Create schematics | Ray tracing & export | Terrain · In development |
+| Create schematics | Ray tracing & export | Live terrain tuning · In development |
 | :--- | :--- | :--- |
-| [![View a schematic layer by layer](assets/town/layers.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#blueprints) | [![Aim a spotlight and compare export detail](assets/night/poster.avif)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#studio) | [![Adjust continent scale](assets/terrain/cover-200.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#terrain) |
-| Rotate a build, inspect each layer and check the materials list. | Light a schematic in real time with PBR textures. Export PNGs up to 8K. | Adjust continent scale and compare elevation and biomes. |
+| [![View a schematic layer by layer](assets/town/layers.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#blueprints) | [![Aim a spotlight and compare export detail](assets/night/poster.avif)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#studio) | [![Watch the coastline change as you adjust continent scale](assets/terrain/scale.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#terrain) |
+| Rotate a build, inspect each layer and check the materials list. | Light a schematic in real time with PBR textures. Export PNGs up to 8K. | See terrain and biome changes live without opening Minecraft and running Chunky after each adjustment. |
 
 A skin editor is also in development.
 

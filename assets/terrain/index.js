@@ -2,16 +2,16 @@
 const layers = ['cover', 'ground', 'height', 'biomes'];
 const words = {
   'zh-CN': {
-    title: '地形预览', seed: '种子', compare: '对比', slider: '拖动分界线对比大陆尺度',
-    reset: '重置', scale: '大陆尺度', hint: '数值越大，每块大陆越大。', layout: '大陆布局',
+    title: '地形调整预览', seed: '种子', compare: '对比', slider: '拖动分界线对比大陆尺度',
+    reset: '重置', scale: '大陆尺度', hint: '拖动滑块，看海岸线怎么变。', layout: '大陆布局',
     cover: '地形与植被', ground: '仅地形', height: '海拔', biomes: '生物群系', layer: '图层',
     camera: '视角', sampling: '采样间距', blocks: '格', ocean: '深海', estimate: '植被为估算结果',
     loading: '载入预览…', retry: '重新载入', left: '左侧', right: '右侧', increment: '增大大陆尺度',
     decrement: '减小大陆尺度', preview: '群岛预览', scaleHint: '拖动滑块调整大陆尺度',
   },
   en: {
-    title: 'Terrain preview', seed: 'Seed', compare: 'Compare', slider: 'Drag to compare continent scales',
-    reset: 'Reset', scale: 'Continent scale', hint: 'Higher values make larger continents.', layout: 'Continent layout',
+    title: 'Live terrain tuning', seed: 'Seed', compare: 'Compare', slider: 'Drag to compare continent scales',
+    reset: 'Reset', scale: 'Continent scale', hint: 'Drag to see the coastline change.', layout: 'Continent layout',
     cover: 'Terrain & vegetation', ground: 'Terrain only', height: 'Altitude', biomes: 'Biomes', layer: 'Layer',
     camera: 'View angle', sampling: 'Sampling grid', blocks: 'blocks', ocean: 'Deep ocean', estimate: 'Estimated vegetation',
     loading: 'Loading preview…', retry: 'Retry', left: 'Left', right: 'Right', increment: 'Increase continent scale',
@@ -155,8 +155,29 @@ export function mount(root, options = {}) {
     describe();
   }
 
-  // Request only the visible layer and scale. Never replace a newer selection
-  // with a slower response from a previous slider position.
+  // Keep the other scales decoded while the user is adjusting this layer.
+  // Never fetch a different layer or preload on a metered connection.
+  const warm = new Map();
+  const source = size => new URL(`./${layer}-${size}.webp`, import.meta.url).href;
+  function prepare() {
+    const network = navigator.connection;
+    if (network?.saveData || /2g|3g/.test(network?.effectiveType)) return;
+    for (const size of [100, 200, 300, 400, 500]) {
+      if (size === value || warm.has(size)) continue;
+      const img = new Image();
+      img.alt = '';
+      img.fetchPriority = 'low';
+      img.src = source(size);
+      warm.set(size, img);
+      img.decode().catch(() => { if (warm.get(size) === img) warm.delete(size); });
+    }
+  }
+  const controls = get('.lt-panel');
+  controls.addEventListener('pointerenter', prepare);
+  controls.addEventListener('focusin', prepare);
+  controls.addEventListener('pointerdown', prepare);
+
+  // Ignore slower responses from previous slider positions.
   async function paint() {
     const turn = ++generation;
     clearTimeout(timer);
@@ -164,10 +185,12 @@ export function mount(root, options = {}) {
     frames.setAttribute('aria-busy', 'true');
     timer = setTimeout(() => { loading.hidden = false; }, 180);
     const requested = reference ? [value, reference] : [value];
-    const images = requested.map(size => {
+    const images = requested.map((size, index) => {
+      if (index === 0 && warm.get(size)?.naturalWidth) return warm.get(size);
       const img = new Image();
       img.alt = '';
-      img.src = new URL(`./${layer}-${size}.webp`, import.meta.url);
+      img.src = source(size);
+      if (index === 0) warm.set(size, img);
       return img;
     });
     try {
@@ -223,18 +246,23 @@ export function mount(root, options = {}) {
   };
   get('.lt-reset').onclick = () => {
     value = start;
+    if (layer !== layers[0]) warm.clear();
     layer = layers[0];
     reference = 0;
     redraw();
   };
   all('[data-layer]').forEach(btn => {
-    btn.onclick = () => { layer = btn.dataset.layer; redraw(); };
+    btn.onclick = () => {
+      if (layer !== btn.dataset.layer) warm.clear();
+      layer = btn.dataset.layer;
+      redraw();
+    };
   });
   retry.onclick = paint;
   update(options);
   redraw();
   return {
     update,
-    destroy() { generation++; clearTimeout(timer); frame.remove(); },
+    destroy() { generation++; clearTimeout(timer); warm.clear(); frame.remove(); },
   };
 }

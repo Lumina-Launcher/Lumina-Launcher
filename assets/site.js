@@ -114,7 +114,7 @@ function extView(next) {
   } else if (!terrain && !importing) {
     const target = id('panel-terrain');
     target.textContent = t('正在加载地形…','Loading terrain…');
-    importing = import('./terrain/index.js').then(module => {
+    importing = import('./terrain/index.js?v=live').then(module => {
       target.replaceChildren();
       terrain = module.mount(target,prefs());
     }).catch(() => {
