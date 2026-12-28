@@ -1,35 +1,36 @@
-[![Lumina](assets/brand/banner.svg)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en)
+![Lumina](assets/brand/banner.svg)
 
 [简体中文](docs/README.zh-CN.md) · [Website](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en) · [Report an issue](https://github.com/Lumina-Launcher/Lumina-Launcher/issues)
 
-Lumina is a free **Minecraft: Java Edition launcher for Windows**. Manage game versions, install mods from Modrinth, and import or export modpacks.
+**Lumina is a fast, lightweight Minecraft: Java Edition launcher for Windows 10 and 11 (x64).** It's free and currently in invite-only testing.
 
-Lumina is in invite-only testing. Public downloads are closed.
+Keep worlds and mods separate for each instance. Install mods from Modrinth, import modpacks, or export your own.
+
+| Time to a responsive window | Home screen memory | Scan 224 local mods |
+| :---: | :---: | :---: |
+| **48 ms** | **33 MiB** | **103 ms** |
+
+[Earlier Windows build](docs/benchmarks.md#earlier-launcher-tests) · Startup was measured with an empty profile and excludes the game itself.
 
 ## Everything is a plugin
 
-Install the official extensions you need, or build your own with the community API.
+Choose the official extensions you need. They load only when you use them.
 
-| Official extension | What it does |
-| --- | --- |
-| Create schematics | Browse builds, inspect each layer, and check the materials list. |
-| Render & Export | Apply resource packs, position lights, and export PNGs up to 8K. |
-| Path tracing | Preview reflections and indirect lighting in real time on a supported GPU. |
+| Create schematics | Ray tracing & export | Terrain · In development |
+| :--- | :--- | :--- |
+| [![View a schematic layer by layer](assets/town/layers.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#blueprints) | [![Aim a spotlight and compare export detail](assets/night/poster.avif)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#studio) | [![Adjust continent scale](assets/terrain/cover-200.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#terrain) |
+| Rotate a build, inspect each layer and check the materials list. | Light a schematic in real time with PBR textures. Export PNGs up to 8K. | Adjust continent scale and compare elevation and biomes. |
 
-[![Tea Street at night, with matching detail crops from 1080p and 8K renders](assets/night/detail.webp)](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#detail)
+A skin editor is also in development.
 
-[Watch the spotlight move](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#studio) · [Compare 1080p and 8K](https://lumina-launcher.github.io/Lumina-Launcher/?lang=en#detail)
+## Build your own plugin
 
-## Build a community plugin
+Lumina and its official extensions are closed source. The public plugin API lets you add features or redesign the launcher interface.
 
-Create a launcher home screen, show server status, or count blocks in a schematic. **Lumina API 1** is in developer preview. Try the examples in your browser.
-
-[API docs](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en#start) · [Interactive examples](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en#examples) · [SDK](api/README.md) · [Source examples](api/examples/) · [AI guide](api/ai/en.md)
+[Developer guide](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en#start) · API 1 developer preview, with the SDK and examples.
 
 ---
 
-This repository hosts the website, documentation, SDK, and examples. The launcher and official extensions are closed source. The [SDK](api/sdk/LICENSE) and [examples](api/examples/LICENSE) use the MIT license.
+This repository hosts the website, documentation, SDK and examples. The SDK and examples use the MIT license. [Usage and licenses](docs/rights.md#english)
 
-[Benchmarks](docs/benchmarks.md) · [Usage and licenses](docs/rights.md#english)
-
-Lumina is an independent project. It is not an official Minecraft product and is not affiliated with or endorsed by Mojang or Microsoft.
+Lumina is an independent project. It is not an official Minecraft product or affiliated with Mojang or Microsoft.

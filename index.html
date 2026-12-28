@@ -1,119 +1,138 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#151517">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf8f5">
   <title>Lumina · Minecraft Java 版启动器</title>
-  <meta name="description" content="免费的 Windows 启动器。管理 Minecraft Java 版、模组和整合包，按需安装官方扩展或开发社区插件。">
+  <meta name="description" content="轻量、高效的 Minecraft Java 版启动器。管理实例、模组和整合包，按需安装扩展，或用开放的 API 开发自己的插件。">
   <meta property="og:title" content="Lumina · Minecraft: Java Edition Launcher">
-  <meta property="og:description" content="一切皆插件 · 官方扩展、光追演示与社区插件 API">
+  <meta property="og:description" content="启动快，占用低。按需安装蓝图、光追渲染和地形扩展。">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://lumina-launcher.github.io/Lumina-Launcher/assets/brand/cover.png?v=wordmark">
+  <meta property="og:image" content="https://lumina-launcher.github.io/Lumina-Launcher/assets/brand/cover.png?v=lumina3">
   <meta property="og:url" content="https://lumina-launcher.github.io/Lumina-Launcher/">
   <link rel="icon" href="assets/brand/lumina.png">
   <link rel="canonical" href="https://lumina-launcher.github.io/Lumina-Launcher/">
-  <link rel="stylesheet" href="assets/site.css?v=night1">
-  <script defer src="assets/site.js?v=night1"></script>
+  <script>
+    (() => {
+      const query = new URLSearchParams(location.search);
+      const read = key => { try { return localStorage.getItem('lumina-' + key); } catch {} };
+      const theme = query.get('theme') || read('theme');
+      const language = query.get('lang') || read('lang') || navigator.language || 'zh';
+      const html = document.documentElement;
+      html.dataset.theme = ['light','dark','oled'].includes(theme) ? theme : 'light';
+      html.lang = /^zh/i.test(language) ? 'zh-CN' : 'en';
+    })();
+  </script>
+  <link rel="stylesheet" href="assets/site.css?v=lumina3">
+  <link rel="stylesheet" href="assets/workshop.css">
+  <script type="module" src="assets/site.js?v=lumina3"></script>
 </head>
 <body id="top">
   <a class="skip" href="#main" data-en="Skip to content">跳到正文</a>
-  <header class="wrap">
-    <a href="#top" aria-label="Lumina"><img src="assets/brand/lumina.png" alt="" width="34" height="34"></a>
-    <nav aria-label="导航" data-label="Navigation">
-      <a href="#extensions" data-en="Extensions">官方扩展</a>
-      <a href="#community" data-en="Community">社区插件</a>
-      <a href="api/?lang=zh-CN#start" data-api data-en="API docs ↗">API 文档 ↗</a>
-    </nav>
-    <div class="tools">
-      <a class="git" href="https://github.com/Lumina-Launcher/Lumina-Launcher">GitHub ↗</a>
-      <button id="language" hidden type="button" lang="en">English</button>
+  <header id="mast">
+    <div class="wrap topbar">
+      <a class="identity" href="#top" aria-label="Lumina"><img src="assets/brand/lumina.png" width="32" height="32" alt=""><b>Lumina</b></a>
+      <nav aria-label="页面导航" data-label="Page navigation">
+        <a href="#measurements" data-en="Performance">性能</a>
+        <a href="#extensions" data-en="Extensions">扩展</a>
+        <a href="#community" data-en="Developers">开发者</a>
+      </nav>
+      <div class="actions">
+        <div id="themes" role="group" aria-label="主题" data-label="Theme">
+          <button data-mode="light" aria-label="浅色" data-label="Light"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+          <button data-mode="dark" aria-label="深色" data-label="Dark"><svg viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z"/></svg></button>
+          <button data-mode="oled" aria-label="OLED 纯黑" data-label="OLED black"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><circle fill="currentColor" cx="12" cy="12" r="4.5"/></svg></button>
+        </div>
+        <button id="language" lang="en" aria-label="English">EN</button>
+        <a class="github" href="https://github.com/Lumina-Launcher/Lumina-Launcher" aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .7A11.6 11.6 0 0 0 8.33 23.3c.58.11.79-.26.79-.57v-2.24c-3.23.7-3.92-1.37-3.92-1.37-.53-1.35-1.29-1.7-1.29-1.7-1.05-.73.08-.71.08-.71 1.17.08 1.79 1.2 1.79 1.2 1.03 1.77 2.71 1.26 3.37.96.11-.75.4-1.26.74-1.55-2.58-.29-5.29-1.29-5.29-5.74 0-1.27.45-2.31 1.2-3.13-.12-.29-.52-1.47.11-3.09 0 0 .98-.31 3.2 1.2a11.1 11.1 0 0 1 5.82 0c2.22-1.51 3.19-1.2 3.19-1.2.64 1.62.24 2.8.12 3.09.74.82 1.19 1.86 1.19 3.13 0 4.46-2.72 5.44-5.3 5.73.42.36.79 1.07.79 2.16v3.25c0 .32.21.69.8.57A11.6 11.6 0 0 0 12 .7Z"/></svg>
+        </a>
+      </div>
     </div>
   </header>
+
   <main id="main">
-    <section class="intro wrap" aria-labelledby="title">
-      <h1 id="title"><img src="assets/brand/banner.svg" alt="Lumina" width="1280" height="216"></h1>
-      <p data-en="A free Minecraft: Java Edition launcher for Windows.">免费的 Minecraft Java 版启动器，适用于 Windows。</p>
-      <div id="sign-in"><i></i><span data-en="Invite-only testing · Public downloads are closed">邀请测试中，暂未开放下载</span></div>
-    </section>
-
-    <section class="showcase wrap" id="extensions" aria-labelledby="plugins">
-      <div class="copy">
-        <h2 id="plugins" data-en="Everything is a plugin">一切皆插件</h2>
-        <p data-en="Manage game versions, install mods, and import modpacks. Add the official extensions you need.">管理游戏版本、安装模组、导入整合包。需要更多功能时，再安装官方扩展。</p>
-        <h3 class="small" data-en="Official extensions">官方扩展</h3>
-        <dl>
-          <div>
-            <dt><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><span data-en="Create schematics">机械动力蓝图</span></dt>
-            <dd data-en="Explore each layer and check the materials list.">逐层查看建筑，核对材料清单。</dd>
-          </div>
-          <div>
-            <dt><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 5 5 3-3 4 4"/><circle cx="15.5" cy="8" r="1.5"/></svg><span data-en="Render &amp; Export">渲染与导出</span></dt>
-            <dd data-en="Apply resource packs, place lights, and export up to 8K.">加载材质包，调整灯光，导出最高 8K 的图片。</dd>
-          </div>
-          <div>
-            <dt><svg viewBox="0 0 24 24"><path d="m3 8 5-5 6 6-5 5zM10 13l4 8q6-1 7-7l-8-4M4 9l-2 5h5"/></svg><span data-en="Path tracing">重度光影</span></dt>
-            <dd data-en="See reflections and indirect light in real time on a ray-tracing GPU.">在支持光追的显卡上实时预览反射和间接光照。</dd>
-          </div>
-        </dl>
-      </div>
-
-      <figure id="studio">
-        <div class="frame">
-          <video id="movie" preload="none" muted playsinline loop poster="assets/night/poster.avif" width="1280" height="720" aria-label="暖白聚光灯扫过栖水茶街" data-label="A warm spotlight moves along Tea Street"></video>
-          <a id="play" href="assets/night/sweep.mp4">
-            <span><svg viewBox="0 0 24 24"><path d="M6 3v18l15-9z" fill="currentColor" stroke="none"/></svg><strong data-en="Play lighting demo">播放灯光演示</strong></span>
-          </a>
+    <section class="hero" aria-labelledby="logo">
+      <div class="hero-copy wrap">
+        <div class="platform" id="sign-in">
+          <svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 1h7v7H1zm9 0h7v7h-7zm-9 9h7v7H1zm9 0h7v7h-7z"/></svg>
+          Windows 10 / 11 · x64 <i></i><span data-en="Free · Invite-only beta">免费 · 邀请测试中</span>
         </div>
-        <figcaption>
-          <span data-en="Tea Street · OpenRR">栖水茶街 · OpenRR</span>
-          <button id="speed" type="button" hidden>2×</button>
-          <a id="detail" data-en="1080p vs 8K ↗" href="assets/night/detail.webp">1080p 与 8K 对比 ↗</a>
-        </figcaption>
-      </figure>
+        <h1 id="logo"><img src="assets/brand/wordmark.svg" alt="Lumina" width="377" height="94"></h1>
+        <p class="lede" data-en="A lightweight Minecraft: Java Edition launcher">轻量、高效的 Minecraft Java 版启动器</p>
+        <p class="sub" data-en="Start fast. Manage versions, mods and modpacks in one place. Add extensions as you need them.">启动快，占用低。管理游戏版本、模组和整合包，按需安装扩展。</p>
+      </div>
     </section>
 
-    <section class="community wrap" id="community" aria-labelledby="develop">
+    <section class="metrics wrap" id="measurements" aria-label="性能" data-label="Performance">
+      <div class="metric"><strong>48 <small>ms</small></strong><span data-en="To a responsive window">启动至窗口响应</span></div>
+      <div class="metric"><strong>33 <small>MiB</small></strong><span data-en="Home screen memory">首页内存占用</span></div>
+      <div class="metric"><strong>103 <small>ms</small></strong><span data-en="To scan 224 local mods">扫描 224 个本地模组</span></div>
+      <a id="bench" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/benchmarks.md#简体中文"><span data-en="Earlier Windows build">早期版本实测</span><span data-en="Test conditions ↗">测试条件 ↗</span></a>
+    </section>
+
+    <section class="wrap" id="extensions" aria-labelledby="ext-heading">
+      <div class="plugin-intro">
+        <h2 id="ext-heading" data-en="Everything is a plugin">一切皆插件</h2>
+        <p data-en="Pick your extensions. They load only when you use them.">只装需要的扩展，用到时才加载。</p>
+      </div>
+      <div class="ext-control" role="group" aria-label="官方扩展" data-label="Official extensions">
+        <button data-route="blueprints" aria-pressed="true" aria-controls="panel-blueprints">
+          <svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>
+          <span><b data-en="Create schematics">机械动力蓝图</b>
+            <span data-en="Rotate a build, inspect each layer and check the materials list.">旋转蓝图，逐层查看结构，核对材料清单。</span></span>
+        </button>
+        <button data-route="studio" aria-pressed="false" aria-controls="panel-studio">
+          <svg viewBox="0 0 24 24"><path d="m6 7 8-4 7 7-4 8zM7 12l-4 8m9-5-2 6M3 9l-1 3M10 5l9 9"/></svg>
+          <span><b data-en="Ray tracing & export">光追渲染与导出</b>
+            <span data-en="Light your schematic in real time with PBR textures. Export PNGs up to 8K.">加载 PBR 材质，实时调光，最高可导出 8K 图片。</span></span>
+        </button>
+        <button data-route="terrain" aria-pressed="false" aria-controls="panel-terrain">
+          <svg viewBox="0 0 24 24"><path d="M2 19 10 4l5 9 3-5 5 11H2zm5-9 2 1 2-1 3 2"/></svg>
+          <span><b data-en="Terrain">地形预览</b><small data-en="In development">开发中</small>
+            <span data-en="Adjust continent scale and compare elevation and biomes.">调整大陆尺度，预览地形、海拔和生物群系。</span></span>
+        </button>
+      </div>
+      <div id="workshop" data-view="blueprints">
+        <div id="panel-blueprints" class="desk"></div>
+        <div id="panel-studio" class="desk" hidden></div>
+        <div id="panel-terrain" class="desk" hidden></div>
+        <noscript><img src="assets/town/view-00.webp" alt="机械动力蓝图 · Create schematic" width="960" height="600"></noscript>
+      </div>
+      <p class="mobile-notes" aria-live="polite"></p>
+      <p class="upcoming"><svg viewBox="0 0 24 24"><path d="m3 21 1-5L17 3l4 4L8 20zM14 6l4 4"/></svg><span data-en="Skin editor in development">皮肤编辑器开发中</span></p>
+    </section>
+
+    <section class="wrap" id="community" aria-labelledby="develop">
       <div>
-        <h2 id="develop" data-en="Build a community plugin">开发社区插件</h2>
-        <p data-en="Use Lumina API 1 to customize the home screen, show server status, or count blocks in a schematic.">用 Lumina API 1 自定义首页、显示服务器状态，或统计蓝图用料。</p>
+        <h2 id="develop" data-en="Build your own plugin">开发自己的插件</h2>
+        <p data-en="Lumina and its official extensions are closed source. The public plugin API lets you add features or redesign the launcher interface.">启动器和官方扩展闭源，插件 API 对外开放。你可以添加新功能，也可以重新设计启动器界面。</p>
       </div>
-      <div class="resources">
-        <span data-en="API 1 · Developer preview">API 1 · 开发预览</span>
-        <div>
-          <a data-api href="api/?lang=zh-CN#start" data-en="API docs ↗">API 文档 ↗</a>
-          <a data-api href="api/?lang=zh-CN#examples" data-en="Try examples ↗">在线示例 ↗</a>
-          <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/api/README.md">SDK ↗</a>
-          <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/tree/main/api/examples" data-en="Source ↗">示例代码 ↗</a>
-        </div>
+      <div class="dev-entry">
+        <a class="primary" data-api href="api/?lang=zh-CN#start"><span data-en="Developer guide">插件开发文档</span><svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+        <small data-en="API 1 · Developer preview">API 1 · 开发预览</small>
       </div>
     </section>
   </main>
+
   <footer class="wrap">
     <div>
       <div class="footlinks">
-        <a href="https://github.com/Lumina-Launcher/Lumina-Launcher">GitHub</a>
+        <span data-en="Public downloads are closed during invite-only testing.">邀请测试期间暂不开放下载</span>
         <a href="https://github.com/Lumina-Launcher/Lumina-Launcher/issues" data-en="Feedback">问题反馈</a>
-        <a id="measurements" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/benchmarks.md#简体中文" data-en="Benchmarks">性能测试</a>
         <a id="rights" href="https://github.com/Lumina-Launcher/Lumina-Launcher/blob/main/docs/rights.md#简体中文" data-en="Licenses">使用与许可</a>
       </div>
       <p data-en="Lumina is an independent project. It is not an official Minecraft product or affiliated with Mojang or Microsoft.">Lumina 是独立项目，非 Minecraft 官方产品，与 Mojang 或 Microsoft 均无关联。</p>
     </div>
     <a href="https://slint.dev/" class="credit"><img src="assets/brand/made-with-slint.png" loading="lazy" width="424" height="194" alt="Made with Slint"></a>
   </footer>
-  <dialog id="comparison" aria-labelledby="caption">
-    <div class="dialog-head">
-      <h2 id="caption" data-en="Tea Street · 1080p and 8K">栖水茶街 · 1080p 和 8K</h2>
-      <button id="close" type="button" aria-label="关闭" data-label="Close" autofocus>×</button>
+  <dialog id="comparison" aria-labelledby="comparison-title">
+    <div><h2 id="comparison-title" data-en="Export detail · 1080p and 8K">导出细节 · 1080p 与 8K</h2>
+      <button id="close" aria-label="关闭" data-label="Close" autofocus>×</button>
     </div>
-    <a class="full" href="assets/night/detail.webp">
-      <img id="plate" width="2148" height="810" alt="橙框内的茶桌，右上为 1080p 放大四倍，右下为 8K 原图局部。" data-alt="The table inside the orange frame at 1080p enlarged four times (above) and original 8K detail (below).">
-    </a>
-    <div class="dialog-foot">
-      <span data-en="Top right · 1080p enlarged 4×　 Bottom right · 8K crop">右上为 1080p 放大 4 倍，右下为 8K 原图局部。</span>
-      <a href="assets/night/detail.webp" data-en="Open image ↗">放大查看 ↗</a>
-    </div>
+    <a id="full" href="assets/night/detail.webp"><img id="plate" width="2864" height="1080" alt="同一画面的细节，右上为 1080p 放大四倍，右下为 8K 原图局部。"></a>
+    <p><span data-en="Top right · 1080p enlarged 4×　Bottom right · Native 8K crop">右上为 1080p 放大 4 倍，右下为 8K 原图局部。</span><a id="full-link" href="assets/night/detail.webp" data-en="Full size ↗">原图 ↗</a></p>
   </dialog>
 </body>
 </html>
