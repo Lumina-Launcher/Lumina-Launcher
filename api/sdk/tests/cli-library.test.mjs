@@ -50,6 +50,19 @@ function ok(...args) {
   return result.stdout;
 }
 
+test('blank scaffolds a permission-free native page without any sample files', t => {
+  const { root } = project(t);
+  const path = join(root, 'start');
+  ok('new', path, 'blank');
+  const manifest = JSON.parse(read(join(path, 'lumina.json')));
+  assert.deepEqual(manifest.permissions, []);
+  assert.equal(existsSync(join(path, 'assets')), false);
+  assert.equal(existsSync(join(path, 'lib')), false);
+  assert.match(read(join(path, 'main.js')), /ui\.page/);
+  ok('check', path);
+  reject(/empty folder/, 'new', path, 'blank');
+});
+
 function reject(pattern, ...args) {
   const result = cli(args);
   assert.equal(result.status, 1, result.stdout);

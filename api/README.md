@@ -1,10 +1,10 @@
 # Lumina API 1
 
-| Language | Developer guide | AI manual |
-| --- | --- | --- |
-| 简体中文 | [开发者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN) | [AI 开发手册](ai/zh-CN.md) |
-| 繁體中文 | [開發者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-TW) | [AI 開發手冊](ai/zh-TW.md) |
-| English | [Developer guide](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en) | [AI manual](ai/en.md) |
+| Language | Developer guide | AI manual | Examples | Glass |
+| --- | --- | --- | --- | --- | --- | --- |
+| 简体中文 | [开发者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN) | [AI 开发手册](ai/zh-CN.md) | [示例库](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-CN#examples) | [玻璃材质工坊](https://lumina-launcher.github.io/Lumina-Launcher/api/tools/glass/?lang=zh-CN) |
+| 繁體中文 | [開發者百科](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-TW) | [AI 開發手冊](ai/zh-TW.md) | [範例庫](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=zh-TW#examples) | [玻璃材質工坊](https://lumina-launcher.github.io/Lumina-Launcher/api/tools/glass/?lang=zh-TW) |
+| English | [Developer guide](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en) | [AI manual](ai/en.md) | [Examples](https://lumina-launcher.github.io/Lumina-Launcher/api/?lang=en#examples) | [Glass workshop](https://lumina-launcher.github.io/Lumina-Launcher/api/tools/glass/?lang=en) |
 
 ## 简体中文
 
@@ -17,7 +17,9 @@ node api/sdk/cli.mjs new my-tool hello
 node api/sdk/cli.mjs preview my-tool
 ```
 
-打开终端显示的本机网址。点 `+ 1`，编辑 `my-tool/main.js` 看变化。按 Ctrl+C 停止预览。发布前修改 `lumina.json` 中的 ID、名称、作者和版本。
+打开终端显示的本机网址。在「传送门坐标」中输入 `-9 80`，按回车。下界的 X 为 `-1.125`，所在方块为 `-2`。点「切换方向」可按相反比例换算。
+
+`main.js` 负责换算，`lib/portal.js` 用 `ui.scene` 绘制两座浮岛。保存后预览自动更新。想从零权限表单起步，可改用 `node api/sdk/cli.mjs new my-form blank`。按 Ctrl+C 停止预览。发布前修改 `lumina.json` 中的 ID、名称、作者和版本。
 
 ```sh
 node api/sdk/cli.mjs check my-tool
@@ -37,7 +39,9 @@ node api/sdk/cli.mjs new my-tool hello
 node api/sdk/cli.mjs preview my-tool
 ```
 
-開啟終端機顯示的本機網址。按 `+ 1`，編輯 `my-tool/main.js` 檢視變化。按 Ctrl+C 停止預覽。發佈前更改 `lumina.json` 的 ID、名稱、作者及版本。
+開啟終端機顯示的本機網址。在「傳送門座標」中輸入 `-9 80`，按 Enter。地獄的 X 為 `-1.125`，所在方塊為 `-2`。按「切換方向」可依相反比例換算。
+
+`main.js` 負責換算，`lib/portal.js` 以 `ui.scene` 繪製兩座浮島。儲存後預覽會自動更新。若要從零權限表單開始，可改用 `node api/sdk/cli.mjs new my-form blank`。按 Ctrl+C 停止預覽。發佈前更改 `lumina.json` 中的 ID、名稱、作者及版本。
 
 ```sh
 node api/sdk/cli.mjs check my-tool
@@ -57,7 +61,9 @@ node api/sdk/cli.mjs new my-tool hello
 node api/sdk/cli.mjs preview my-tool
 ```
 
-Open the local URL shown in your terminal. Click `+ 1` and edit `my-tool/main.js` to see changes. Press Ctrl+C to stop. Before sharing, change the ID, name, author and version in `lumina.json`.
+Open the local URL in your terminal. In Portal coordinates, enter `-9 80` and press Enter. The Nether X coordinate is `-1.125` in block `-2`. Choose **Reverse** to convert in the other direction.
+
+Edit the math in `main.js` or the two islands in `lib/portal.js`. The scene uses `ui.scene`. Save to update the preview. For a form with no permissions, start with `node api/sdk/cli.mjs new my-form blank`. Press Ctrl+C to stop the preview. Before sharing, change the ID, name, author and version in `lumina.json`.
 
 ```sh
 node api/sdk/cli.mjs check my-tool
@@ -70,12 +76,12 @@ Install the generated `<id>.lumina.json` in your project folder. Read offline wi
 
 | Project | 简体中文 | 繁體中文 | English |
 | --- | --- | --- | --- |
-| [hello](examples/hello/) | 按钮、计数和重置 | 按鈕、計數與重設 | Buttons, count and reset |
+| [hello](examples/hello/) | 传送门坐标换算 | 傳送門座標換算 | Portal coordinates |
 | [studio-native](examples/studio-native/) | 重做主界面 | 重做主介面 | Custom home screen |
 | [horizon](examples/horizon/) | 多页导航、任务和设置 | 多頁導覽、工作及設定 | Navigation, tasks and settings |
 | [appearance](examples/appearance/) | 修改现有外观 | 變更現有外觀 | Restyle the launcher |
-| [motion-lab](examples/motion-lab/) | 自定义弹簧与图形 | 自訂彈簧與圖形 | Custom spring motion |
-| [orbit](examples/orbit/) | 轨迹、配色与滑块 | 軌跡、配色與滑桿 | Paths, colors and sliders |
+| [motion-lab](examples/motion-lab/) | 入场编排，逐帧调整节奏并复制原生 JS | 入場編排，逐格調整節奏並複製原生 JS | Motion Desk, scrub transitions and copy native JS |
+| [orbit](examples/orbit/) | 方块星历，预览昼夜与月相并复制 `/time set` | 方塊星曆，預覽晝夜與月相並複製 `/time set` | Daylight, preview the sky and moon phase and copy `/time set` |
 | [workbench](examples/workbench/) | 搜索、分页与分行动画 | 搜尋、分頁與逐列動畫 | Search, pagination and staggered rows |
 | [instance-kit](examples/instance-kit/) | 检查实例内容 | 檢查實例內容 | Inspect instance content |
 | [materials](examples/materials/) | 整理和导出蓝图材料 | 整理並匯出藍圖材料 | Group and export blueprint supplies |

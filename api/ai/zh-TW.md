@@ -20,10 +20,12 @@ node api/sdk/cli.mjs types LuminaStatus --lang zh-TW --json
 
 | 目標 | 專案或入口 |
 | --- | --- |
-| 原生工具頁、表單 | `hello`，回傳 `ui.page` |
+| 傳送門座標 | `hello` 以 `ui.scene` 繪製兩座浮島。換算見 `main.js`，版面與動效見 `lib/portal.js` |
+| 零權限表單 | 以 `blank` 起步，回傳 `ui.page`。下方提供最小實作 |
 | 重做主介面、分欄、切換頁面 | `studio-native` 或 `horizon`，回傳 `ui.scene`，內部路由用 `ctx.router` |
 | 搜尋、分頁、逐列進場 | `workbench`，用 `widgetKit` 組合控制項、`timelineKit` 編排動畫 |
-| 軌跡、旋轉、滑桿、配色 | `motion-lab` 或 `orbit`，使用 `scene.*` 和所需的函式庫 |
+| 入場編排 | `motion-lab` 編輯實例清單、快捷選單和通知的時長、錯開間隔與節奏。拖曳時間軸逐格預覽，複製原生 JS |
+| 方塊星曆 | `orbit` 拖曳遊戲時間查看晝夜和月相，選好拍攝時刻後複製 `/time set` 指令 |
 | 修改原生強調色、圓角、欄位 | `appearance`，玩家在管理員中套用 |
 | 實例、內容清單、材料 | `instance-kit` 或 `materials` |
 | 伺服器人數、公告、直接加入 | `server`，區分遊戲位址和 HTTPS 來源 |
@@ -31,23 +33,40 @@ node api/sdk/cli.mjs types LuminaStatus --lang zh-TW --json
 
 預設只使用 Slint 原生介面。只有作者明確選用 WebView2 時，才宣告 `ui.webview2`、撰寫非空白的 `style.css`、參考 `api/sdk/designs.d.ts` 並回傳 `ui.webview2`。原生專案不加入網頁相依套件。獨立瀏覽器預覽僅模擬互動。
 
+### 選用的製作工具
+
+- `projects` 列出每個範本的目錄、指令碼順序、圖片和權限。相對路徑以 `api/` 為起點。新專案優先用 `new` 複製完整範本，只取單一函式時請核對它使用的函式庫與圖片。
+- `studio-native` 以雪景和底欄示範實例切換，`horizon` 用 `ctx.router` 管理首頁、實例庫、資源、工作和偏好。只在玩家搜尋、翻頁或主動重新整理結果時查詢目錄。
+- 瀏覽器工坊 `api/tools/glass/` 可依固定背景取樣，匯出 `glass.png` 和圖層程式碼。只把 PNG 放入 `assets/`，用 `scene.image` 疊圖，讓帶有本地化標籤的 `scene.button` 接收點選。不要封裝工坊的瀏覽器程式碼。改變位置、尺寸或背景後重新匯出。
+- 「匯出擴充套件」會將可見背景、玻璃與原生場景指令碼寫入 .lumina.json。使用 `ui.scene`、`instances.read`、`game.launch`。只有點選且選取的實例未變時才可啟動。整組裁切以保持折射對齊，自選背景不會自動取得 MIT 授權。
+- `appearance` 的草稿可匯出為六個外觀欄位。寫入資訊清單的 `appearance` 並宣告同名權限後重新封裝。玩家在管理頁確認套用，擴充功能無法直接以草稿改寫宿主。
+
 ## 3　專案與事件
 
-使用 Node.js 22.13+。原始資訊清單與普通 JavaScript 入口分開。新專案執行 `node api/sdk/cli.mjs new my-tool hello`。替換作者、ID、名稱、版本及權限。資訊清單只含已定義的欄位。
+使用 Node.js 22.13+。原始資訊清單與普通 JavaScript 入口分開。新專案執行 `node api/sdk/cli.mjs new my-tool blank`。替換作者、ID、名稱、版本及權限。資訊清單只含已定義的欄位。
+
+將下列兩段分別儲存為 `my-tool/lumina.json` 和 `my-tool/main.js`。這份零權限表單只接受主世界的兩個整數。輸入 `-9 80` 後按 Enter，應得到地獄方塊 `-2 / 10`。完整 `hello` 支援小數、雙向換算、貼上 XYZ 及 Java 版位置文字。保留 `assets/` 內的 PNG 時，資訊清單須包含 `ui.scene`。
 
 ```json
-{"api":1,"id":"garden.count","version":"0.1.0","author":"Garden","name":"Garden","permissions":[]}
+{"api":1,"id":"garden.portal","version":"0.1.0","author":"Garden","name":{"zh-CN":"下界落点","zh-TW":"地獄落點","en":"Nether block"},"permissions":[]}
 ```
 
 ```js
 /** @param {LuminaContext} ctx */
 function main(ctx) {
-  const { state, event } = ctx;
-  state.count ??= 0;
-  if (event.type === "action" && event.id === "plus") state.count++;
+  const { event, form, state } = ctx;
+  if (event.id === "coords" || event.id === "convert") {
+    const pair = (form.coords ?? "").trim().split(/\s+/);
+    const valid = pair.length === 2 && pair.every(n => /^-?\d{1,8}$/.test(n));
+    state.block = valid ? pair.map(n => Math.floor(Number(n) / 8)) : null;
+  }
+  const button = ctx.t({ "zh-CN": "换算", "zh-TW": "換算", en: "Convert" });
+  const hint = ctx.t({ "zh-CN": "主世界整数", "zh-TW": "主世界整數", en: "Overworld integers" });
   return ui.page(ctx.extension.name, [
-    ui.metric(ctx.t({ "zh-CN": "次数", "zh-TW": "次數", en: "Count" }), state.count),
-    ui.button("plus", "+ 1", "primary")
+    ui.row(ui.span(ui.input("coords", "X Z"), 3), ui.button("convert", button, "primary")),
+    state.block
+      ? ui.metric("X  /  Z", state.block.join("  /  "), "accent")
+      : ui.text(hint + "   ·   -9 80", state.block === null ? "warning" : "muted")
   ]);
 }
 ```
@@ -81,8 +100,8 @@ function main(ctx) {
 ```sh
 node api/sdk/cli.mjs check my-tool
 node api/sdk/cli.mjs preview my-tool
-node api/sdk/cli.mjs pack my-tool garden.count.lumina.json
-node api/sdk/cli.mjs check garden.count.lumina.json
+node api/sdk/cli.mjs pack my-tool garden.portal.lumina.json
+node api/sdk/cli.mjs check garden.portal.lumina.json
 ```
 
 預覽自訂服務時，將只含虛構資料的 `mock.json` 放在 `lumina.json` 旁。它僅供本機 preview 讀取，不會封裝。先宣告相應權限、位址與來源。以完整 URL 及方法比對，忽略 POST 內容。可用 `error` 取代 `json` 測試失敗。訪客服務可對應 `social.origin` 與 `social.server`。請參閱「偵錯與封裝」或 `api/sdk/fixtures.mjs`。

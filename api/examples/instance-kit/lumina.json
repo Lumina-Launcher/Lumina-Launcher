@@ -1,18 +1,24 @@
 {
   "api": 1,
   "id": "example.instance-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "zh-CN": "实例预检",
     "zh-TW": "實例預檢",
     "en": "Instance check"
   },
   "description": {
-    "zh-CN": "启动前检查模组、资源包、光影和存档，筛出已禁用项，导出当前清单。",
-    "zh-TW": "啟動前檢查模組、資源包、光影和存檔，篩出已停用項目，匯出目前清單。",
-    "en": "Review mods, resource packs, shaders and worlds before launch. Find disabled items or export a checklist."
+    "zh-CN": "启动前检查模组、资源包、光影和存档，重新扫描后对比文件变动，导出清单。",
+    "zh-TW": "啟動前檢查模組、資源包、光影和存檔，重新掃描後比對檔案變動，匯出清單。",
+    "en": "Compare mods, packs, shaders and worlds across two scans, export a list and launch the selected instance."
   },
   "author": "Lumina",
   "license": "MIT",
-  "permissions": ["instances.read", "content.read", "game.launch", "files.export"]
+  "permissions": [
+    "ui.scene",
+    "instances.read",
+    "content.read",
+    "game.launch",
+    "files.export"
+  ]
 }

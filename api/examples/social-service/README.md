@@ -35,15 +35,23 @@ node api/sdk/cli.mjs new my-lounge social
 node api/sdk/cli.mjs preview my-lounge
 ```
 
-打开终端显示的网址，输入化名，试用「找伙伴」「好友」和「聊天室」。两个预览窗口不会互通。按 Ctrl+C 停止预览。修改 `my-lounge/main.js` 调整界面，修改 `api/examples/social-service/hub.mjs` 调整房间与好友规则。
+打开终端显示的网址，输入 `Drift`，在「好友」中给 Pip 发私信。试着输入一条草稿，切到「聊天室」再回来。最多六个对话可以分别保留草稿。两个预览窗口相互独立。按 Ctrl+C 停止预览。
 
-未配置 `mock.json` 时，预览只模拟 `https://social.example.com` 和 `play.example.com`。请先用默认地址试界面。自定义地址的模拟方法见百科「调试与打包」。真实联网请用桌面版验证。
+预览默认模拟 `https://social.example.com` 和 `play.example.com`。换地址后，按百科「调试与打包」配置 `mock.json`。
+
+保留两个默认地址，打包安装到桌面版后点「离线体验」，即可用「夏川」体验营地。消息和邀请只在本机模拟，点击加入不会启动游戏。点「退出」清空本次体验。
+
+**修改示例**
+
+- `my-lounge/lib/lounge.js` 绘制 Slint 界面，营地背景在 `my-lounge/assets/camp.png`。
+- `my-lounge/main.js` 处理会话与交互，`my-lounge/lib/rehearsal.js` 提供桌面离线数据。
+- `api/examples/social-service/hub.mjs` 定义真实服务的房间与好友规则。
 
 ### 接入自己的服务
 
 1. 在部署主机的仓库根目录运行 `node api/examples/social-service/server.mjs 8797 play.example.com`，把最后一项换成你的游戏服务器地址，可含端口。看到 `http://127.0.0.1:8797` 后保持终端运行。按 Ctrl+C 停止。端口传 `0` 可临时分配，反向代理请用固定端口。
 2. 桌面扩展只访问清单允许的公网 HTTPS 来源。将聊天域名指向部署主机，在同一台主机上用反向代理把 `/v1/*` 原样转给回环服务，配置示意见文末 **HTTPS**。不要把本机 HTTP 地址填进扩展。
-3. 在 `my-lounge/lumina.json` 中填写自己的 `id`、`name` 和 `author`。把 `origins[0]` 改为聊天服务来源，格式如 `https://social.example.com`，不带路径或末尾斜杠。把 `servers[0]` 改为第一步的游戏地址。示例只使用这两个首项，桌面端会拦住未替换的占位地址。保留 `network` 与 `game.join` 权限。
+3. 在 `my-lounge/lumina.json` 中填写自己的 `id`、`name` 和 `author`。将 `origins[0]` 换成自己的聊天服务 HTTPS 来源，省略路径和末尾斜杠。将 `servers[0]` 换成第一步的游戏地址，端口也要一致。两项都替换后才会开放访客登录。保留 `ui.scene`、`network` 和 `game.join` 权限。
 4. 在仓库根目录依次运行 `node api/sdk/cli.mjs check my-lounge` 和 `node api/sdk/cli.mjs pack my-lounge`。把生成的 `my-lounge/<id>.lumina.json` 安装到两台支持 API 1 的启动器。入口为「+ → 社区扩展 → 安装社区扩展」。
 5. 接收邀请的乙先在启动器中选中游戏实例，否则加入时会提示 `no_instance`。两人用不同昵称进入。甲从「找伙伴」申请，乙在「好友」同意。甲打开私信，发送一条消息和邀请。乙打开私信，等一次刷新（约 8 秒）即可查看。点「加入」后核对实例和地址，取消即可验证流程。实际进服还需游戏版本和模组匹配。
 
@@ -76,15 +84,23 @@ node api/sdk/cli.mjs new my-lounge social
 node api/sdk/cli.mjs preview my-lounge
 ```
 
-開啟終端機顯示的網址，輸入化名，試用「找夥伴」「好友」和「聊天室」。兩個預覽視窗無法互通。按 Ctrl+C 停止預覽。編輯 `my-lounge/main.js` 調整介面，編輯 `api/examples/social-service/hub.mjs` 調整聊天室與好友規則。
+開啟終端機顯示的網址，輸入 `Drift`，在「好友」中傳私訊給 Pip。試著輸入一則草稿，切到「聊天室」再回來。最多六段對話可以分別保留草稿。兩個預覽視窗彼此獨立。按 Ctrl+C 停止預覽。
 
-未設定 `mock.json` 時，預覽只模擬 `https://social.example.com` 和 `play.example.com`。請先用預設位址測試介面。自訂位址的模擬方式見百科「偵錯與封裝」。實際連線請用桌面版驗證。
+預覽預設模擬 `https://social.example.com` 和 `play.example.com`。更換位址後，依百科「偵錯與封裝」設定 `mock.json`。
+
+保留兩個預設位址，封裝安裝到桌面版後按「離線體驗」，就能用「夏川」體驗營地。訊息和邀請只在本機模擬，按加入不會啟動遊戲。按「退出」清空這次體驗。
+
+**修改範例**
+
+- `my-lounge/lib/lounge.js` 繪製 Slint 介面，營地背景位於 `my-lounge/assets/camp.png`。
+- `my-lounge/main.js` 處理工作階段與互動，`my-lounge/lib/rehearsal.js` 提供桌面離線資料。
+- `api/examples/social-service/hub.mjs` 定義實際服務的聊天室與好友規則。
 
 ### 接上自己的服務
 
 1. 在部署主機的儲存庫根目錄執行 `node api/examples/social-service/server.mjs 8797 play.example.com`，將最後一項換成你的遊戲伺服器位址，可含連接埠。看到 `http://127.0.0.1:8797` 後保持終端機執行。按 Ctrl+C 停止。連接埠填入 `0` 可暫時分配，反向代理請使用固定連接埠。
 2. 桌面擴充功能只存取資訊清單允許的公開 HTTPS 來源。將聊天網域指向部署主機，在同一台主機用反向代理將 `/v1/*` 原樣轉送到本機服務，設定範例見文末 **HTTPS**。請勿在擴充功能填入本機 HTTP 位址。
-3. 在 `my-lounge/lumina.json` 填寫自己的 `id`、`name` 和 `author`。將 `origins[0]` 改為聊天服務來源，格式如 `https://social.example.com`，不含路徑或結尾斜線。將 `servers[0]` 改為第一步的遊戲位址。範例只使用兩份清單的第一項，桌面版會攔下未替換的範例位址。保留 `network` 與 `game.join` 權限。
+3. 在 `my-lounge/lumina.json` 填入自己的 `id`、`name` 和 `author`。將 `origins[0]` 換成自己的聊天服務 HTTPS 來源，省略路徑和結尾斜線。將 `servers[0]` 換成第一步的遊戲位址，連接埠也要相同。兩項都替換後才會開放訪客登入。保留 `ui.scene`、`network` 與 `game.join` 權限。
 4. 在儲存庫根目錄依序執行 `node api/sdk/cli.mjs check my-lounge` 和 `node api/sdk/cli.mjs pack my-lounge`。把產生的 `my-lounge/<id>.lumina.json` 安裝到兩台支援 API 1 的啟動器。入口為「+ → 社群擴充功能 → 安裝社群擴充功能」。
 5. 接收邀請的乙先在啟動器選取遊戲實例，否則加入時會提示 `no_instance`。兩人用不同暱稱進入。甲從「找夥伴」申請，乙在「好友」同意。甲開啟私訊，傳送一則訊息和邀請。乙開啟私訊，等一次更新（約 8 秒）即可查看。按「加入」後核對實例與位址，取消即可驗證流程。實際加入伺服器仍須配合遊戲版本與模組。
 
@@ -117,15 +133,23 @@ node api/sdk/cli.mjs new my-lounge social
 node api/sdk/cli.mjs preview my-lounge
 ```
 
-Open the printed URL, choose a nickname and try **Players**, **Friends** and **Rooms**. Two preview windows cannot talk to each other. Press Ctrl+C to stop. Edit `my-lounge/main.js` for layout changes or `api/examples/social-service/hub.mjs` for rooms and friendship rules.
+Open the printed URL, enter `Drift` and message Pip in **Friends**. Start a draft, switch to **Rooms**, then reopen the conversation. Up to six conversations keep separate drafts. Preview windows are isolated. Press Ctrl+C to stop.
 
-Without `mock.json`, the preview only simulates `https://social.example.com` and `play.example.com` for this example. Keep those defaults while trying the UI. See **Test & package** in the developer guide to simulate custom addresses. Verify real connections on desktop.
+The preview simulates `https://social.example.com` and `play.example.com` by default. For custom addresses, set up `mock.json` as described in **Test & package**.
+
+Keep both default addresses to try the desktop demo. Pack and install the extension, then choose **Try offline** to explore as Summer. Messages and invitations stay on this device. **Join** will not start a game. **Leave** clears the demo session.
+
+**Customize the example**
+
+- `my-lounge/lib/lounge.js` draws the Slint interface using the camp image in `my-lounge/assets/camp.png`.
+- `my-lounge/main.js` handles sessions and actions. `my-lounge/lib/rehearsal.js` supplies desktop demo data.
+- `api/examples/social-service/hub.mjs` defines room and friendship rules for a live service.
 
 ### Connect your service
 
 1. On your deployment host, run `node api/examples/social-service/server.mjs 8797 play.example.com` from the repository root. Replace the last argument with your game server address and optional port. Keep the terminal open after you see `http://127.0.0.1:8797`. Press Ctrl+C to stop. Port `0` selects a temporary port. Use a fixed one for the reverse proxy.
 2. Desktop extensions can reach approved public HTTPS origins. Point your chat domain to the deployment host. On that machine, use a reverse proxy to forward `/v1/*` to the loopback service with the path intact. See **HTTPS** below. Keep local HTTP addresses out of the extension.
-3. Edit `id`, `name` and `author` in `my-lounge/lumina.json`. Set `origins[0]` to your chat service origin in the form `https://social.example.com`, without a path or trailing slash. Set `servers[0]` to the game address from step 1. The sample uses only the first entry in each list. Its desktop client blocks both placeholder addresses. Keep the `network` and `game.join` permissions.
+3. Edit `id`, `name` and `author` in `my-lounge/lumina.json`. Set `origins[0]` to your chat service’s HTTPS origin without a path or trailing slash. Set `servers[0]` to the exact game address from step 1, including any port. Guest sign-in appears once both entries have changed. Keep the `ui.scene`, `network` and `game.join` permissions.
 4. From the repository root, run `node api/sdk/cli.mjs check my-lounge` and then `node api/sdk/cli.mjs pack my-lounge`. Install `my-lounge/<id>.lumina.json` on two API 1 launchers via **+ → Community extensions → Install community extension**.
 5. Have the recipient select a game instance in Lumina first. Otherwise joining reports `no_instance`. Sign in with different guest names. One guest sends a request from **Players**. The other accepts under **Friends**. The first guest sends a private message and an invitation. Open the conversation on the receiving side and allow one refresh (about 8 seconds). Click **Join** to check the instance and address, then cancel to finish the test. Playing on a live server also requires compatible game versions and mods.
 

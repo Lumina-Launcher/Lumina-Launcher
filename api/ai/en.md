@@ -20,10 +20,12 @@ node api/sdk/cli.mjs types LuminaStatus --lang en --json
 
 | Goal | Project or entry |
 | --- | --- |
-| Native tools and forms | `hello`, return `ui.page` |
+| Portal coordinates | `hello` draws two islands with `ui.scene`. Find the math in `main.js` and the layout and animation in `lib/portal.js` |
+| Forms with no permissions | Start from `blank` and return `ui.page`. See the minimal example below |
 | Full home screen, columns and tabs | `studio-native` or `horizon`, return `ui.scene`, use `ctx.router` for internal routes |
 | Search, paging, staggered rows | `workbench` with `widgetKit` for controls and `timelineKit` for animations |
-| Paths, rotation, sliders and palettes | `motion-lab` or `orbit`, use `scene.*` and optional kits |
+| Motion Desk | `motion-lab` edits duration, stagger and easing for instance lists, quick menus and notifications. Scrub frame by frame and copy native JS |
+| Daylight | `orbit` previews day, night and moon phases. Pick a time for a screenshot and copy the `/time set` command |
 | Native accents, corners and rail placement | `appearance`, applied by the player in the manager |
 | Instances, content and materials | `instance-kit` or `materials` |
 | Player counts, news and direct join | `server`, distinguish game addresses from HTTPS origins |
@@ -31,23 +33,40 @@ node api/sdk/cli.mjs types LuminaStatus --lang en --json
 
 Use native Slint by default. Only if the author explicitly requests WebView2, declare `ui.webview2`, provide a non-empty `style.css`, consult `api/sdk/designs.d.ts` and return `ui.webview2`. Keep native projects free of web dependencies. The standalone browser preview simulates interaction.
 
+### Optional authoring tools
+
+- Read `projects` in `api/ai/index.json` for the template directory, script order, images and permissions. Resolve directories from `api/`. Copy complete templates with `new`. When reusing one function, check its library and asset references.
+- Use `studio-native` for a bottom dock and instance switcher. Use `horizon` for a home screen, instance library, catalog, tasks and preferences with `ctx.router`. Query the catalog only on search, paging or explicit refresh.
+- The browser workshop at `api/tools/glass/` samples a fixed background and exports `glass.png` and layer code. Keep its browser code outside extensions. Place the PNG in `assets/`, paint it with `scene.image` and use a labeled `scene.button` for input. Regenerate when the position, size or background changes.
+- Export extension packages the visible crop, glass and a native script in .lumina.json. It uses `ui.scene`, `instances.read` and `game.launch`. Require a click and an unchanged selection before launch. Crop the background and glass as one group. Custom backgrounds do not inherit the SDK’s MIT license.
+- The `appearance` example exports six style fields. Put the object under `appearance` in the manifest, request the matching permission and repack. Players apply the installed style in Manage. Drafts cannot directly edit the host.
+
 ## 3　Project and event model
 
-Use Node.js 22.13+. Keep the source manifest separate from the plain JavaScript entry point. Run `node api/sdk/cli.mjs new my-tool hello` for a new project. Replace author, ID, name, version and permissions. Use only defined manifest fields.
+Use Node.js 22.13+. Keep the source manifest separate from the plain JavaScript entry point. Run `node api/sdk/cli.mjs new my-tool blank` for a new project. Replace author, ID, name, version and permissions. Use only defined manifest fields.
+
+Save the two blocks below as `my-tool/lumina.json` and `my-tool/main.js`. This form takes two Overworld integers and needs no permissions. Enter `-9 80` and press Enter to get the Nether block `-2 / 10`. The full `hello` template handles decimals, both directions, pasted XYZ lines and Java Edition location text. If you keep the PNGs in `assets/`, keep `ui.scene` in the manifest.
 
 ```json
-{"api":1,"id":"garden.count","version":"0.1.0","author":"Garden","name":"Garden","permissions":[]}
+{"api":1,"id":"garden.portal","version":"0.1.0","author":"Garden","name":{"zh-CN":"下界落点","zh-TW":"地獄落點","en":"Nether block"},"permissions":[]}
 ```
 
 ```js
 /** @param {LuminaContext} ctx */
 function main(ctx) {
-  const { state, event } = ctx;
-  state.count ??= 0;
-  if (event.type === "action" && event.id === "plus") state.count++;
+  const { event, form, state } = ctx;
+  if (event.id === "coords" || event.id === "convert") {
+    const pair = (form.coords ?? "").trim().split(/\s+/);
+    const valid = pair.length === 2 && pair.every(n => /^-?\d{1,8}$/.test(n));
+    state.block = valid ? pair.map(n => Math.floor(Number(n) / 8)) : null;
+  }
+  const button = ctx.t({ "zh-CN": "换算", "zh-TW": "換算", en: "Convert" });
+  const hint = ctx.t({ "zh-CN": "主世界整数", "zh-TW": "主世界整數", en: "Overworld integers" });
   return ui.page(ctx.extension.name, [
-    ui.metric(ctx.t({ "zh-CN": "次数", "zh-TW": "次數", en: "Count" }), state.count),
-    ui.button("plus", "+ 1", "primary")
+    ui.row(ui.span(ui.input("coords", "X Z"), 3), ui.button("convert", button, "primary")),
+    state.block
+      ? ui.metric("X  /  Z", state.block.join("  /  "), "accent")
+      : ui.text(hint + "   ·   -9 80", state.block === null ? "warning" : "muted")
   ]);
 }
 ```
@@ -81,8 +100,8 @@ Allow up to 4 async host requests per event, about 400 ms of script time and 18 
 ```sh
 node api/sdk/cli.mjs check my-tool
 node api/sdk/cli.mjs preview my-tool
-node api/sdk/cli.mjs pack my-tool garden.count.lumina.json
-node api/sdk/cli.mjs check garden.count.lumina.json
+node api/sdk/cli.mjs pack my-tool garden.portal.lumina.json
+node api/sdk/cli.mjs check garden.portal.lumina.json
 ```
 
 For custom services, put a `mock.json` file with fictional data beside `lumina.json`. Only local preview reads it. The packer excludes it. Declare permissions, addresses and origins first. Match the method and full URL. POST bodies are ignored. Replace `json` with `error` for failure tests. Map a guest lobby using `social.origin` and `social.server`. See Test & package or `api/sdk/fixtures.mjs`.

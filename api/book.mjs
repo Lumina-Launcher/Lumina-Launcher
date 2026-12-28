@@ -1,5 +1,5 @@
 import { titles, permissions, chapter, remedies } from "./guides.mjs";
-import { examples, kitSources, loadExample, downloadPackage } from "./sdk/examples.mjs";
+import { examples, exampleAssets, kitSources, loadExample, downloadPackage } from "./sdk/examples.mjs";
 import { localizeMethod, methodKeywords, validateManifest, validatePackage } from "./sdk/validate.mjs";
 import { groups as typeGroups, localizeType, matchingTypes, methodTypes } from "./sdk/types.mjs";
 
@@ -74,8 +74,6 @@ const displayGroups = [
   [["可选工具库", "選用函式庫", "Optional libraries"], kits],
   [["第三方网页扩展", "第三方網頁擴充", "Third-party web UI"], ["webview2", "design"]]
 ];
-const sampleIcons = { hello:"start", "studio-native":"blocks", horizon:"layout", "motion-lab":"motion", orbit:"motion", workbench:"kit-widget",
-  appearance:"settings", server:"connect", social:"social", "instance-kit":"check", materials:"manifest" };
 let rows = [], list = {}, contracts = [];
 const byType = new Map();
 const guideIndex = new Map();
@@ -183,51 +181,97 @@ function intro(text) { return '<p class="intro">' + esc(text) + "</p>"; }
 function heading(lead, name) {
   return '<p class="kicker">' + esc(lead) + "</p><h1>" + esc(name) + "</h1>";
 }
+const exampleGroups = {
+  launcher: ["studio-native", "horizon"],
+  design: ["appearance", "motion-lab"],
+  community: ["server", "social"],
+  play: ["hello", "orbit", "materials"],
+  files: ["workbench", "instance-kit"]
+};
+const exampleGroupName = group => ({
+  all:t("全部","全部","All"), launcher:t("整页重绘","整頁重繪","Home screens"),
+  design:t("外观与动效","外觀與動效","Design"), community:t("联机与聊天","連線與聊天","Multiplayer"),
+  play:t("游戏工具","遊戲工具","In game"), files:t("实例管理","實例管理","Instances")
+})[group];
+const imageURL = id => "./art/" + id + "-" + lang + ".webp";
+const glassURL = id => "./tools/glass/?lang=" + lang + "&demo=" + id;
+let cover = "studio-native", category = "all";
+
+function coverImage() {
+  const tabs = exampleGroups.launcher.map(id =>
+    `<button type="button" aria-pressed="${cover===id}" data-cover="${id}">${esc(list[id].name[lang])}</button>`
+  ).join("");
+  const preview = esc(previewURL(cover));
+  return `<a class="hero-art" href="${preview}" aria-label="${esc(buttons.preview() + " " + list[cover].name[lang])}">
+      <img src="${imageURL(cover)}" width="1080" height="680" fetchpriority="high" alt=""></a>
+    <figcaption>
+      <div class="cover-tabs" role="group" aria-label="${t("选择封面","選擇封面","Choose a home screen")}">${tabs}</div>
+      <a class="art-go" href="${preview}">${t("打开预览","開啟預覽","Open preview")} ${icon("arrow")}</a>
+    </figcaption>`;
+}
+
 function home() {
   const topics = [
-    ["layout", ["重新设计首页，或只调整原生布局。","重新設計首頁，或只調整原生配置。","Replace the home screen or restyle native controls."]],
-    ["library", ["写出自己的运动曲线，分享给其他作者。","寫出自己的運動曲線，分享給其他作者。","Sample a custom easing curve and share your library."]],
-    ["connect", ["接入公告、在线人数、好友和游戏邀请。","接上公告、線上人數、好友和遊戲邀請。","Add server news, player counts, friends and invites."]],
-    ["manifest", ["选好模板，自动生成项目配置。","選好範本，自動產生專案設定。","Choose a template and generate its configuration."]],
-    ["assistant", ["给 AI 一份带有真实接口和限制的需求。","給 AI 一份包含真實介面及限制的需求。","Give an assistant a brief grounded in this SDK."]],
-    ["reference", ["查用法、参数、返回值和所需权限。","查詢用法、參數、回傳值和所需權限。","Look up signatures, results, permissions and examples."]]
+    ["layout", ["用原生图层安排文字、按钮、图片和转场。","用原生圖層安排文字、按鈕、圖片和轉場。","Compose native layers, controls and transitions."]],
+    ["library", ["编排关键帧，把自定义动效封装成库。","編排關鍵影格，把自訂動效封裝成函式庫。","Animate keyframes and share a reusable library."]],
+    ["connect", ["接入服务器状态、好友、私信和联机邀请。","接入伺服器狀態、好友、私訊和連線邀請。","Connect status, friends, messages and invites."]],
+    ["manifest", ["根据示例生成项目清单和权限列表。","依範例產生專案資訊清單和權限列表。","Get a manifest and permissions for your template."]],
+    ["assistant", ["为 AI 准备项目需求、接口和限制。","為 AI 準備專案需求、介面和限制。","Give an AI your requirements, APIs and limits."]],
+    ["reference", ["查参数、返回值和可运行的调用示例。","查詢參數、傳回值和可執行的呼叫範例。","Look up parameters, return types and examples."]]
   ];
-  return `<div class="hero"><div><p class="kicker">Lumina &nbsp; / &nbsp; ${title("home")}</p>
-    <h1>${t("把 <em>Lumina</em><br>做成你想要的样子", "把 <em>Lumina</em><br>做成你想要的樣子", "Make <em>Lumina</em><br>your own")}</h1>
-    ${intro(t("用 JavaScript 写功能，用 Slint 原生控件重做整套主界面。先在浏览器里试用示例。", "使用 JavaScript 寫功能，用 Slint 原生控制項重新設計整套主介面。先在瀏覽器試用範例。", "Write JavaScript and design a new home screen with native Slint controls. Try a working example in your browser."))}
-    <div class="actions">${btn("#start", t("开始开发","開始開發","Get started"), true, "arrow")}
+  return `<div class="hero"><div><p class="kicker">Lumina SDK &nbsp; / &nbsp; API 1</p>
+    <h1>${t("用扩展重绘<br><em>Lumina</em>", "用擴充功能重繪<br><em>Lumina</em>", "Make <em>Lumina</em><br>your own")}</h1>
+    ${intro(t("用 JavaScript 写功能，用 Slint 绘制界面。从一个工具到整套首页，都可以从示例开始。","用 JavaScript 寫功能，用 Slint 繪製介面。從單一工具到整套首頁，都可以從範例開始。","Write JavaScript and draw with native Slint. Start with a small tool or redesign the entire home screen."))}
+    <div class="actions">${btn("#start",t("开始开发","開始開發","Get started"),true,"arrow")}
       ${btn("#examples", title("examples") + " · " + Object.keys(examples).length)}</div>
-    </div><figure><a class="hero-art" href="${esc(previewURL("studio-native"))}" aria-label="${esc(buttons.preview() + " " + list["studio-native"].name[lang])}">
-      <img src="./harbour.svg" width="610" height="380" alt=""></a><figcaption>
-      ${esc(list["studio-native"].name[lang])} · ui.scene <a href="${esc(previewURL("studio-native"))}">${t("试用原生布局", "試用原生配置", "Try native layout")} ↗</a></figcaption></figure></div>
-    ${note("API 1 开发预览 · 网页示例使用模拟数据。安装扩展需要支持 API 1 的桌面版本。SDK 与示例采用 MIT 许可。", "API 1 開發預覽 · 網頁範例使用模擬資料。安裝擴充功能需要支援 API 1 的桌面版本。SDK 與範例採用 MIT 授權。", "API 1 developer preview · Browser examples use simulated data. Desktop installation needs an API 1 build. SDK and examples are MIT licensed.")}
+    </div><figure id="cover">${coverImage()}</figure></div>
+    <div class="home-strip">${icon("blocks")}<p>${t("SDK 和示例采用 MIT 许可。浏览器使用模拟数据，安装示例需要支持 API 1 的启动器。","SDK 和範例採用 MIT 授權。瀏覽器使用模擬資料，安裝範例需要支援 API 1 的啟動器。","MIT-licensed SDK and examples. Browser previews use sample data. Installation requires an API 1 build.")}</p></div>
     <h2>${t("你想做什么？","你想做什麼？","What do you want to build?")}</h2>
     <div class="resources">${topics.map(([key, words]) =>
-      `<a class="topic" href="#${key}">${icon(key)}<h3>${title(key)}${key === "reference" ? " · " + rows.length : ""}</h3><p>${t(...words)}</p></a>`
+      `<a class="topic" href="#${key}">${icon(key)}<h3>${title(key)}${key==="reference" ? " · " + rows.length : ""}</h3><p>${t(...words)}</p></a>`
     ).join("")}</div>
-    <h2>${t("已经准备好 Node.js？","已經準備好 Node.js？","Already have Node.js?")}</h2>
-    ${p("使用 Node.js 22.13 或更高版本。在公开仓库根目录运行下列命令。", "使用 Node.js 22.13 或更新版本。在公開儲存庫根目錄執行下列指令。", "Run these commands at the public repository root with Node.js 22.13 or later.")}
+    <h2>${t("创建第一个项目","建立第一個專案","Create your first project")}</h2>
+    ${p("使用 Node.js 22.13 或更高版本，在公开仓库根目录运行。将 hello 换成 blank 就能从零权限空白页开始。","使用 Node.js 22.13 或更新版本，在公開儲存庫根目錄執行。將 hello 換成 blank 即可從零權限空白頁開始。","Run at the public repository root with Node.js 22.13 or later. Use blank instead of hello to start with an empty permission list.")}
     ${code("Terminal", "node api/sdk/cli.mjs new my-tool hello\nnode api/sdk/cli.mjs preview my-tool")}
     ${links(["#start",title("start")], [repo + "/tree/main/api", "GitHub ↗"])}`;
 }
 
 function gallery() {
-  const catalog = Object.entries(list).map(([id, meta]) => {
-    const kind = meta.permissions.includes("ui.scene") ? "ui.scene" :
-      meta.permissions.includes("ui.webview2") ? "ui.webview2" : id === "appearance" ? "appearance" : "ui.page";
-    return `<section class="sample" id="s-${id}">
-      <header>${icon(sampleIcons[id])}<h3>${esc(meta.name[lang])}</h3><span class="flag">${kind}</span></header>
+  const all = Object.values(exampleGroups).flat();
+  const groups = { all, ...exampleGroups };
+  const filters = Object.entries(groups).map(([key,ids]) =>
+    `<button type="button" data-category="${key}" aria-pressed="${category===key}">${exampleGroupName(key)} <span>${ids.length}</span></button>`
+  ).join("");
+  const catalog = all.map((id,i) => {
+    const meta = list[id], name = esc(meta.name[lang]);
+    const command = "node api/sdk/cli.mjs new my-tool " + id + "\nnode api/sdk/cli.mjs preview my-tool";
+    const isLauncher = exampleGroups.launcher.includes(id);
+    return `<section class="sample" id="s-${id}" data-sample="${id}"${groups[category].includes(id) ? "" : " hidden"}>
+      <a class="shot" href="${esc(previewURL(id))}" aria-label="${esc(buttons.preview())} · ${name}">
+        <img src="${imageURL(id)}" width="1080" height="680" loading="${i<2 ? "eager" : "lazy"}" decoding="async" alt="">
+      </a>
+      <header><h3>${name}</h3><a class="template-code" title="${title("manifest")}" href="#manifest/${id}">${id} ${icon("manifest")}</a></header>
       <p>${esc(meta.description[lang])}</p>
-      <div class="sample-info"><a class="chip" href="#manifest/${id}">${id}</a> ${meta.permissions.length} ${t("项权限", "項權限", "permissions")}</div>
-      <footer>${btn(previewURL(id), buttons.preview(), true, "arrow")}
-        <button class="btn" data-download="${id}">${buttons.install()}</button>
-        <a href="${repo}/tree/main/api/examples/${id}">${buttons.code()} ↗</a></footer></section>`;
+      <footer>${btn(previewURL(id),buttons.preview(),true,"arrow")}
+        <button class="btn" data-download="${id}">${icon("install")} ${buttons.install()}</button>
+        <a href="${repo}/tree/main/api/examples/${id}">${buttons.code()} ↗</a>
+      </footer>
+      <details class="recipe"><summary>${t("使用这个模板","使用這個範本","Use this template")}
+        <span>${meta.permissions.length} ${t("项权限","項權限",meta.permissions.length===1 ? "permission" : "permissions")}</span></summary>
+        ${code("Terminal",command)}
+        <p class="capabilities">${meta.permissions.map(p=>`<code>${esc(p)}</code>`).join(" ")}</p>
+        <div class="actions">${btn("#manifest/"+id,title("manifest"))}${btn("#assistant/"+id,t("交给 AI","交給 AI","AI brief"))}
+        ${isLauncher ? btn(glassURL(id),t("重做玻璃","重做玻璃","Edit glass")) : ""}</div>
+      </details>
+    </section>`;
   }).join("");
-  return heading("SDK · MIT", title("examples")) +
-    intro(t("所有示例在启动器中都用 Slint 原生渲染。可以先在浏览器里试用，点击模板名生成自己的清单。", "所有範例在啟動器中均使用 Slint 原生繪製。可先用瀏覽器試用，再點選範本名稱產生資訊清單。", "Every example uses native Slint in Lumina. Try it in a browser, then choose its template ID to generate your manifest.")) +
-    note("下载的是完整的 .lumina.json 示例包。旧版启动器无法安装。服务器和聊天示例使用占位地址，接入真实服务前请修改项目源码。", "下載的是完整的 .lumina.json 範例套件。舊版啟動器無法安裝。伺服器及聊天範例使用預留位址，實際連線前請修改專案原始碼。", "Downloads are bundled .lumina.json examples. Older launchers cannot install them. Server and chat templates use placeholder addresses. Edit their source to connect to your service.") +
-    `<div class="samples">${catalog}</div>` +
-    links(["#start", title("start")], ["#install", title("install")], ["#connect", title("connect")]);
+  return `<div class="collection-head"><div>${heading("Slint   /   MIT",title("examples"))}</div>
+    ${btn(glassURL("studio-native"),t("制作玻璃控件","製作玻璃控制項","Glass workshop"),false,"arrow")}</div>
+    ${intro(t("点击画面试用。展开模板可复制创建命令，或把接口和权限交给 AI。","點選畫面試用。展開範本可複製建立指令，或把介面和權限交給 AI。","Select an image to try it. Expand a template to get the setup commands or a brief for your AI."))}
+    <div class="filter-pills" role="group" aria-label="${t("按用途筛选","按用途篩選","Filter examples")}">${filters}</div>
+    <div class="samples">${catalog}</div>
+    ${note("预览使用模拟数据。下载的 .lumina.json 可在支持 API 1 的启动器安装。服务器和聊天示例使用占位地址，接入真实服务前请改成自己的地址。","預覽使用模擬資料。下載的 .lumina.json 可在支援 API 1 的啟動器安裝。伺服器和聊天範例使用預留位址，連線前請改成自己的位址。","Previews use sample data. Install the .lumina.json package in an API 1 build. Replace the placeholder addresses before connecting the server and chat examples to your services.")}
+    ${links(["#start",title("start")],["#install",title("install")],["#connect",title("connect")])}`;
 }
 
 function typeBlock(entry, nested = false) {
@@ -502,7 +546,10 @@ function brief() {
     "node api/sdk/cli.mjs new my-tool " + template,
     t("只使用 api/sdk/ 的 .d.ts 和 api/reference/ 里存在的接口。根据实际需求最小化权限。", "只使用 api/sdk/ 的 .d.ts 與 api/reference/ 中實際存在的介面。僅申請需要的權限。", "Use only methods present in api/sdk/*.d.ts and api/reference/. Minimize permissions."),
     t("使用普通 JavaScript main(ctx)，默认只返回 Slint 原生 ui.page 或 ui.scene。仅在作者明确要求时使用 WebView2。自定义库放在 lib/。", "使用一般 JavaScript main(ctx)，預設僅回傳 Slint 原生 ui.page 或 ui.scene。僅在作者明確要求時使用 WebView2。自訂函式庫放在 lib/。", "Write plain JavaScript main(ctx). Use Slint ui.page or ui.scene. Opt into WebView2 only on an explicit request. Put custom libraries in lib/."),
-    "node api/sdk/cli.mjs docs ui.page --json --lang " + lang,
+    "node api/sdk/cli.mjs docs " + (meta.permissions.includes("ui.scene") ? "ui.scene" : "ui.page") + " --json --lang " + lang,
+    t("入口与库", "入口與函式庫", "Entry and libraries") + "  " + [...examples[template].map(n => "lib/" + n + ".js"),"main.js"].join(", "),
+    t("图片", "圖片", "Images") + "  " + (exampleAssets[template] || []).map(n => "assets/" + n + ".png").join(", "),
+    ...(exampleGroups.launcher.includes(template) ? [t("固定背景的玻璃材质由此工具预制", "固定背景的玻璃材質由此工具預先製作", "Bake glass for fixed backdrops here") + "  " + new URL(glassURL(template),base).href] : []),
     t("保留启动器的权限检查、确认和恢复入口。禁止使用登录凭据、官方密钥、任意文件、DOM、fetch、require 或系统命令。", "保留啟動器權限檢查、確認及還原入口。禁止使用登入憑證、官方金鑰、任意檔案、DOM、fetch、require 或系統指令。", "Preserve launcher permissions, prompts and recovery controls. No credentials, official keys, arbitrary files, DOM, fetch, require or shell commands."),
     t("给出能直接使用的文件、说明和实际测试结果，区分模拟与真实环境。不要代为发布或联网。", "給出可直接使用的檔案、說明及實際測試結果，區分模擬和真實環境。請勿代為發佈或連線。", "Provide working files, instructions and actual test results. Distinguish simulation from live tests. Do not publish or contact external services."),
     "node api/sdk/cli.mjs check my-tool",
@@ -544,6 +591,7 @@ function render(options = {}) {
   else window.scrollTo(0, 0);
 }
 function navigate() {
+  category = "all";
   $("query").value = "";
   menu(false);
   render();
@@ -637,7 +685,17 @@ addEventListener("click", async e => {
   }
   const button = e.target.closest("button");
   if (!button) return;
-  if (button.hasAttribute("data-copy")) {
+  if (button.dataset.cover) {
+    cover = button.dataset.cover;
+    $("cover").innerHTML = coverImage();
+    $("cover").querySelector('[aria-pressed="true"]').focus({ preventScroll:true });
+  } else if (button.dataset.category) {
+    category = button.dataset.category;
+    for (const label of document.querySelectorAll("[data-category]"))
+      label.setAttribute("aria-pressed", String(label === button));
+    for (const sample of document.querySelectorAll("[data-sample]"))
+      sample.hidden = category !== "all" && !exampleGroups[category].includes(sample.dataset.sample);
+  } else if (button.hasAttribute("data-copy")) {
     const node = button.closest(".snippet").querySelector("code");
     await copy(node.textContent, node);
   } else if (button.dataset.copyType) {

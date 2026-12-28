@@ -24,6 +24,7 @@
       <select id="theme" aria-label="Theme"><option value="light"></option><option value="dark"></option><option value="oled">OLED</option></select>
       <select id="viewport" aria-label="Viewport"><option value="fit"></option><option value="desktop">1080 × 680</option><option value="small">820 × 480</option><option value="phone">360 × 640</option></select>
       <button id="refresh"></button><button id="restart"></button>
+      <button id="expand" aria-pressed="false" aria-controls="playground"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
     </nav>
   </header>
   <main id="playground">
@@ -43,5 +44,11 @@
     <header><strong id="logTitle"></strong><button id="closeLog"></button></header>
     <ol id="log"></ol>
   </section>
+  <dialog id="copyPanel" aria-labelledby="copyTitle" aria-describedby="copyHelp">
+    <strong id="copyTitle"></strong>
+    <textarea id="copyText" aria-labelledby="copyTitle" dir="auto" readonly spellcheck="false"></textarea>
+    <div id="copyHelp" role="status"></div>
+    <div class="copy-actions"><button id="closeCopy" autofocus></button><button id="saveText" hidden></button><button id="confirmCopy"></button></div>
+  </dialog>
 </body>
 </html>

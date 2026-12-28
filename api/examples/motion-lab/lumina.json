@@ -1,18 +1,18 @@
 {
   "api": 1,
   "id": "example.motion-lab",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "zh-CN": "动效实验室",
-    "zh-TW": "動效實驗室",
-    "en": "Motion Lab"
+    "zh-CN": "入场编排",
+    "zh-TW": "入場編排",
+    "en": "Motion Desk"
   },
   "description": {
-    "zh-CN": "让九张纸片展成扇面、逐浪或绽放。调整时长和间隔，试用可复制的动效库。",
-    "zh-TW": "讓九張紙片展成扇面、逐浪或綻放。調整時長和間隔，試用可重複使用的動效庫。",
-    "en": "Turn nine paper strips into a fan, a wave or a blossom. Tune the timing and reuse the animation library in your own project."
+    "zh-CN": "为实例、菜单和通知编排入场动效。调整方向、曲线、时长和间隔，沿时间轴检查画面，再复制可直接使用的原生场景代码。",
+    "zh-TW": "為實例、選單和通知編排入場動態效果。調整方向、曲線、時長和間隔，沿時間軸檢查畫面，再複製可直接使用的原生場景程式碼。",
+    "en": "Choreograph instance tiles, menu items and notifications. Tune the direction, easing and timing, scrub through the result and copy runnable native scene code."
   },
   "author": "Lumina",
   "license": "MIT",
-  "permissions": ["ui.scene"]
+  "permissions": ["ui.scene", "clipboard.write"]
 }

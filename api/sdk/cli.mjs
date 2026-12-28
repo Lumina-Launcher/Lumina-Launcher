@@ -30,7 +30,7 @@ function help() {
     '  book                          ' + t('Read the developer guide offline', '离线阅读开发者百科', '離線閱讀開發者百科'),
     '  docs [name|keyword] [--json]  ' + t('Search the offline API reference', '离线查询接口参考', '離線查詢介面參考'),
     '  types [name|field] [--json]   ' + t('Look up types and fields', '查询类型和字段', '查詢型別與欄位'),
-    '  new <dir> [example]           ' + t('Start from an example (default hello)', '从示例创建项目（默认 hello）', '從範例建立專案（預設 hello）'),
+    '  new <dir> [example]           ' + t('Use an example (default hello) or blank', '从示例或 blank 创建项目（默认 hello）', '用範例或 blank 建立專案（預設 hello）'),
     '  add <dir> <kit>               ' + t('Copy an optional library', '复制可选库', '複製選用函式庫') + ' · ' + kitNames,
     '  lib <dir> <name>              ' + t('Create a custom library', '创建自定义库', '建立自訂函式庫'),
     '  check <dir|*.lumina.json>     ' + t('Check manifest, JS syntax and PNG headers', '核对清单、JS 语法和 PNG 文件头', '檢查資訊清單、JS 語法和 PNG 檔頭'),
@@ -329,12 +329,21 @@ function installLibrary(dir, name, kit) {
 function create(dir, example = 'hello') {
   if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(example)) fail(t('Invalid example name', '示例名称无效', '範例名稱無效'));
   const template = join(sdk, '..', 'examples', example);
-  if (!inspect(template)?.isDirectory()) fail(t('Unknown example', '找不到示例', '找不到範例') + ' · ' + example);
+  if (example !== 'blank' && !inspect(template)?.isDirectory()) fail(t('Unknown example', '找不到示例', '找不到範例') + ' · ' + example);
   const existing = inspect(dir);
   if (existing && (!existing.isDirectory() || readdirSync(dir).length)) {
     fail(t('Choose an empty folder', '请选择空目录', '請選擇空資料夾'));
   }
-  const { manifest, files: sources } = readProject(template);
+  const { manifest, files: sources } = example === 'blank' ? {
+    manifest: {
+      api: 1, id: 'studio.project', version: '0.1.0', author: 'Studio',
+      name: { 'zh-CN': '我的扩展', 'zh-TW': '我的擴充功能', en: 'My extension' },
+      permissions: []
+    },
+    files: {
+      'main.js': '/** @param {LuminaContext} ctx */\nfunction main(ctx) {\n  return ui.page(ctx.extension.name, []);\n}\n'
+    }
+  } : readProject(template);
   const config = {
     compilerOptions: {
       checkJs: true, noEmit: true, target: 'ES2022', lib: ['ES2022'],

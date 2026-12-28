@@ -1,263 +1,351 @@
-// MIT · Horizon. The launcher handles credentials, confirmations and downloads.
+// MIT · Emberfall. All host calls stay here. Drawing and motion live in lib/.
 lumina.on("open", (_, ctx) => ctx.router.reset());
-lumina.register("enter", () => lumina.use("horizon.spring").enter());
-
-// Paint the sun behind the ridgeline. One Slint path per contour, no per-frame script.
-function landscape(w, h) {
-  const sun = Math.round(Math.min(w * .072, h * .139));
-  const layers = [
-    scene.circle(w * .76, h * .23, sun * 1.28, { fill: "#00000000", stroke: "#FFE59865", border: 1 }),
-    scene.circle(w * .76, h * .23, sun, { fill: "#FFE598", frames: lumina.call("enter") })
-  ];
-  for (let i = 0; i < 21; i++) {
-    const d = i / 20;
-    /** @type {LuminaPathStep[]} */
-    const ridge = [
-      ["M", w * (.10 + d * .16), h * (.66 + d * .31)],
-      ["C", .28*w, (.55 + d*.31)*h, .27*w, (.81 + d*.16)*h, .44*w, (.54 + d*.43)*h],
-      ["C", .49*w, (.46 + d*.48)*h, .54*w, (.54 + d*.34)*h, .60*w, (.40 + d*.30)*h],
-      ["C", .67*w, (.22 + d*.29)*h, (.71 - d*.05)*w, (.09 + d*.29)*h, (.81 - d*.06)*w, (.25 + d*.37)*h],
-      ["C", .91*w, (.33 + d*.49)*h, .91*w, (.52 + d*.45)*h, w - 1, (.50 + d*.46)*h]
-    ];
-    // Mask the lower part of the sun before drawing the first contour.
-    if (i === 0) layers.push(scene.path([...ridge, ["L", w - 1, .82*h], ["L", w*.10, .82*h], ["Z"]],
-      0, 0, w, h, { fill: "#203047" }));
-    layers.push(scene.path(ridge, 0, 0, w, h, {
-      stroke: "#9DECCE" + Math.round(235 - 159*d).toString(16), border: 1.38
-    }));
-  }
-  return layers;
-}
+lumina.register("enter", distance => lumina.use("horizon.spring").enter(distance));
 
 /** @param {LuminaContext} ctx */
 async function main(ctx) {
   const { router, state, event } = ctx;
   const t = (cn, tw, en) => ctx.t({ "zh-CN": cn, "zh-TW": tw, en });
+  const english = ctx.locale === "en";
   const labels = {
-    home: t("启动", "啟動", "Play"), find: t("找模组", "找模組", "Find mods"),
-    jobs: t("任务", "工作", "Tasks"), prefs: t("偏好", "偏好", "Preferences")
+    library: t("实例库", "實例庫", "Instances"),
+    find: t("资源", "資源", "Browse"),
+    jobs: t("任务", "工作", "Tasks"),
+    prefs: t("设置", "設定", "Settings")
   };
-  const all = ctx.instances.list();
+  const kinds = {
+    mod: t("模组", "模組", "Mods"), modpack: t("整合包", "模組包", "Modpacks"),
+    resourcepack: t("资源包", "資源包", "Resources"), shader: t("光影", "光影", "Shaders")
+  };
+  const themes = {
+    system: t("跟随系统", "跟隨系統", "System"), light: t("浅色", "淺色", "Light"),
+    dark: t("深色", "深色", "Dark"), oled: "OLED"
+  };
   const selected = ctx.instances.current();
+  const all = ctx.instances.list();
   const id = event.id || "";
-  const previous = router.current();
-  if (Object.hasOwn(labels, id) && id !== previous) router.go(id);
-  if (id === "back") router.back();
-  // Each slot resolves to the original opaque ID even after a list reorders.
   const choice = state.cards?.[id];
-  if (id.startsWith("pick.") && choice && ctx.instances.get(choice)) ctx.instances.select(choice);
-  if (id === "launch" && selected?.id === state.current && selected && !selected.running) ctx.game.launch();
+  if (id === "home") router.reset();
+  if (id === "back" && !router.back()) router.reset();
+  if (id === "view") state.scenery = !state.scenery;
+  if (Object.hasOwn(labels, id) && id !== router.current()) router.go(id);
+  if (id.startsWith("pick.") && choice && ctx.instances.get(choice)) {
+    if (choice !== selected?.id) ctx.instances.select(choice);
+    router.reset();
+  }
+  if (id === "launch" && selected && selected.id === state.current && !selected.running) ctx.game.launch();
   if (id === "new" || id === "create") ctx.navigate("create");
   if (id === "import") ctx.navigate("import");
-  if (id === "manage") ctx.navigate("overview");
-  if (id === "mods") ctx.navigate("mods");
+  if (id === "manage" && selected) ctx.navigate("overview");
+  if (id === "mods" && selected) ctx.navigate("mods");
   if (id === "settings") ctx.navigate("settings");
   if (id === "tasks") ctx.navigate("tasks");
   if (id.startsWith("cancel.") && choice && ctx.tasks.get(choice)?.status === "running") ctx.tasks.cancel(choice);
-  if (id.startsWith("project.") && choice && state.hits?.some(item => item.id === choice)) ctx.catalog.open(choice);
   if (id.startsWith("palette.")) {
     const key = id.slice(8);
     if (key === "dark" || key === "light" || key === "oled" || key === "system") ctx.settings.setTheme(key);
   }
-  if (id === "adaptive" && typeof event.value === "boolean") ctx.settings.setAdaptive(event.value);
+  if (typeof event.value === "boolean") {
+    if (id === "adaptive") ctx.settings.setAdaptive(event.value);
+    if (id === "remember") ctx.settings.setRememberSize(event.value);
+    if (id === "tray") ctx.settings.setMinimizeToTray(event.value);
+  }
   const page = router.current();
+  if (page !== "home") state.scenery = false;
   state.cards = {};
-  if (page === "find" && (id === "search" || id === "query" || (event.type === "refresh" && state.hits))) {
-    const query = (ctx.form.query ?? state.query ?? "").trim();
-    if ([...query].length <= 96) {
+  if (!Object.hasOwn(kinds, state.kind)) state.kind = "mod";
+  if (page === "find") {
+    const category = id.slice(5);
+    if (id.startsWith("kind.") && Object.hasOwn(kinds, category) && state.kind !== category) {
+      state.kind = category;
+      state.hits = null;
+      state.error = "";
+    }
+    if (id.startsWith("project.") && choice && state.hits?.some(item => item.id === choice))
+      ctx.catalog.open(choice, state.kind);
+    // A tab change, a resize and an animation produce no catalog traffic.
+    const step = id === "more" ? 1 : id === "less" ? -1 : 0;
+    const resume = !!state.hits && (step !== 0 || event.type === "refresh");
+    if (id === "search" || id === "query" || resume) {
+      const query = (resume ? state.query : ctx.form.query ?? state.query ?? "").trim();
+      const offset = resume ? Math.max(0, Math.min(10000, state.offset + step*4)) : 0;
       state.query = query;
-      try {
-        const result = await ctx.catalog.search(query, { limit: 6, sort: query ? "relevance" : "downloads" });
-        state.hits = result.items.map(({ id, title, summary, downloads }) => ({ id, title, summary, downloads }));
+      if ([...query].length > 96) state.error = "invalid_argument";
+      else try {
+        const data = await ctx.catalog.search(query, { type: state.kind, limit: 4, offset, sort: query ? "relevance" : "downloads" });
+        state.hits = data.items.map(({ id, title, summary, downloads }) => ({ id, title, summary, downloads }));
+        state.total = data.total;
+        state.offset = data.offset;
         state.error = "";
       } catch (error) { state.error = error.code || "network_error"; }
-    } else state.error = "invalid_argument";
-  }
-
-  // Keep content legible in tall previews and arrange the real desktop in two columns.
-  const ratio = ctx.window.width / Math.max(1, ctx.window.height);
-  const stack = ratio < 1.24;
-  const W = stack ? 560 : Math.round(Math.min(1500, Math.max(870, ctx.window.width, ratio * 530)));
-  const H = stack ? Math.min(1200, Math.max(858, Math.round(W / ratio))) :
-    Math.min(900, Math.max(530, Math.round(W / ratio)));
-  const gap = stack ? 20 : Math.round(W * .04), top = stack ? 124 : 106;
-  const width = W - 2 * gap, height = H - top - gap;
-  const dark = ctx.theme !== "light";
-  const bg = dark ? ctx.theme === "oled" ? "#000000" : "#101B28" : "#F4F5F3";
-  const panel = dark ? "#18283A" : "#FFFFFF", edge = dark ? "#30405B" : "#D9E2E6";
-  const ink = dark ? "#EFF8FF" : "#1C2C45", muted = dark ? "#A8BBD3" : "#56657D";
-  const accent = dark ? "#97E5CA" : "#086F5B", pale = dark ? "#234947" : "#E3F6ED";
-  const clear = "#00000000";
-  const running = t("正在运行", "執行中", "Running");
-  const create = t("新建实例", "新增實例", "New instance");
-  const version = instance => instance.mcVersion + "  ·  " + (instance.loader || "Vanilla");
-  const tidy = v => [...String(v).replace(/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ")].slice(0, 199).join("");
-  const text = (label, x, y, w, h, size = 16, color = ink, weight = 500) =>
-    scene.text(tidy(label), x, y, w, h, { size, color, weight });
-  const box = (x, y, w, h) => scene.box(x, y, w, h, { fill: panel, radius: 16, stroke: edge, border: 1 });
-  const button = (key, label, x, y, w, h, style = {}) =>
-    scene.button(key, label, x, y, w, h, { fill: panel, color: ink, stroke: edge, border: 1, radius: 12, size: 15, ...style });
-  const quiet = { fill: clear, border: 0, color: accent };
-  const primary = { fill: accent, color: dark ? "#14293A" : "#FFFFFF", border: 0 };
-
-  function pagination(index, total, y, w) {
-    return total > 1 ? [
-      button("less", "←", 20, y, 60, 34, { enabled: index > 0 }),
-      scene.text((index + 1) + " / " + total, 80, y, w - 160, 34, { align: "center", color: muted, size: 14 }),
-      button("more", "→", w - 80, y, 60, 34, { enabled: index + 1 < total })
-    ] : [];
-  }
-  function offset(key, total) {
-    const change = id === "more" ? 1 : id === "less" ? -1 : 0;
-    return state[key] = Math.max(0, Math.min(total - 1, (state[key] || 0) + change));
-  }
-  function home() {
-    const left = stack ? width : Math.round(width * .59), right = stack ? width : width - left - 24;
-    const artH = stack ? 236 : Math.min(382, Math.round(height * .69));
-    const libraryH = stack ? height - artH - 96 : height;
-    const title = selected ? selected.name : t("从这里开始", "從這裡開始", "Start here");
-    const info = selected ? version(selected) : t("新建或导入整合包", "新增或匯入整合包", "Create or import a pack");
-    const size = Math.max(3, Math.min(6, Math.floor((libraryH - 120) / 60)));
-    if (state.current !== selected?.id || size !== state.size) {
-      state.index = Math.floor(all.findIndex(i => i.id === selected?.id) / size);
     }
-    state.current = selected?.id;
-    state.size = size;
-    const pages = Math.ceil(all.length / size), index = offset("index", pages);
-    const row = Math.min(76, Math.floor((libraryH - (pages > 1 ? 120 : 76)) / size));
-    const cards = all.slice(index * size, (index + 1) * size).map((item, i) => {
-      const current = item.id === selected?.id;
-      const key = "pick." + i;
-      state.cards[key] = item.id;
-      const y = 66 + i * row, cy = y + (row - 5) / 2;
+  }
+
+  const { icon, breeze } = lumina.use("ember.ink");
+  const ratio = ctx.window.width / Math.max(1, ctx.window.height);
+  const narrow = ratio < 1.16 || ctx.window.width < 630 && ratio < 1.35;
+  const clamp = (x, lo, hi) => Math.max(lo, Math.min(x, hi));
+  const W = Math.round(narrow ? clamp(Math.max(458, ratio*674), 458, 880)
+    : clamp(Math.max(838, ratio*562, Math.min(1350, ctx.window.width)), 838, 1920));
+  const H = Math.round(clamp(W / ratio, narrow ? 660 : 552, 1200));
+  const compact = W < 630;
+  const clear = "#00000000", white = "#FFFCF8", peach = "#FFE2AE", muted = "#E0D6DA";
+  const accent = "#FFC389", ink = "#391A21", line = "#FFF1D930";
+  const dark = "#170F23";
+  const clean = value => [...String(value).replace(/[\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu, " ")]
+    .slice(0, 199).join("").trim();
+  /** @param {"left"|"center"|"right"} [align] */
+  const caption = (text, x, y, w, h, size = 16, color = white, weight = 500, align = "left") =>
+    scene.text(clean(text), x, y, w, h, { color, size, weight, align });
+  const button = (key, text, x, y, w, h, options = {}) =>
+    scene.button(key, text, x, y, w, h, { color: white, size: 15, fill: "#FFFFFF12", radius: 14, ...options });
+  const hit = (key, text, x, y, w, h, radius, enabled = true) =>
+    button(key, text, x, y, w, h, { fill: clear, color: clear, radius, enabled });
+  const mainButton = { fill: peach, color: ink, weight: 660 };
+  const active = ctx.tasks.summary().running;
+  const running = t("运行中", "執行中", "Running");
+  const create = t("新建实例", "新增實例", "New instance");
+  const load = t("导入", "匯入", "Import");
+  const version = ins => [ins.mcVersion, !ins.loader || ins.loader === "Vanilla" ? t("原版", "原版", "Vanilla") : ins.loader].join("    /    ");
+  const unit = word => [...word].reduce((sum, c) => sum + (c.codePointAt(0) > 255 ? 1 : /[MW]/.test(c) ? .96 : .59), 0);
+  const screen = page === "home";
+  const outer = Math.round(compact ? 24 : clamp(W*.0444,34,72));
+  const top = Math.round(compact ? 23 : clamp(H*.0525,26,50));
+  const menuW = compact ? 184 : english ? 356 : 308;
+  const menuX = W-outer-menuW;
+  const slot = (menuW-12)/3;
+
+  function menu() {
+    const back = t("返回", "返回", "Back");
+    const brand = screen ? ctx.extension.name : back;
+    const links = ["find","jobs","prefs"].map((key,i) => {
+      const cx = menuX+6+slot*(i+.5);
+      const span = compact ? 0 : Math.ceil(unit(labels[key])*15);
+      const on = page === key;
+      const color = on ? peach : white;
       return [
-        button(key, tidy(item.name).trim() || "Minecraft", 14, y, right - 28, row - 5,
-          { enabled: !current, fill: current ? pale : clear, color: clear, border: 0 }),
-        scene.box(26, cy - 18, 36, 36, { fill: current ? "#AEECD6" : "#FFE7AB", radius: 10 }),
-        scene.path([["M",1,6],["L",10,1],["L",19,6],["L",19,16],["L",10,21],["L",1,16],["Z"],
-          ["M",1,6],["L",10,11],["L",19,6],["M",10,11],["L",10,21]], 34, cy - 11, 20, 22,
-          { stroke: current ? "#096751" : "#915B13", border: 1.7 }),
-        text(item.name, 74, cy - 22, right - 132, 24, 16, current ? accent : ink, 640),
-        text((item.running ? running + "  ·  " : "") + version(item), 74, cy + 1, right - 132, 21, 13, muted),
-        current ? scene.polyline([[right-46,cy],[right-41,cy+5],[right-31,cy-7]], { stroke: accent, border: 2 })
-          : scene.polyline([[right-43,cy-6],[right-37,cy],[right-43,cy+6]], { stroke: muted, border: 1.8 })
+        on && scene.box(cx-slot/2+1,top+6,slot-2,38,{ fill:"#FFFFFF1D", radius:19 }),
+        i && !on && page !== (i === 1 ? "find" : "jobs") ? scene.box(cx-slot/2,top+16,1,18,{fill:line}) : null,
+        icon(key, cx-(compact ? 0 : span/2+4),top+25,20,color),
+        !compact && caption(labels[key],cx+14-span/2,top,span+9,50,15,color,600),
+        key === "jobs" && active > 0 && scene.circle(cx+(compact ? 11 : span/2+19),top+15,3.1,{fill:"#FFB677"}),
+        hit(key,labels[key],cx-slot/2,top+4,slot,42,21)
       ];
     });
-    const panelH = pages > 1 ? libraryH : Math.min(libraryH, 84 + row * Math.max(1, cards.length));
-    const library = [box(0, 0, right, panelH),
-      text(t("实例库", "實例庫", "Library"), 24, 13, right - 166, 44, 21, ink, 700),
-      button("create", "＋ " + create, right - 152, 15, 142, 40, quiet),
-      cards.length ? cards : text(t("还没有实例", "尚無實例", "No instances yet"), 24, 76, right - 48, 34, 15, muted),
-      pagination(index, pages, libraryH - 48, right)];
-    const act = ctx.tasks.active()[0];
-    const sw = (left - 20) / 3, sy = artH + 16;
     return [
-      scene.box(0, 0, left, artH, { fill: "#203047", radius: 17 }),
-      landscape(left, artH),
-      text(t("当前实例", "目前實例", "Selected instance"), 32, artH * .13, left * .54, 24, 14, "#B8F5DF", 650),
-      text(title, 30, artH * .24, left * .53, 55, Math.min(43, left * .087), "#FFFFFF", 750),
-      text(info, 32, artH * .24 + 53, left * .51, 27, 15, "#DEE8FC"),
-      button(selected ? "launch" : "new", selected?.running ? running : selected ? t("启动游戏", "啟動遊戲", "Launch game") : create,
-        32, artH - 78, 178, 48, { fill: "#B8F6DF", color: "#14312F", size: 17, enabled: !selected?.running, border: 0 }),
-      selected && !selected.running && scene.polygon([[47,artH - 61],[47,artH - 47],[58,artH - 54]], { stroke: "#14312F", border: 1.8 }),
-      button("manage", t("实例概览", "實例概覽", "Overview"), 0, sy, sw, 54, { enabled: !!selected }),
-      button("mods", t("管理模组", "管理模組", "Manage mods"), sw + 10, sy, sw, 54, { enabled: !!selected }),
-      button("import", t("导入", "匯入", "Import"), 2*sw + 20, sy, sw, 54),
-      !stack && act && height - sy > 111 ? [
-        text(act.title, 5, sy + 68, left - 132, 25, 14),
-        text(act.speed || running, left - 124, sy + 68, 120, 25, 13, muted),
-        act.percent === null ? null : scene.progress(act.percent / 100, 5, sy + 101, left - 10, 5, { color: accent, track: edge })
-      ] : null,
-      scene.group(stack ? 0 : left + 24, stack ? artH + 96 : 0, library)
+      screen ? [
+        icon("gate",outer+18,top+26,38,white),
+        scene.circle(outer+18,top+31,3.9,{fill:"#FFC27E"})
+      ] : icon("back",outer+13,top+25,24,white),
+      caption(brand,outer+(screen ? 46 : 34),top,menuX-outer-55,50,screen ? 22 : 16,white,screen ? 690 : 540),
+      !screen && hit("back",back,outer-9,top+2,120,46,21),
+      scene.image("menu",menuX,top,menuW,50,{fit:"fill"}),
+      links
+    ];
+  }
+
+  function home() {
+    const x = Math.round(compact ? 32 : W*.0593);
+    const y = Math.round(H-(compact ? 66 : clamp(H*.122,60,100))-64);
+    const w = compact ? W-2*x : Math.max(385,Math.min(W*.47,670));
+    const primary = selected ? "launch" : all.length ? "library" : "new";
+    const label = selected?.running ? running : selected ? t("启动游戏","啟動遊戲","Play") :
+      all.length ? t("选择实例","選擇實例","Select instance") : create;
+    const more = primary === "launch" ? t("切换实例","切換實例","Switch") : load;
+    const title = selected ? clean(selected.name) || "Minecraft" : t("开始冒险","開始冒險","Get started");
+    const info = selected ? version(selected) : t("从实例库选择或导入整合包","從實例庫選擇或匯入模組包","Choose an instance or import a pack");
+    const font = Math.floor(clamp((w-12)/unit(title),32,compact ? 57 : 66));
+    const px = Math.min(200, Math.floor((w-15)*.56)), sx = x+px+16, sw = Math.min(162,w-px-16);
+    const lensX = W-outer-54, lensY = compact ? top+72 : H-outer-54;
+    const toggle = state.scenery ? t("显示控件","顯示控制項","Show controls") : t("欣赏风景","欣賞風景","Hide controls");
+    const view = [
+      scene.image("lens",lensX,lensY,54,54,{fit:"fill"}),
+      icon("frame",lensX+27,lensY+27,23,white),
+      hit("view",toggle,lensX,lensY,54,54,27)
+    ];
+    if (state.scenery) return view;
+    state.current = selected?.id ?? "";
+    const play = [
+      scene.box(x+4,y+6,px-8,63,{radius:27,fill:"#19071740"}),
+      scene.image("play",x,y,px,64,{fit:"fill"}),
+      selected?.running && scene.box(x+3,y+3,px-6,58,{fill:"#4A282343",radius:25}),
+      !selected?.running && selected && icon("play", x+px/2-(english ? 32 : 53),y+32,23,ink),
+      caption(label,x+(selected && !selected.running ? 23 : 0),y,px-(selected && !selected.running ? 17 : 0),64,
+        english && !selected ? 17 : 20,ink,700,"center"),
+      hit(primary,label,x,y,px,64,27,!selected?.running),
+      scene.image("switch",sx,y,sw,64,{fit:"fill"}),
+      icon(selected ? "layers" : "jobs",sx+sw/2-(english ? 35 : 43),y+32,21,white),
+      caption(more,sx+21,y,sw-14,64,17,white,620,"center"),
+      hit(selected ? "library" : "import",more,sx,y,sw,64,27)
+    ];
+    return [
+      scene.animate([
+        caption(title,x-3,y-64-font-10,w,font+18,font,white,700),
+        icon("cube",x+11,y-39,22,peach),
+        caption(info,x+34,y-56,w-34,34,18,"#FFF0DE",540)
+      ],lumina.call("enter",15)),
+      scene.animate(play,lumina.call("enter",10)), view
+    ];
+  }
+
+  // The pane stays close to its contents even when the library is nearly empty.
+  const pad = compact ? 21 : 32;
+  const header = compact ? 80 : 84;
+  const footer = 74;
+  const items = page === "library" ? all.length : page === "jobs" ? ctx.tasks.list().length : 0;
+  const maxW = page === "find" ? 890 : page === "prefs" ? 698 : 762;
+  const span = Math.min(maxW,W-(compact ? 36 : 96));
+  const left = Math.round((W-span)/2);
+  const width = span-pad*2;
+  const availableH = H-top-76-(compact ? 20 : 30);
+  const idealH = page === "find" ? (width < 658 ? 596 : 468) : page === "prefs" ? 466 :
+    header+Math.max(2,items)*80+(page === "library" ? footer : 0)+33;
+  const room = Math.min(availableH,idealH);
+  const paneY = top+76+Math.round((availableH-room)*.4);
+  const prev = t("上一页","上一頁","Previous");
+  const next = t("下一页","下一頁","Next");
+  function paging(index, count, y = room-56) {
+    return count > 1 ? [
+      button("less",prev,0,y,104,38,{enabled:index>0}),
+      caption((index+1)+"   /   "+count,105,y,width-210,38,15,muted,500,"center"),
+      button("more",next,width-104,y,104,38,{enabled:index+1<count})
+    ] : [];
+  }
+  function list(key, items, reserve = 0) {
+    const available = room-header-28-reserve;
+    const size = Math.min(8, Math.max(2,Math.floor((available-(items.length*71 > available ? 52 : 0))/71)));
+    const count = Math.ceil(items.length/size);
+    const change = id === "more" ? 1 : id === "less" ? -1 : 0;
+    const index = state[key] = clamp((state[key] || 0)+change,0,Math.max(0,count-1));
+    const height = Math.min(84,Math.floor((available-(count>1 ? 52 : 0))/Math.max(2,Math.min(size,items.length))));
+    return { items:items.slice(index*size,(index+1)*size),height,footer:paging(index,count,room-reserve-63) };
+  }
+  const heading = (label, side = false) => [
+    caption(label,0,14,width-(side ? 140 : 0),51,compact ? 25 : 29,white,650),
+    scene.box(0,header-12,width,1,{fill:line})
+  ];
+  function library() {
+    const data = list("libraryPage",all,footer);
+    const rows = data.items.map((item,i) => {
+      const on = item.id === selected?.id;
+      const key = "pick."+i;
+      const label = clean(item.name) || "Minecraft";
+      state.cards[key] = item.id;
+      const row = data.height-6, center = row/2;
+      return scene.group(0,header+i*data.height,[
+        scene.box(0,0,width,row,{ fill:on ? "#FFCEA92C" : "#FFFFFF0B", radius:16 }),
+        icon("cube",29,center,25,on ? accent : muted),
+        caption(label,56,center-26,width-105,28,17,on ? peach : white,620),
+        caption([version(item),item.running ? running : ""].filter(Boolean).join("   ·   "),56,center+1,width-105,23,14,muted),
+        icon(on ? "yes" : "next",width-27,center,20,on ? accent : white),
+        hit(key,label,0,0,width,row,16)
+      ]);
+    });
+    const gap = 10, size = (width-2*gap)/3;
+    const actions = [
+      ["manage",t("实例概览","實例概覽","Overview")], ["mods",t("管理模组","管理模組","Mods")], ["import",load]
+    ];
+    return [
+      heading(labels.library,true), button("create",create,width-135,20,135,40,mainButton),
+      rows.length ? rows : caption(t("还没有实例","尚無實例","No instances yet"),0,header,width,60,18,muted),
+      data.footer,
+      actions.map(([key,label],i) => button(key,label,i*(size+gap),room-footer,size,46,{enabled:key==="import" || !!selected}))
     ];
   }
 
   function find() {
-    const hint = t("输入模组名", "輸入模組名稱", "Mod name");
+    const hint = t("搜索 Modrinth，留空看热门","搜尋 Modrinth，留空看熱門","Name or blank for popular");
     const query = ctx.form.query ?? state.query ?? "";
-    const empty = t("输入关键词后搜索，留空查看热门模组。", "輸入關鍵字後搜尋，留空查看熱門模組。",
-      "Search by name or leave blank for popular mods.");
-    const cols = stack ? 1 : 2;
-    const w = (width - 48 - (cols - 1) * 12) / cols;
-    const row = Math.floor((height - 150) / (6 / cols));
-    const results = state.hits?.map((item, i) => {
-      const key = "project." + i;
+    const gap = 4, size = (width-gap*3)/4;
+    const cols = width < 658 && room >= 495 ? 1 : 2;
+    const start = header+116;
+    const row = Math.floor((room-start-((state.total || 0)>4 ? 68 : 26))/(4/cols));
+    const colW = (width-12*(cols-1))/cols;
+    const count = Math.min(2501,Math.ceil((state.total || 0)/4));
+    const message = state.error === "invalid_argument" ? t("关键词最多 96 个字符","關鍵字最多 96 個字元","Use at most 96 characters") :
+      state.error ? t("搜索未完成","搜尋未完成","Search failed")+" · "+state.error :
+      state.hits ? t("没有匹配的项目","找不到符合的專案","No matches") :
+        t("点击搜索查看热门项目","按搜尋查看熱門專案","Search to see popular projects");
+    const rows = state.hits?.map((item,i) => {
+      const key = "project."+i;
+      const title = clean(item.title) || "Modrinth";
       state.cards[key] = item.id;
-      const x = 24 + (i % cols) * (w + 12), y = 132 + Math.floor(i / cols) * row;
-      return [
-        button(key, tidy(item.title).trim() || "Modrinth", x, y, w, row - 10, { color: clear, fill: bg, border: 0 }),
-        text(item.title, x + 18, y + 9, w - 146, 30, 17, ink, 650),
-        text("↓ " + item.downloads, x + w - 115, y + 9, 106, 30, 13, accent),
-        text(item.summary, x + 18, y + 36, w - 36, 25, 14, muted)
-      ];
+      const hh = Math.min(row-7,100);
+      const stat = item.downloads > 9999 ? (item.downloads/1000).toFixed(0)+"k" : String(item.downloads);
+      return scene.group((i%cols)*(colW+12),start+Math.floor(i/cols)*row,[
+        scene.box(0,0,colW,hh,{fill:"#FFFEFA12",radius:14}),
+        caption(title,15,hh/2-24,colW-119,26,17,white,630),
+        icon("jobs",colW-75,hh/2-10,15,accent),
+        caption(stat,colW-64,hh/2-21,60,22,14,accent),
+        caption(item.summary,15,hh/2+2,colW-30,23,14,muted),
+        hit(key,title,0,0,colW,hh,14)
+      ]);
     });
-    const message = state.error ? t("搜索未完成", "未完成搜尋", "Search failed") + " · " + state.error :
-      !state.hits ? empty : t("未找到相关模组", "找不到相關模組", "No matches");
     return [
-      box(0, 0, width, height), text(labels.find + "     /     Modrinth", 24, 15, width - 48, 38, 21, ink, 660),
-      scene.input("query", hint, 24, 65, width - 182, 46, { value: query, color: ink, fill: bg, stroke: edge }),
-      button("search", t("搜索", "搜尋", "Search"), width - 144, 65, 120, 46, primary),
-      results?.length && !state.error ? results : text(message, 24, 140, width - 48, 40, 16, muted)
+      heading("Modrinth"),
+      Object.entries(kinds).map(([key,label],i) => button("kind."+key,label,i*(size+gap),header,size,40,
+        {fill:state.kind===key ? "#FFFFFF23" : clear,color:state.kind===key ? peach : muted, size:compact && english ? 13 : 15})),
+      scene.input("query",hint,0,header+52,width-106,46,{value:query,color:white,fill:"#0C08166B",radius:14,stroke:line,border:1,size:compact ? 14 : 16}),
+      button("search",t("搜索","搜尋","Search"),width-96,header+52,96,46,mainButton),
+      !state.error && rows?.length ? [rows,paging(Math.floor(state.offset/4),count)]
+        : [icon("find",width/2,start+36,36,accent),caption(message,0,start+64,width,32,16,muted,500,"center")]
     ];
   }
-
   function jobs() {
-    const tasks = ctx.tasks.list();
-    const perPage = Math.max(3, Math.floor((height - 146) / 74));
-    const pages = Math.ceil(tasks.length / perPage), first = offset("jobs", pages);
-    const cards = tasks.slice(first * perPage, (first + 1) * perPage).map((task, i) => {
-      const key = "cancel." + i;
+    const data = list("jobsPage",ctx.tasks.list());
+    const rows = data.items.map((task,i) => {
+      const key = "cancel."+i;
+      const status = task.status === "running" ? task.speed || running :
+        task.status === "failed" ? t("失败","失敗","Failed") : t("已完成","已完成","Completed");
       state.cards[key] = task.id;
-      const y = 76 + i * 74;
-      const status = task.status === "completed" ? t("已完成", "已完成", "Finished") :
-        task.status === "failed" ? t("失败", "失敗", "Failed") : task.speed || running;
-      return [
-        text(task.title, 24, y, width - 325, 34, 16, ink, 650),
-        text(status, width - 289, y, 155, 34, 14, muted),
-        task.percent === null ? null : scene.progress(task.percent / 100, 24, y + 40, width - 166, 6, { color: accent, track: edge }),
-        task.status === "running" ? button(key, t("取消", "取消", "Cancel"), width - 114, y, 90, 40) : null
-      ];
+      const details = [status,task.size,task.percent === null ? "" : task.percent+"%"].filter(Boolean).join("    ·    ");
+      const w = width-106;
+      return scene.group(0,header+i*data.height,[
+        caption(task.title,0,0,w,28,17,white,640),
+        caption(details,0,29,w,21,14,muted),
+        task.percent !== null && scene.progress(task.percent/100,0,54,w,4,{track:line,color:accent}),
+        task.status === "running" && button(key,t("取消","取消","Cancel"),width-86,7,86,42)
+      ]);
     });
-    return [box(0, 0, width, height), text(labels.jobs, 24, 15, width - 220, 40, 21, ink, 660),
-      button("tasks", t("任务中心", "工作中心", "Task center"), width - 180, 16, 156, 40, quiet),
-      cards.length ? cards : text(t("暂无任务", "沒有工作", "No tasks"), 24, 78, width - 48, 40, 16, muted),
-      pagination(first, pages, height - 55, width)];
+    return [
+      heading(labels.jobs,true),
+      button("tasks",t("任务中心","工作中心","Task center"),width-136,20,136,40),
+      rows.length ? rows : caption(t("暂无任务","沒有工作","No tasks"),0,header,width,50,17,muted),
+      data.footer
+    ];
   }
-
   function prefs() {
     const settings = ctx.settings.get();
-    const choices = { system: t("跟随系统", "跟隨系統", "System"), light: t("浅色", "淺色", "Light"),
-      dark: t("深色", "深色", "Dark"), oled: "OLED" };
-    const size = (width - 84) / 4;
+    const size = (width-3*8)/4;
+    const help = t("修改启动器偏好时需要确认。","修改啟動器偏好時需要確認。","Confirm preference changes in Lumina.");
     return [
-      box(0, 0, width, height), text(labels.prefs, 24, 14, width - 214, 40, 21, ink, 660),
-      button("settings", t("全部设置", "全部設定", "All settings"), width - 174, 14, 150, 40, quiet),
-      text(t("主题", "佈景主題", "Theme"), 24, 78, width - 48, 30, 15, muted),
-      Object.entries(choices).map(([key, label], i) => button("palette." + key, label, 24 + i * (size + 12),
-        120, size, 54, settings.theme === key ? primary : {})),
-      scene.toggle("adaptive", t("自适应布局", "自適應配置", "Adaptive layout"), settings.adaptive,
-        24, 200, width - 48, 54, { fill: bg, color: ink, stroke: accent }),
-      text(t("更改偏好需要在启动器中确认。", "變更偏好需要在啟動器中確認。", "Confirm preference changes in Lumina."),
-        24, 282, width - 48, 26, 15, muted),
-      text(t("在「管理」中点「还原首页」可保留外观。", "在「管理」中按「還原首頁」可保留外觀。", "In Manage, choose Reset home to keep your style."),
-        24, 310, width - 48, 26, 15, muted)
+      heading(labels.prefs,true),
+      button("settings",t("全部设置","全部設定","All settings"),width-132,20,132,40),
+      caption(t("启动器主题","啟動器佈景主題","Launcher theme"),0,header+4,width,27,16,muted),
+      Object.entries(themes).map(([key,label],i) =>
+        button("palette."+key,label,(size+8)*i,header+34,size,46,key===settings.theme ? mainButton : {})),
+      [
+        { key:"adaptive", text:t("自适应布局","自適應配置","Adaptive layout"), on:settings.adaptive },
+        { key:"remember", text:t("记住窗口大小","記住視窗大小","Remember window size"), on:settings.rememberSize },
+        { key:"tray", text:t("最小化到托盘","最小化到系統匣","Minimize to tray"), on:settings.minimizeToTray }
+      ].map(({ key, text, on }, i) => scene.toggle(key,text,on,0,header+95+i*51,width,45,
+        { fill:"#FFFFFF12",color:white,stroke:"#BE613D",radius:14 })),
+      caption(help,0,room-76,width,24,14,muted),
+      caption(t("管理 → 还原首页可退出枫渡。","管理 → 還原首頁可離開楓渡。","In Manage, choose Reset home to exit."),0,room-51,width,24,14,muted)
     ];
   }
 
-  const nav = stack ? 0 : Math.round((W - 460) / 2);
-  const row = stack ? 58 : 17;
-  const tabs = Object.entries(labels).map(([key, label], i) =>
-    button(key, label, nav + 8 + i * (stack ? 137 : 115), row, stack ? 128 : 108, 40,
-      { color: page === key ? accent : muted, fill: page === key ? pale : clear, radius: 20, border: 0 }));
+  const art = t("夕阳映照枫林、水门和远处的楼阁","夕陽映照楓林、水門和遠處的樓閣","A gate, maples and a hilltop pagoda at sunset");
   return ui.scene([
-    scene.box(0, 0, W, stack ? 108 : 74, { fill: panel }),
-    scene.line(0, stack ? 108 : 74, W, stack ? 108 : 74, { stroke: edge, border: 1 }),
-    scene.polygon([[gap, 47], [gap + 10, 27], [gap + 17, 39], [gap + 24, 26], [gap + 34, 47]], { stroke: accent, border: 3 }),
-    text(ctx.extension.name, gap + 46, 17, 142, 40, 21, ink, 700),
-    tabs,
-    button("back", "←  " + t("返回", "返回", "Back"), W - gap - 90, 17, 90, 40, { ...quiet, color: muted, enabled: router.canGoBack() }),
-    scene.group(gap, top, router.render({ home, find, jobs, prefs }))
-  ], { width: W, height: H, background: bg, play: page });
+    scene.image("dusk",0,0,W,H,{fit:"cover",alt:art}),
+    screen ? breeze(W,H) : scene.box(0,0,W,H,{fill:"#150D22A6"}),
+    narrow && screen && !state.scenery && scene.box(0,0,W,H,{fill:"#24132536"}),
+    !state.scenery && menu(),
+    screen ? home() : [
+      scene.image("frost",left,paneY,span,room,{fit:"fill"}),
+      scene.group(left+pad,paneY,router.render({ library,find,jobs,prefs }))
+    ]
+  ], {width:W,height:H,background:dark,play:state.scenery ? "view" : page});
 }
 
 /*!

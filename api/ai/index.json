@@ -15,7 +15,8 @@
   "commands": {
     "cli": "node api/sdk/cli.mjs",
     "lookup": "node api/sdk/cli.mjs docs <method> --json --lang <locale>",
-    "types": "node api/sdk/cli.mjs types <type-or-field> --json --lang <locale>"
+    "types": "node api/sdk/cli.mjs types <type-or-field> --json --lang <locale>",
+    "blank": "node api/sdk/cli.mjs new <directory> blank"
   },
   "entry": "main(ctx)",
   "views": {
@@ -144,7 +145,7 @@
     }
   },
   "examples": {
-    "hello": "page",
+    "hello": "scene",
     "studio-native": "scene",
     "horizon": "scene",
     "motion-lab": "scene",
@@ -466,6 +467,275 @@
         "ctx.motion.transition",
         "ctx.motion.sequence"
       ]
+    }
+  },
+  "projects": {
+    "hello": {
+      "directory": "examples/hello/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/portal.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/basalt.png",
+        "assets/grove.png",
+        "assets/night.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene"
+      ],
+      "preview": "sdk/preview.html?demo=hello"
+    },
+    "studio-native": {
+      "directory": "examples/studio-native/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/tide.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/button.png",
+        "assets/drawer.png",
+        "assets/frostmere.png",
+        "assets/glass.png",
+        "assets/glint.png",
+        "assets/menu.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "instances.read",
+        "instances.select",
+        "game.launch"
+      ],
+      "preview": "sdk/preview.html?demo=studio-native"
+    },
+    "horizon": {
+      "directory": "examples/horizon/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/ink.js",
+        "lib/spring.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/dusk.png",
+        "assets/frost.png",
+        "assets/lens.png",
+        "assets/menu.png",
+        "assets/play.png",
+        "assets/switch.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "instances.read",
+        "instances.select",
+        "game.launch",
+        "catalog.read",
+        "tasks.read",
+        "tasks.cancel",
+        "settings.read",
+        "settings.write"
+      ],
+      "preview": "sdk/preview.html?demo=horizon"
+    },
+    "motion-lab": {
+      "directory": "examples/motion-lab/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/paper.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/alpine.png",
+        "assets/grove.png",
+        "assets/mesa.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "clipboard.write"
+      ],
+      "preview": "sdk/preview.html?demo=motion-lab"
+    },
+    "orbit": {
+      "directory": "examples/orbit/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/color.js",
+        "lib/curve.js",
+        "lib/data.js",
+        "lib/layout.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/dusk.png",
+        "assets/ember.png",
+        "assets/glow.png",
+        "assets/night.png",
+        "assets/sky.png",
+        "assets/stars.png",
+        "assets/valley.png",
+        "assets/veil.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "clipboard.write"
+      ],
+      "preview": "sdk/preview.html?demo=orbit"
+    },
+    "workbench": {
+      "directory": "examples/workbench/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/timeline.js",
+        "lib/widget.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/gear.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "instances.read",
+        "content.read"
+      ],
+      "preview": "sdk/preview.html?demo=workbench"
+    },
+    "appearance": {
+      "directory": "examples/appearance/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/glaze.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/glazes.png",
+        "assets/lake.png",
+        "assets/night.png",
+        "assets/paper.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "appearance",
+        "ui.scene",
+        "storage",
+        "clipboard.write"
+      ],
+      "preview": "sdk/preview.html?demo=appearance"
+    },
+    "server": {
+      "directory": "examples/server/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/harbour.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/island.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "servers.status",
+        "network",
+        "game.join",
+        "clipboard.write"
+      ],
+      "preview": "sdk/preview.html?demo=server"
+    },
+    "social": {
+      "directory": "examples/social/",
+      "view": "ui.scene",
+      "sources": [
+        "lib/lounge.js",
+        "lib/rehearsal.js",
+        "main.js"
+      ],
+      "assets": [
+        "assets/camp.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "network",
+        "game.join"
+      ],
+      "preview": "sdk/preview.html?demo=social"
+    },
+    "instance-kit": {
+      "directory": "examples/instance-kit/",
+      "view": "ui.scene",
+      "sources": [
+        "main.js"
+      ],
+      "assets": [
+        "assets/ridge.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "instances.read",
+        "content.read",
+        "game.launch",
+        "files.export"
+      ],
+      "preview": "sdk/preview.html?demo=instance-kit"
+    },
+    "materials": {
+      "directory": "examples/materials/",
+      "view": "ui.scene",
+      "sources": [
+        "main.js"
+      ],
+      "assets": [
+        "assets/cargo.png",
+        "assets/crate.png",
+        "assets/lantern.png",
+        "assets/masonry.png",
+        "assets/planks.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "ui.scene",
+        "blueprints.read",
+        "files.export"
+      ],
+      "preview": "sdk/preview.html?demo=materials"
+    }
+  },
+  "authoring": {
+    "glass": {
+      "path": "tools/glass/",
+      "presets": [
+        "studio-native",
+        "horizon"
+      ],
+      "output": [
+        "assets/glass.png",
+        "scene.image",
+        "scene.button"
+      ],
+      "runtime": false,
+      "package": {
+        "format": ".lumina.json",
+        "assets": [
+          "background",
+          "glass"
+        ],
+        "permissions": [
+          "ui.scene",
+          "instances.read",
+          "game.launch"
+        ],
+        "action": "glass.action",
+        "customBackgroundLicense": "user-supplied"
+      }
     }
   }
 }

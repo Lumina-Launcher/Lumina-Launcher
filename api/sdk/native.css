@@ -292,9 +292,10 @@
 .lumina-native button.ln-layer[role=switch] { padding-inline-end: 8px; }
 .lumina-native button.ln-layer[role=switch] .ln-track { flex-shrink: 0; }
 .lumina-native button.ln-layer .ln-caption { padding-inline: 8px; }
-.lumina-native button.ln-layer:enabled:hover { filter: brightness(1.07); }
-.lumina-native button.ln-layer:enabled:active { filter: brightness(.92); }
+.lumina-native button.ln-layer:enabled:hover { box-shadow: inset 0 0 0 100vmax #fff2; }
+.lumina-native button.ln-layer:enabled:active { box-shadow: inset 0 0 0 100vmax #0002; }
 .lumina-native button.ln-layer:focus-visible {
-  outline: 2px solid currentColor;
+  box-shadow: inset 0 0 0 5px #0b172b8c;
+  outline: 2px solid #99dcff;
   outline-offset: -4px;
 }

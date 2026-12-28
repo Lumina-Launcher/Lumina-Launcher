@@ -1,16 +1,16 @@
 {
   "api": 1,
   "id": "example.studio-native",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "zh-CN": "晨光港湾",
-    "zh-TW": "晨光港灣",
-    "en": "Daybreak Cove"
+    "zh-CN": "霜夜湖畔",
+    "zh-TW": "霜夜湖畔",
+    "en": "Frostmere"
   },
   "description": {
-    "zh-CN": "用原生图层绘制海湾和灯塔。切换游戏实例，启动游戏，或重播渔船入港的动画。",
-    "zh-TW": "用原生圖層繪製海灣和燈塔。切換遊戲實例，啟動遊戲，或重播漁船入港的動畫。",
-    "en": "A native launcher home with a seaside lighthouse. Switch instances, launch the game or replay the boat’s arrival."
+    "zh-CN": "雪松、木屋与月下湖面。点开磨砂玻璃上的实例名来切换、新建或导入，点「启动游戏」直接游玩。",
+    "zh-TW": "雪松、木屋與月下湖面。點選霧面玻璃上的實例名稱來切換、新增或匯入，點「啟動遊戲」直接遊玩。",
+    "en": "A moonlit lake and a warm cabin. Pick an instance from the frosted glass bar, create or import a new one, or press Play."
   },
   "author": "Lumina",
   "license": "MIT",

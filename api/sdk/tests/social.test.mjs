@@ -1,19 +1,20 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { cellsOf, dimensions, sampleBundle } from "./sample.mjs";
 import { once } from "node:events";
 import { startSocialService } from "../../examples/social-service/server.mjs";
 import { createHub } from "../../examples/social-service/hub.mjs";
 
 // Only fixed repository fixtures are run. No user projects are evaluated.
 const source = path => readFileSync(new URL(path, import.meta.url), "utf8");
-const extension = JSON.parse(source("../../examples/social/lumina.json"));
+const { main, assets, ...extension } = sampleBundle("social");
 const adapter = source("../social.js");
 const social = new Function(adapter + "\nreturn createSocial;")();
 const compileFixture = script => new Function("input", "transport", '"use strict";\n' + adapter + "\n" +
-  source("../runtime.js") + "\nconst { ctx, ui, finish } = createLumina(input, transport);\n" +
+  source("../scene.js") + "\n" + source("../runtime.js") + "\nconst { ctx, ui, finish, scene, lumina } = createLumina(input, transport);\n" +
   script + "\nreturn main(ctx).then(finish);");
-const evaluate = compileFixture(source("../../examples/social/main.js"));
+const evaluate = compileFixture(main);
 const [origin] = extension.origins;
 const [gameServer] = extension.servers;
 const configured = { ...extension, origins: ["https://chat.example.net"], servers: ["play.example.net:25566"] };
@@ -239,7 +240,7 @@ test("custom services must use the documented token, contact, room and message l
 
 test("desktop setup blocks sending a guest name until both placeholder addresses are replaced", async () => {
   const input = {
-    app: { api: 1, preview: false }, state: {}, storage: {}, extension, locale: "en",
+    app: { api: 1, preview: false }, assets: dimensions({ assets }), state: {}, storage: {}, extension, locale: "en",
     form: { guest: "Example" }, event: { type: "action", id: "connect" }
   };
   const noNetwork = () => assert.fail("A placeholder cannot be contacted");
@@ -257,11 +258,11 @@ function simulatedPlayer(app, locale, render = evaluate) {
   let form = {};
   let result;
   let online = true;
-  const cells = () => result.view.rows.flat();
+  const cells = () => cellsOf(result.view);
   async function event(type, id = "", values = {}) {
     if (type === "action") assert.ok(cells().some(c => c.id === id && c.enabled !== false), "Button or input missing: " + id);
     const input = {
-      app: { api: 1, preview: app.preview }, extension: app.manifest, locale, event: { type, id }, state,
+      app: { api: 1, preview: app.preview }, assets: dimensions({ assets }), extension: app.manifest, locale, event: { type, id }, state,
       form: { ...form, ...values }, storage: {}
     };
     const before = app.calls.length;
@@ -280,6 +281,7 @@ function simulatedPlayer(app, locale, render = evaluate) {
     return result;
   }
   return {
+    open: () => event("open"),
     async enter(guest) { await event("open"); return event("action", "guest", { guest }); },
     click: (id, values) => event("action", id, values),
     tick: values => event("tick", "", values),
@@ -292,6 +294,40 @@ function simulatedPlayer(app, locale, render = evaluate) {
     draft() { return form.draft; }
   };
 }
+
+test("offline camp isolates private drafts, joins and chat from real services", async () => {
+  const local = {
+    manifest: extension, preview: false, calls: [],
+    post() { assert.fail("Offline camp must not make an HTTP request"); }
+  };
+  const app = simulatedPlayer(local, "en");
+  const entry = await app.open();
+  assert.ok(cellsOf(entry.view).some(c => c.kind === "image" && c.text === "camp"));
+  assert.ok(!cellsOf(entry.view).some(c => c.id === "guest"));
+  const camp = await app.click("rehearse");
+  assert.equal(camp.state.session, undefined);
+  assert.ok(JSON.stringify(camp.view).includes("Offline demo"));
+  await app.tick({ draft: "Room draft" });
+  await app.click("contacts");
+  await app.click("dm:pip");
+  assert.equal(app.draft(), "");
+  await app.tick({ draft: "Private draft" });
+  await app.click("room:lobby");
+  assert.equal(app.draft(), "Room draft");
+  await app.click("contacts");
+  await app.click("dm:pip");
+  assert.equal(app.draft(), "Private draft");
+  const joined = await app.click("join:welcome");
+  assert.equal(joined.effect, null);
+  assert.ok(joined.toast);
+  await app.click("send");
+  assert.equal(app.draft(), "");
+  await app.click("contacts");
+  await app.click("block:pip");
+  assert.deepEqual((await app.click("leave")).state, {});
+  const partial = simulatedPlayer({ ...local, manifest: { ...extension, servers: configured.servers } }, "en");
+  assert.ok(!cellsOf((await partial.open()).view).some(c => c.id === "rehearse" || c.id === "guest"));
+});
 
 function tutorial() {
   const guide = source("../../examples/social-service/README.md");

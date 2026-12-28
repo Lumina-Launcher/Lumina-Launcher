@@ -69,28 +69,44 @@ export function chapter(name, { t, h, p, note, code, table, links, title, repo }
   const pair = (label, cn, tw, en) => [label, t(cn, tw, en)];
   switch (name) {
     case "start": return [
-      p("先试着改一个按钮。你只需编辑普通 JavaScript 文件，保存后就能在浏览器看到结果。", "先試著改一個按鈕。只需編輯一般的 JavaScript 檔案，儲存後就能在瀏覽器看到結果。", "Start by editing a button. Save a plain JavaScript file and see the change in your browser."),
-      links(["./sdk/preview.html?demo=hello", t("直接试用计数器", "直接試用計數器", "Try the counter")], samples),
+      p("先用两座浮岛试算主世界与下界坐标，再写一份零权限的原生表单。只需两个文件就能处理输入、计算落点和显示结果。", "先用兩座浮島試算主世界與地獄座標，再撰寫一份零權限原生表單。只需兩個檔案就能處理輸入、計算落點和顯示結果。", "Try the two-island portal calculator, then write a native form with no permissions. Two files are enough to read the input, calculate the destination block and display it."),
+      links(["./sdk/preview.html?demo=hello", t("试用坐标换算", "試用座標換算", "Try Portal coordinates")], samples),
       topic("tools", "1　准备工具", "1　準備工具", "1　Get the tools"),
       p("安装 Node.js 22.13 或更高版本。用 Git 获取公开仓库，或从 GitHub 下载并解压源码。在包含 `api` 的仓库根目录打开终端。SDK 无需另装依赖。", "安裝 Node.js 22.13 或更新版本。用 Git 取得公開儲存庫，或從 GitHub 下載並解壓縮原始碼。在包含 `api` 的儲存庫根目錄開啟終端機。SDK 不需另裝相依套件。", "Install Node.js 22.13 or later. Clone the public repository or extract its source from GitHub. Run commands from the repository root containing `api`. The SDK has no package dependencies."),
       code("Git", "git clone --depth 1 " + repo + ".git\ncd Lumina-Launcher"),
       p("离线阅读本百科可运行 `node api/sdk/cli.mjs book --lang zh-CN`。打开终端给出的本机地址，保留该终端，再开一个终端开发。", "離線閱讀本百科可執行 `node api/sdk/cli.mjs book --lang zh-TW`。開啟顯示的本機網址，保留該終端機，另開一個終端機開發。", "Run `node api/sdk/cli.mjs book --lang en` to read this guide offline. Open the local URL and keep the terminal running. Use a second terminal for development."),
       topic("preview", "2　创建项目并预览", "2　建立專案並預覽", "2　Create and preview"),
       code("Terminal", cli + "new my-tool hello\n" + cli + "preview my-tool"),
-      p("打开终端给出的本机网址。点击「+ 1」，然后切换语言、主题和窗口宽度。回到编辑器，将 `my-tool/main.js` 换成下面的内容。每次点击现在增加两次。", "開啟終端機顯示的本機網址。按「+ 1」，然後切換語言、佈景主題和視窗寬度。回到編輯器，將 `my-tool/main.js` 換成以下內容。每次點擊現在會增加兩次。", "Open the local URL printed by the CLI. Try “+ 1”, then change language, theme and viewport. Replace `my-tool/main.js` with this code. Each click now adds two."),
-      code("my-tool/main.js", `/** @param {LuminaContext} ctx */
+      p("打开终端显示的网址。输入 `-9 80` 后按回车。下界 X 为 `-1.125`，Z 为 `10`。X 向下取整是 `-2`，对应方块 `-2 / 10`。切换方向后，程序会把当前输入当作下界坐标再乘以 8。", "開啟終端機顯示的網址。輸入 `-9 80` 後按 Enter。地獄 X 為 `-1.125`，Z 為 `10`。X 向下取整是 `-2`，對應方塊 `-2 / 10`。切換方向後，程式會把目前輸入當作地獄座標再乘以 8。", "Open the URL shown in the terminal. Enter `-9 80` and press Enter. The Nether coordinates are X `-1.125` and Z `10`. X rounds down to `-2`, so the block is `-2 / 10`. Choose Reverse to treat the same input as Nether coordinates and multiply by 8."),
+      p("完整的 `hello` 模板还接受小数、`X Y Z`、调试画面的 `XYZ` 行和 Java 版复制的位置文本。它只读取数值和维度，忽略高度和视角，不执行指令。", "完整的 `hello` 範本也接受小數、`X Y Z`、除錯畫面的 `XYZ` 行及 Java 版複製的位置文字。它只讀取數值和維度，略過高度和視角，不執行指令。", "The full `hello` template also accepts decimals, `X Y Z`, debug `XYZ` lines and copied Java Edition locations. It reads numbers and dimension only, ignores height and view angles, and never executes commands."),
+      p("改换算逻辑就编辑 `my-tool/main.js`。改浮岛、布局或动效就编辑 `my-tool/lib/portal.js`。`ui.scene` 是这个模板唯一的权限，用于绘制原生场景和包内的 PNG。", "若要修改換算邏輯，請編輯 `my-tool/main.js`。若要調整浮島、版面或動效，請編輯 `my-tool/lib/portal.js`。`ui.scene` 是這個範本唯一的權限，用於繪製原生場景和套件內的 PNG。", "Change the conversion in `my-tool/main.js`. Edit the islands, layout and animation in `my-tool/lib/portal.js`. Its only permission, `ui.scene`, draws the native scene and the PNGs in the package."),
+      topic("edit", "3　用两个文件写零权限表单", "3　以兩個檔案寫零權限表單", "3　Build a two-file form with no permissions"),
+      p("按 Ctrl+C 停止预览。新建另一个项目 `my-form`，把下面两个文件分别保存到该目录。`blank` 提供编辑器提示，目录里没有场景库或图片。", "按 Ctrl+C 停止預覽。另建 `my-form` 專案，將下列兩個檔案分別存入該目錄。`blank` 提供編輯器提示，目錄裡沒有場景函式庫或圖片。", "Press Ctrl+C to stop the preview. Create a separate `my-form` project and save the next two files there. The `blank` starter includes editor hints and no scene libraries or images."),
+      code("Terminal", cli + "new my-form blank"),
+      code("my-form/lumina.json", JSON.stringify({ api: 1, id: "garden.portal", version: "0.1.0", author: "Garden", name: { "zh-CN": "下界落点", "zh-TW": "地獄落點", en: "Nether block" }, permissions: [] }, null, 2)),
+      code("my-form/main.js", String.raw`/** @param {LuminaContext} ctx */
 function main(ctx) {
-  ctx.state.count ??= 0;
-  if (ctx.event.id === "add") ctx.state.count += 2;
+  const { event, form, state } = ctx;
+  if (event.id === "coords" || event.id === "convert") {
+    const pair = (form.coords ?? "").trim().split(/\s+/);
+    const valid = pair.length === 2 && pair.every(n => /^-?\d{1,8}$/.test(n));
+    state.block = valid ? pair.map(n => Math.floor(Number(n) / 8)) : null;
+  }
+  const button = ctx.t({ "zh-CN": "换算", "zh-TW": "換算", en: "Convert" });
+  const hint = ctx.t({ "zh-CN": "主世界整数", "zh-TW": "主世界整數", en: "Overworld integers" });
   return ui.page(ctx.extension.name, [
-    ui.metric(ctx.t({ "zh-CN": "计数", "zh-TW": "計數", en: "Count" }), ctx.state.count),
-    ui.button("add", "+ 2", "primary")
+    ui.row(ui.span(ui.input("coords", "X Z"), 3), ui.button("convert", button, "primary")),
+    state.block
+      ? ui.metric("X  /  Z", state.block.join("  /  "), "accent")
+      : ui.text(hint + "   ·   -9 80", state.block === null ? "warning" : "muted")
   ]);
 }`),
-      p("`main(ctx)` 每次收到事件时重新生成界面。`ctx.event.id` 对应按钮名，`ctx.state` 让数字在当前页面内保留。项目自带编辑器补全和清单校验。", "`main(ctx)` 每次收到事件時重新產生介面。`ctx.event.id` 對應按鈕名稱，`ctx.state` 讓數字在目前頁面內保留。專案附有編輯器自動完成與資訊清單驗證。", "`main(ctx)` builds a new view on every event. `ctx.event.id` identifies the button and `ctx.state` keeps the count for the open page. Editor completions and manifest hints are included."),
-      topic("package", "3　检查与打包", "3　檢查與打包", "3　Check and pack"),
-      p("按 Ctrl+C 停止预览。在 `my-tool/lumina.json` 修改标识、名称和作者，例如将 `id` 改为 `garden.counter`。检查命令只检查清单、体积和脚本语法。", "按 Ctrl+C 停止預覽。在 `my-tool/lumina.json` 修改識別碼、名稱和作者，例如將 `id` 改為 `garden.counter`。檢查指令只檢查資訊清單、大小及指令碼語法。", "Stop preview with Ctrl+C. Edit the ID, name and author in `my-tool/lumina.json`. For example, set `id` to `garden.counter`. The check command validates the manifest, sizes and script syntax."),
-      code("Terminal", cli + "check my-tool\n" + cli + "pack my-tool garden.counter.lumina.json\n" + cli + "check garden.counter.lumina.json"),
+      code("Terminal", cli + "preview my-form"),
+      p("表单版只接收主世界的两个整数。输入 `-9 80` 后按回车，应该显示 `-2 / 10`。删去 `80` 再试，旧结果会消失。", "表單版只接受主世界的兩個整數。輸入 `-9 80` 後按 Enter，應顯示 `-2 / 10`。刪去 `80` 再試，舊結果會消失。", "The form takes two Overworld integers. Enter `-9 80` and press Enter to see `-2 / 10`. Remove `80` and try again. The previous result should disappear."),
+      p("回车触发 `coords`，按钮触发 `convert`。两者都读取 `ctx.form.coords`。`Math.floor` 让负坐标向下取整。输入无效时，把 `ctx.state.block` 设为 `null` 清掉旧结果。", "Enter 觸發 `coords`，按鈕觸發 `convert`。兩者都讀取 `ctx.form.coords`。`Math.floor` 讓負座標向下取整。輸入無效時，將 `ctx.state.block` 設為 `null` 清除舊結果。", "Enter triggers `coords` and the button triggers `convert`. Both read `ctx.form.coords`. `Math.floor` rounds negative coordinates down. Setting `ctx.state.block` to `null` clears the previous result on invalid input."),
+      topic("package", "4　检查与打包", "4　檢查與打包", "4　Check and pack"),
+      p("按 Ctrl+C 停止预览。下面打包表单版。分享前把 `my-form/lumina.json` 里的标识、名称和作者改成自己的。`check` 只检查清单、体积和脚本语法。", "按 Ctrl+C 停止預覽。以下封裝表單版。分享前把 `my-form/lumina.json` 裡的識別碼、名稱和作者換成自己的。`check` 只檢查資訊清單、大小及指令碼語法。", "Press Ctrl+C to stop the preview. The commands below pack the form. Before sharing, set your own ID, name and author in `my-form/lumina.json`. The `check` command validates the manifest, sizes and script syntax."),
+      code("Terminal", cli + "check my-form\n" + cli + "pack my-form garden.portal.lumina.json\n" + cli + "check garden.portal.lumina.json"),
       note("浏览器使用模拟数据。安装打包文件需要明确支持 API 1 的启动器版本。预览不会启动游戏或向游戏服务器发请求。", "瀏覽器使用模擬資料。安裝封裝檔需要明確支援 API 1 的啟動器版本。預覽不會啟動遊戲或向遊戲伺服器送出請求。", "The browser uses simulated data. Installing the package requires an API 1 build of Lumina. The preview never launches the game or contacts game servers."),
       links(["#project", title("project")], install, ["#lifecycle", title("lifecycle")])
     ].join("");
@@ -117,8 +133,8 @@ function main(ctx) {
     ].join("");
 
     case "project": return [
-      p("从仓库根目录运行命令。用编辑器打开生成的文件夹，修改清单和入口。想做整页界面时，把 hello 换成 studio-native。", "從儲存庫根目錄執行指令。用編輯器開啟產生的資料夾，修改資訊清單和入口。若要製作整頁介面，請把 hello 換成 studio-native。", "Run commands from the repository root. Open the new folder in your editor and edit the manifest and entry point. For a full screen, replace hello with studio-native."),
-      code("Terminal", cli + "new my-tool hello"),
+      p("从仓库根目录运行命令。`blank` 创建零权限表单。要改传送门坐标场景时，把 `blank` 换成 `hello`。要重做启动器首页时，选 `studio-native`。", "從儲存庫根目錄執行指令。`blank` 建立零權限表單。若要修改傳送門座標場景，把 `blank` 換成 `hello`。若要重做啟動器首頁，請選 `studio-native`。", "Run the command in the repository root. Use `blank` for a form with no permissions, `hello` for the portal scene or `studio-native` for a new launcher home screen."),
+      code("Terminal", cli + "new my-tool blank"),
       topic("tree", "项目里有哪些文件", "專案有哪些檔案", "Project files"),
       table([t("文件","檔案","File"), t("用途","用途","Role")], [
         pair("lumina.json", "源清单。声明身份、权限和依赖的服务。不要写入 main、styles 或 assets 字段。", "原始資訊清單。宣告身分、權限和使用的服務。請勿加入 main、styles 或 assets 欄位。", "Source manifest with identity, permissions and endpoints. Omit main, styles and assets."),
@@ -131,7 +147,7 @@ function main(ctx) {
         pair("LICENSE", "模板和所附工具库采用 MIT。复用代码时保留原许可与版权声明。", "範本與隨附函式庫採用 MIT。重用程式碼時請保留原授權及著作權聲明。", "Templates and bundled kits use MIT. Preserve the original copyright and license notices when reusing code.")
       ]),
       topic("manifest", "最小清单", "最小資訊清單", "Minimal manifest"),
-      code("lumina.json", JSON.stringify({ api: 1, id: "garden.counter", version: "0.1.0", name: t("花园计数器","花園計數器","Garden Counter"), author: "Garden Studio", permissions: [] }, null, 2)),
+      code("lumina.json", JSON.stringify({ api: 1, id: "garden.portal", version: "0.1.0", name: t("下界落点","地獄落點","Nether block"), author: "Garden Studio", permissions: [] }, null, 2)),
       p("以上六项必填。可选字段不用时直接省略。文本首尾不留空格，不能混入控制字符。清单不接受未定义的字段。", "以上六項必填。未用到的選用欄位請直接省略。文字前後不留空白，不可含控制字元。資訊清單不接受未定義的欄位。", "These six fields are required. Omit unused optional fields. Use trimmed text without control characters. Unknown fields are rejected."),
       table([t("字段","欄位","Field"), t("填写规则","填寫規則","Rules")], [
         pair("api", "数字 1。", "數字 1。", "The number 1."),
@@ -157,8 +173,8 @@ function main(ctx) {
       links(edit, perms, ["#layout",title("layout")])
     ].join("");
     case "launcher": return [
-      p("下面每个示例都能独立运行。先创建 hello 项目，在 lumina.json 中把 permissions 替换为这一节的数组，再替换 main.js。按钮文字可按你的项目另行翻译。", "下列範例可各自執行。先建立 hello 專案，將 lumina.json 的 permissions 換成該節的陣列，再替換 main.js。按鈕文字可按專案需求翻譯。", "Each example runs on its own. Create a hello project, replace permissions in lumina.json with the array shown, then replace main.js. Localize button labels for your project."),
-      code("Terminal", cli + "new my-panel hello\n" + cli + "preview my-panel"),
+      p("下面每个示例都能独立运行。先创建 blank 项目，在 lumina.json 中把 permissions 替换为这一节的数组，再替换 main.js。按钮文字可按你的项目另行翻译。", "下列範例可各自執行。先建立 blank 專案，將 lumina.json 的 permissions 換成該節的陣列，再替換 main.js。按鈕文字可按專案需求翻譯。", "Each example runs on its own. Create a blank project, replace permissions in lumina.json with the array shown, then replace main.js. Localize button labels for your project."),
+      code("Terminal", cli + "new my-panel blank\n" + cli + "preview my-panel"),
       topic("launch", "切换实例，再确认启动", "切換實例，再確認啟動", "Switch instances and confirm launch"),
       p("实例就是一套独立的游戏环境。页面打开时读取当前选择。点击切换后等下一次 context 事件，再显示新实例。启动按钮只提交请求，玩家仍可取消。", "實例是一套獨立的遊戲環境。頁面開啟時取得目前選擇。點選切換後等下一次 context 事件，再顯示新實例。啟動按鈕只送出請求，玩家仍可取消。", "An instance is a separate game setup. Read the current selection on entry. After switching, wait for the next context event to display it. A launch request can still be canceled by the player."),
       code("permissions · launch", '["instances.read", "instances.select", "game.launch"]'),
@@ -260,7 +276,7 @@ function main(ctx) {
       code("Terminal", cli + "help"),
       table([t("命令与参数","指令與參數","Command and arguments"),t("行为","行為","Behavior")], [
         pair("book", "离线打开三语百科和示例库。只在本机提供访问，按 Ctrl+C 停止。", "離線開啟三語百科和範例庫。僅限本機存取，按 Ctrl+C 停止。", "Open the guide and examples offline on this computer. Stop with Ctrl+C."),
-        pair("new <dir> [example]", "在新目录或空目录创建项目。默认 hello。示例名与示例库中的目录名一致。", "在新目錄或空目錄建立專案。預設 hello。範例名稱和範例庫目錄名稱相同。", "Create a project in a new or empty directory. Use an example folder name. Defaults to hello."),
+        pair("new <dir> [example]", "在新目录或空目录创建项目。默认 hello。用 blank 生成零权限空白页，也可以填示例的目录名。", "在新目錄或空目錄建立專案。預設 hello。用 blank 產生零權限空白頁，或填入範例的目錄名稱。", "Create a project in a new or empty directory. Use blank for a page with no permissions or pass an example folder name. Defaults to hello."),
         pair("add <dir> <kit>", "复制一个库。可选 curve、layout、color、data、timeline、widget。保留已有文件。", "複製一個程式庫，可選 curve、layout、color、data、timeline、widget。已有檔案會保留。", "Copy one kit from curve, layout, color, data, timeline or widget. Existing files are preserved."),
         pair("lib <dir> <name>", "生成可编辑的本地库。用 lumina.use 取出接口。", "產生可編輯的本機函式庫。使用 lumina.use 取得介面。", "Generate an editable local library. Access it with lumina.use."),
         pair("types [query] [--json]", "按类型名、字段或关键词查数据结构。例如 types LuminaStatus.players。", "以型別、欄位或關鍵字查詢資料結構。例如 types LuminaStatus.players。", "Look up a type, field or keyword. Try types LuminaStatus.players."),
@@ -273,8 +289,9 @@ function main(ctx) {
       topic("preview", "用预览查事件", "用預覽檢查事件", "Inspect events in preview"),
       code("Terminal", cli + "check my-tool\n" + cli + "preview my-tool"),
       p("打开预览后，展开「事件」。先看 open，再点一个按钮看 action。核对按钮 ID、页面是否更新、是否发出了预期操作。点「重置」清除模拟状态和存储。", "開啟預覽後，展開「事件」。先看 open，再按一個按鈕查看 action。核對按鈕 ID、頁面更新和送出的操作。點「重設」清除模擬狀態及儲存空間。", "Expand Events. Check the initial open event, then click a button and inspect action. Verify its ID, updated view and requested effect. Reset clears simulated state and storage."),
-      p("预览使用虚构的实例、任务、服务器和目录。模板内置 `play.example.com`、`https://api.example.com/news` 和 `https://social.example.com` 的测试数据。换成自己的地址后，需要为它提供模拟响应。", "預覽使用虛構的實例、工作、伺服器和目錄。範本內建 `play.example.com`、`https://api.example.com/news` 和 `https://social.example.com` 的測試資料。換成自己的位址後，需另外提供模擬回應。", "Previews use fictional instances, tasks, servers and catalogs. The built-in fixtures cover `play.example.com`, `https://api.example.com/news` and `https://social.example.com`. For a custom endpoint, provide mock responses."),
+      p("浏览器预览只用模拟数据。默认支持 `play.example.com`、`https://api.example.com/news` 和 `https://social.example.com`。加入、复制和聊天只在预览中模拟。自定义地址的响应写在 `mock.json`。", "瀏覽器預覽只用模擬資料。預設支援 `play.example.com`、`https://api.example.com/news` 和 `https://social.example.com`。加入、複製與聊天只在預覽中模擬。自訂位址的回應寫在 `mock.json`。", "Browser previews use simulated data. Built-in responses cover `play.example.com`, `https://api.example.com/news` and `https://social.example.com`. Joins, clipboard writes and chat stay in the preview. Define custom responses in `mock.json`."),
       topic("mock", "用自己的返回格式测试", "用自訂回傳格式測試", "Test your own response format"),
+      p("预览中点复制或导出，先查看生成的文本，再决定是否写入剪贴板或下载 .txt。重置会清除预览中的状态和模拟存储。", "預覽中按複製或匯出，先查看產生的文字，再決定是否寫入剪貼簿或下載 .txt。重設會清除預覽中的狀態與模擬儲存空間。", "Copy and export actions open a text preview. Review it before copying to your clipboard or downloading a .txt file. Reset clears the preview state and simulated storage."),
       code("Terminal · mock", cli + "new my-test server\n" + cli + "preview my-test"),
       p("在 `my-test/lumina.json` 替换以下两个字段，保留其他字段。将下一段保存为同一目录的 `mock.json`，打开终端显示的本机地址。只填虚构数据。", "在 `my-test/lumina.json` 替換以下兩個欄位，保留其他欄位。將下一段存成同一資料夾的 `mock.json`，開啟終端機顯示的本機位址。請只填虛構資料。", "Replace the following two fields in `my-test/lumina.json` and keep the others. Save the next block beside it as `mock.json`. Visit the local URL in your terminal. Use fictional data only."),
       code("lumina.json · mock", JSON.stringify({servers:["play.garden.example.org:25566"],origins:["https://api.garden.example.org"]}, null, 2)),
@@ -350,7 +367,7 @@ function main(ctx) {
 }`),
       links(method("scene.button"), method("scene.group"), src("studio-native")),
       topic("routes", "实例、搜索和任务放在同一套界面", "在同一套介面放入實例、搜尋與工作", "Bring instances, search and tasks together"),
-      p("直接从 `horizon` 创建项目。`main.js` 顶部处理事件，`home`、`find`、`jobs`、`prefs` 绘制各页。`ctx.router` 保存访问顺序。主界面保留顶部管理栏，登录、确认和恢复原版由启动器处理。", "從 `horizon` 建立專案。`main.js` 開頭處理事件，`home`、`find`、`jobs`、`prefs` 分別繪製各頁。`ctx.router` 會記錄瀏覽順序。頂端保留管理列，登入、確認和還原原版由啟動器處理。", "Start from `horizon`. The first part of `main.js` handles events. The functions `home`, `find`, `jobs` and `prefs` draw each page. `ctx.router` keeps history. Lumina retains the top bar, sign-in, confirmations and recovery."),
+      p("直接从 `horizon` 创建项目。`main.js` 顶部处理事件，`home`、`library`、`find`、`jobs`、`prefs` 绘制各页。`ctx.router` 保存访问顺序。主界面保留顶部管理栏，登录、确认和恢复原版由启动器处理。", "從 `horizon` 建立專案。`main.js` 開頭處理事件，`home`、`library`、`find`、`jobs`、`prefs` 分別繪製各頁。`ctx.router` 會記錄瀏覽順序。頂端保留管理列，登入、確認和還原原版由啟動器處理。", "Start from `horizon`. The first part of `main.js` handles events. The functions `home`, `library`, `find`, `jobs` and `prefs` draw each page. `ctx.router` keeps history. Lumina retains the top bar, sign-in, confirmations and recovery."),
       code("Terminal", cli + "new my-home horizon\n" + cli + "preview my-home"),
       p("控件 ID 要在当前页面内唯一。把实例或任务 ID 存进 `ctx.state`，点击时按上次显示的 ID 查找。列表重排后，先确认目标还存在，避免操作到新占用同一位置的项目。", "控制項 ID 在同一頁內必須唯一。將實例或工作 ID 存入 `ctx.state`，點選時依上次顯示的 ID 查詢。清單重排後要先確認目標仍存在，以免對其他項目執行操作。", "Give every control a unique ID on the current page. Keep instance or task IDs in `ctx.state`. On click, look up the ID shown to the player and check it still exists. List positions can change."),
       topic("inputs", "组合原生控件", "組合原生控制項", "Compose native controls"),
@@ -381,12 +398,31 @@ function main(ctx) {
   return ui.scene([icon], { width: 320, height: 200 });
 }`),
       p("`contain` 保留整图，`cover` 填满并裁切，`fill` 拉伸。矩形、圆、路径、图片支持旋转。文字和控件可平移、缩放和淡入淡出。", "`contain` 保留全圖，`cover` 填滿並裁切，`fill` 拉伸。矩形、圓、路徑、圖片支援旋轉。文字與控制項可平移、縮放和淡入淡出。", "Use `contain` for the full image, `cover` to crop and `fill` to stretch. Rotate boxes, circles, paths and images. Text and controls support translation, scaling and opacity."),
-      links(src("horizon"), ["#ref/ui", title("ui")], ["#library", title("library")])
+      topic("glass", "给按钮做折射玻璃", "製作折射玻璃按鈕", "Give a button a glass surface"),
+      p("直接试用时，在玻璃材质工坊选择背景，拖动按钮或底栏，用方向键微调。点「导出扩展包」，核对压缩后的画面，再下载并导入 Lumina。包内按钮会启动当前实例，没有选中实例时打开新建页。图片留在本机。", "直接試用時，在玻璃材質工坊選擇背景，拖曳按鈕或底欄，用方向鍵微調。點選「匯出擴充套件」，確認壓縮後的畫面，再下載並匯入 Lumina。按鈕會啟動目前的實例，未選擇實例時開啟新增頁面。圖片留在本機。", "To try it directly, pick a background in Glass Studio. Drag the button or dock, then nudge with the arrow keys. Choose Export extension, check the compressed preview, then download and import it in Lumina. The button plays the selected instance or opens the creation page. Images stay on this device."),
+      p("在现有项目里使用时，给 `permissions` 加上 `ui.scene`，把背景保存为 `assets/lake.png`。在工坊先选「霜夜湖畔」画布和「按钮」，再打开同一张本机图片。", "整合到現有專案時，把 `ui.scene` 加入 `permissions`。背景存成 `assets/lake.png`。在工坊先選「霜夜湖畔」畫布和「按鈕」，再開啟同一張本機圖片。", "For an existing project, add `ui.scene` to `permissions`. Save your background as `assets/lake.png`. In the workshop, select Frostmere and Button before opening the same local image."),
+      p("先用深色玻璃配白字，调整折射深度和圆角。导出到 `assets/glass.png`。下例使用霜夜湖畔的 1080 × 680 画布。位置或尺寸不同时，把后两层换成工坊生成的代码，并按动作 ID 处理点击。", "先用深色玻璃配白字，調整折射深度和圓角。匯出至 `assets/glass.png`。下例使用霜夜湖畔的 1080 × 680 畫布。位置或尺寸不同時，把後兩層換成工坊產生的程式碼，並以動作 ID 處理點選。", "Start with white text on dark glass. Set refraction and radius, then export to `assets/glass.png`. This example uses the 1080 × 680 Frostmere canvas. For a different position or size, use the layers generated by the workshop and handle their action IDs."),
+      code("main.js · glass", `function main(ctx) {
+  if (ctx.event.id === "settings") ctx.navigate("settings");
+  const label = ctx.t({ "zh-CN":"设置", "zh-TW":"設定", en:"Settings" });
+  return ui.scene([
+    scene.image("lake", 0, 0, 1080, 680, { fit:"cover" }),
+    scene.image("glass", 660, 565, 185, 68, { fit:"fill" }),
+    scene.button("settings", label, 660, 565, 185, 68, {
+      fill:"#00000000", radius:28, color:"#FFFFFF", size:18
+    })
+  ], { width:1080, height:680 });
+}`),
+      p("玻璃在制作时取样。启动器只画背景、贴图和可点击的控件。换背景或移动控件后需重新导出。所有图片编码后合计最多 256 KiB，原始 PNG 合计约 192 KiB，发布前用 `check` 确认。", "玻璃在製作時取樣。啟動器只繪製背景、貼圖與可點選的控制項。更換背景或移動控制項後需重新匯出。所有圖片編碼後合計最多 256 KiB，原始 PNG 合計約 192 KiB，發佈前用 `check` 確認。", "Glass samples the backdrop at design time. Slint draws the background, texture and hit target. Regenerate after a change in background or position. All images together are limited to 256 KiB after Base64 encoding, about 192 KiB in PNG files. Verify with `check`."),
+      links(["./tools/glass/?lang=" + t("zh-CN","zh-TW","en") + "&demo=studio-native", t("玻璃材质工坊","玻璃材質工坊","Glass workshop")], ["#examples/horizon", t("看枫渡示例","查看楓渡範例","View Emberfall")]),
+      topic("studio", "从可编辑的示例取代码", "從可編輯的範例取得程式碼", "Take code from a working example"),
+      p("在「入场编排」选实例、菜单或通知，调方向、曲线和错峰时间。拖动时间轴检查交叠，再复制代码到 `main.js`。在「釉色工坊」调明暗色、圆角和布局，把导出的 JSON 放到清单的 `appearance` 字段，并申请同名权限。重新打包安装后，在管理页应用外观。", "在「入場編排」選實例、選單或通知，調整方向、曲線與錯開間隔。拖曳時間軸檢查重疊，再複製程式碼至 `main.js`。在「釉色工坊」調整明暗色、圓角與配置，將匯出的 JSON 放入資訊清單的 `appearance` 欄位，並申請同名權限。重新封裝安裝後，在管理頁套用外觀。", "In Motion Desk, pick instances, menus or notifications. Set the direction, easing and stagger. Scrub the timeline and copy the result into `main.js`. In Glaze Studio, edit colors, corner radius and layout. Paste the JSON under `appearance` and request the matching permission. Repack, install and apply the style in Manage."),
+      links(["./sdk/preview.html?demo=motion-lab", t("入场编排","入場編排","Motion Desk")], ["./sdk/preview.html?demo=appearance", t("釉色工坊","釉色工坊","Glaze Studio")])
     ].join("");
     case "webview2": return [
       topic("opt-in", "第三方作者主动选用", "第三方作者主動選用", "Explicit opt-in for third parties"),
       note("启动器和全部示例都用 Slint。只有第三方扩展声明 `ui.webview2` 并返回对应页面，桌面端才按需启动额外的网页进程。它会增加首次打开时间和内存占用。", "啟動器與所有範例皆使用 Slint。只有第三方擴充功能宣告 `ui.webview2` 並回傳相應頁面時，桌面端才會視需要啟動額外的網頁程序。這會增加首次開啟時間與記憶體用量。", "Lumina and every bundled example use Slint. Only a third-party extension that declares `ui.webview2` and returns a WebView2 page starts extra browser processes on desktop. Expect higher first-open latency and memory use."),
-      p("需要 HTML 和 CSS 时，从 `hello` 创建项目，将 `permissions` 换成下方数组，替换 `main.js` 并新增 `style.css`。普通插值会转义，输入框使用唯一名称。", "需要 HTML 與 CSS 時，從 `hello` 建立專案，將 `permissions` 換成下方陣列，替換 `main.js` 並新增 `style.css`。一般插值會自動逸出，輸入框使用唯一名稱。", "If your project needs HTML and CSS, start from `hello`. Replace `permissions` with the array below, replace `main.js` and add `style.css`. The template escapes plain substitutions. Give inputs unique names."),
+      p("需要 HTML 和 CSS 时，从 `blank` 创建项目，将 `permissions` 换成下方数组，替换 `main.js` 并新增 `style.css`。普通插值会转义，输入框使用唯一名称。", "需要 HTML 與 CSS 時，從 `blank` 建立專案，將 `permissions` 換成下方陣列，替換 `main.js` 並新增 `style.css`。一般插值會自動逸出，輸入框使用唯一名稱。", "If your project needs HTML and CSS, start from `blank`. Replace `permissions` with the array below, replace `main.js` and add `style.css`. The template escapes plain substitutions. Give inputs unique names."),
       code("permissions", '["instances.read", "ui.webview2"]'),
       code("main.js · ui.webview2", [
         'function main(ctx) {',
@@ -429,7 +465,7 @@ function main(ctx) {
     scene.text(hello, 40, 30, 288, 76, { color: "#FFFFFF" })
   ], { width: 368, height: 200 });
 }`),
-      p("`lib` 会生成一个可改写的库。`add` 和 `lib` 都会保留同名文件，重名时报错。`orbit` 用前四个库绘制轨迹，`workbench` 用后两个库做带动效的模组列表。", "`lib` 會產生可修改的程式庫。`add` 和 `lib` 遇到同名檔案會保留原檔並回報錯誤。`orbit` 用前四個程式庫繪製軌跡，`workbench` 用後兩個程式庫做出有動畫的模組清單。", "`lib` creates an editable library. Both commands stop on name conflicts and keep the original file. `orbit` uses the first four kits to draw paths. `workbench` uses the last two for an animated mod list."),
+      p("`lib` 会生成一个可改写的库。`add` 和 `lib` 都会保留同名文件，重名时报错。`orbit` 用 `curveKit.orbit` 绘制日月轨迹。`workbench` 用 `widgetKit` 和 `timelineKit` 制作带入场动效的模组列表。", "`lib` 會產生可修改的程式庫。`add` 和 `lib` 遇到同名檔案會保留原檔並回報錯誤。`orbit` 用 `curveKit.orbit` 繪製日月軌跡。`workbench` 用 `widgetKit` 和 `timelineKit` 製作帶進場動畫的模組清單。", "`lib` creates an editable library. Both commands stop on name conflicts and keep the original file. `orbit` uses `curveKit.orbit` to plot the sun and moon. `workbench` uses `widgetKit` and `timelineKit` to animate mod rows as they appear."),
       topic("widgets", "给控件加分批入场动画", "為控制項加上分批進場動畫", "Stagger the entrance of controls"),
       p("在已有的 `my-canvas` 项目里加两个库。新建项目时从 `studio-native` 开始，它已经声明 `ui.scene`。将下面的代码放入 `main.js`，打开预览，点击任一标签重播。", "在現有的 `my-canvas` 加入兩個程式庫。新專案從 `studio-native` 開始，它已宣告 `ui.scene`。將以下程式放入 `main.js`，開啟預覽後點任一分頁即可重播。", "Add two kits to the existing `my-canvas` project. For a new project, choose `studio-native`, which already declares `ui.scene`. Replace `main.js` with the code below. In the preview, click a tab to replay."),
       code("Terminal · widget + timeline", cli + "add my-canvas widget\n" + cli + "add my-canvas timeline\n" + cli + "preview my-canvas"),
@@ -488,12 +524,13 @@ function main(ctx) {
       links(src("workbench"), src("orbit"), src("horizon", "lib/spring.js"), limits)
     ].join("");
     case "connect": return [
-      p("把 Minecraft 地址和公告服务分开配置。只查询游戏人数时可以不建网站。需要公告、活动或好友系统时，可以接入自己运营的 HTTPS 服务。", "請分開設定 Minecraft 位址及公告服務。只查遊戲人數時不需要網站。若要公告、活動或好友系統，可以接上自己管理的 HTTPS 服務。", "Configure your Minecraft address separately from your announcement service. A player count alone needs no website. For news, events or a social system, connect an HTTPS service you operate."),
+      p("服务器大厅和伙伴大厅都用 `ui.scene` 绘制原生 Slint 界面。服务器大厅把游戏地址与公告网站分开，只查人数和延迟时可以不建网站。", "伺服器大廳和夥伴大廳都用 `ui.scene` 繪製原生 Slint 介面。伺服器大廳將遊戲位址與公告網站分開，只查人數與延遲時可以不建網站。", "Both lobbies use `ui.scene` for native Slint controls. The server lobby keeps the game address separate from the news site. Checking player counts and latency alone needs no website."),
       topic("status", "查询人数和延迟", "查詢人數與延遲", "Player count and latency"),
       code("Terminal", cli + "new my-server server"),
       p("`servers` 填写游戏地址，最多 16 项。Java 版状态查询默认端口 25565，直接连接指定地址，不查询 SRV 记录。特殊端口请写完整。延迟以毫秒表示，人数可能为空。游戏端口不响应时也可以显示网站公告。", "`servers` 填遊戲位址，最多 16 項。Java 版狀態查詢預設連接埠 25565，直接連線到指定位址，不查詢 SRV 記錄。特殊連接埠請寫完整。延遲以毫秒表示，人數可能為空。遊戲連接埠沒回應時也可以顯示網站公告。", "List up to 16 game addresses in `servers`. Java status pings use port 25565 by default and connect directly without SRV lookups. Specify non-default ports. Latency is in ms and player counts may be null. News can still work if ping fails."),
-      code("lumina.json · server", JSON.stringify({api:1,id:"garden.server",name:"Garden",version:"1.0.0",author:"Garden team",permissions:["servers.status","network","game.join","clipboard.write"],servers:["play.example.com"],origins:["https://api.example.com"],refreshMs:60000}, null, 2)),
-      p("替换示例域名。`ctx.game.join` 在玩家点击后提交加入请求，由启动器显示目标地址并确认。使用当前实例，版本和模组仍须与服务器匹配。", "請替換範例網域。`ctx.game.join` 在玩家點擊後送出加入要求，由啟動器顯示目標位址並確認。使用目前的實例，版本與模組仍須符合伺服器需求。", "Replace the example domains. On a player action, `ctx.game.join` requests a join and Lumina confirms the destination. It uses the current instance. Versions and mods must still match the server."),
+      code("lumina.json · server", JSON.stringify({api:1,id:"garden.server",name:"Garden",version:"1.0.0",author:"Garden team",permissions:["ui.scene","servers.status","network","game.join","clipboard.write"],servers:["play.example.com"],origins:["https://api.example.com"],refreshMs:60000}, null, 2)),
+      p("桌面安装默认模板会显示离线海港，加入和复制不可用。编辑 `my-server/lumina.json`，在 `servers[0]` 填 Java 服务器地址，在 `origins[0]` 填公告网站来源。可只改一项，桌面版只访问已替换的地址。重新打包安装后点「刷新」。", "桌面版安裝預設範本會顯示離線海港，加入與複製無法使用。編輯 `my-server/lumina.json`，在 `servers[0]` 填入 Java 伺服器位址，在 `origins[0]` 填入公告網站來源。可以只改一項，桌面版只存取已替換的位址。重新封裝安裝後按「重新整理」。", "The default desktop package shows an offline harbour with joining and copying disabled. In `my-server/lumina.json`, set `servers[0]` to the Java address and `origins[0]` to the news origin. You can configure either one independently. Repack, reinstall and click Refresh."),
+      p("从清单取加入地址。玩家点击后才调用 `ctx.game.join`，由启动器显示并确认目标。当前实例的版本与模组仍须匹配。改界面请看 `lib/harbour.js`，背景在 `assets/island.png`。", "從資訊清單讀取加入位址。玩家按下按鈕後才呼叫 `ctx.game.join`，由啟動器顯示並確認目標。目前實例的版本與模組仍須相符。調整介面請看 `lib/harbour.js`，背景在 `assets/island.png`。", "Take the join address from the manifest. Call `ctx.game.join` only on a player action. Lumina confirms the destination. The selected instance needs matching versions and mods. Edit `lib/harbour.js` for the layout and `assets/island.png` for the background."),
       links(method("ctx.servers.status"), method("ctx.game.join"), src("server")),
       topic("news", "接入自己的信息接口", "接上自訂資訊介面", "Bring your own endpoint"),
       p("示例从第一个来源读取 `GET /news`。在你的网站上返回下面这样的 UTF-8 JSON。其他格式可在 `main.js` 的 `readNews` 里转换。请验证每个字段，限制长度。清单只写来源，不写路径或末尾斜线。", "範例從第一個來源讀取 `GET /news`。請在網站回傳以下格式的 UTF-8 JSON。其他格式可在 `main.js` 的 `readNews` 內轉換。請驗證各欄位並限制長度。資訊清單只填來源，不含路徑或結尾斜線。", "The example reads `GET /news` from the first origin. Serve UTF-8 JSON like this. Adapt `readNews` in `main.js` to parse your schema. Validate and bound every field. Declare the origin without a path or trailing slash."),
@@ -501,9 +538,10 @@ function main(ctx) {
       p("`ctx.net.get` 和 `ctx.net.post` 仅处理 JSON。支持最多 8 个指定公网 HTTPS 来源，不跟随重定向。局域网、本机地址、嵌入凭据、任意请求头与 CurseForge 服务域名不开放。", "`ctx.net.get` 與 `ctx.net.post` 僅處理 JSON。支援最多 8 個指定的公網 HTTPS 來源，不跟隨重新導向。區域網路、本機位址、內嵌憑證、任意標頭與 CurseForge 服務網域不開放。", "`ctx.net.get` and `ctx.net.post` exchange JSON with up to eight explicitly declared public HTTPS origins. Redirects, private or local addresses, embedded credentials, arbitrary headers and CurseForge domains are unavailable."),
       links(method("ctx.net.get"), method("ctx.net.post"), limits),
       topic("chat", "让两位玩家聊天与邀请联机", "讓兩位玩家聊天與邀請連線", "Chat and invite a second player"),
-      p("`social` 是客户端，`social-service` 是可自建的临时访客服务。先跑本机测试。服务只监听回环地址，正式接入须在同一服务主机提供 HTTPS 反向代理。按部署指南同步更改游戏地址和来源。", "`social` 是用戶端，`social-service` 是可自架的臨時訪客服務。先執行本機測試。服務只監聽回環位址，實際連線須在同一服務主機提供 HTTPS 反向代理。依部署指南同步更改遊戲位址及來源。", "`social` is a client for the self-hosted `social-service` guest server. Run the local tests first. The server binds to loopback. Put an HTTPS reverse proxy on the same server for desktop access. Match the origin and game address using the deployment guide."),
-      code("Terminal", "node --test api/sdk/tests/social.test.mjs\n" + cli + "new my-lounge social\n" + cli + "preview my-lounge"),
-      p("游戏邀请和聊天是两步。先连接服务，申请并接受好友，再发送私信或邀请。接收方主动点击加入。服务按房间返回最近 24 条消息，退出、过期或进程重启会清除访客数据。", "遊戲邀請與聊天分開處理。先連線到服務，申請並接受好友，再傳送私訊或邀請。接收方主動按加入。服務按聊天室回傳最近 24 則訊息，登出、過期或程序重啟會清除訪客資料。", "Connect to the service and agree to a friend request before sending a DM or an invitation. The recipient must choose to join. The server returns up to 24 recent messages per room. Guest data expires on sign-out, timeout or restart."),
+      p("用 `social` 模板创建客户端。浏览器预览里输入 `Drift`，在「好友」打开 Pip 的私信，试点「加入」。预览窗口各自独立。把默认模板安装到桌面版后，点「离线体验」就能练习收发消息和邀请，不会连接真实玩家或启动游戏。", "用 `social` 範本建立用戶端。在瀏覽器預覽輸入 `Drift`，到「好友」開啟 Pip 的私訊，試按「加入」。預覽視窗彼此獨立。將預設範本安裝到桌面版後，按「離線體驗」就能練習收發訊息和邀請，不會連上真實玩家或啟動遊戲。", "Create the client from `social`. In browser preview, enter `Drift`, open Pip’s conversation in Friends and try Join. Preview windows are isolated. Install the default desktop template and choose Try offline to practice messages and invitations without contacting players or starting a game."),
+      code("Terminal", cli + "new my-lounge social\n" + cli + "preview my-lounge"),
+      p("两人联机前，按部署指南运行 `social-service`，在同一主机用 HTTPS 反向代理转发 `/v1/*`。把 `my-lounge/lumina.json` 的 `origins[0]` 改为聊天服务来源，`servers[0]` 改为服务端允许的游戏地址，端口也须一致。两项都要替换，保留 `ui.scene`、`network` 和 `game.join`。重新打包并安装到两台启动器。", "兩人連線前，依部署指南執行 `social-service`，在同一主機用 HTTPS 反向代理轉送 `/v1/*`。將 `my-lounge/lumina.json` 的 `origins[0]` 改為聊天服務來源，`servers[0]` 改為伺服器允許的遊戲位址，連接埠也須一致。兩項都要替換，保留 `ui.scene`、`network` 與 `game.join`。重新封裝並安裝到兩台啟動器。", "For two players, deploy `social-service` and proxy `/v1/*` over HTTPS on the same host. Update both entries in `my-lounge/lumina.json`. Use the chat origin for `origins[0]` and the exact approved game address, including any port, for `servers[0]`. Keep `ui.scene`, `network` and `game.join`. Repack and install on both launchers."),
+      p("两人用不同昵称进入。一人在「找伙伴」申请，另一人在「好友」同意。打开私信，点「邀请联机」。接收方点「加入」后核对实例和地址。每个会话保留最近 24 条消息，退出、过期或重启服务会清除访客数据。", "兩人用不同暱稱進入。一人在「找夥伴」送出申請，另一人在「好友」同意。開啟私訊，按「邀請連線」。接收方按「加入」後核對實例與位址。每段對話保留最近 24 則訊息，退出、過期或重新啟動服務會清除訪客資料。", "Choose different names. Send a request from Players and accept it under Friends. Open the conversation and choose Invite to play. The recipient chooses Join and verifies the instance and address. Each conversation keeps the last 24 messages. Guest data clears on sign-out, expiry or restart."),
       note("访客昵称不能证明 Minecraft 身份。服务运营者可以看到消息。示例没有全网账号、穿透联机或长期保存。开放给公众前需要身份验证、举报审核、隐私说明和滥用防护。", "訪客暱稱無法證明 Minecraft 身分。服務營運者能看到訊息。範例沒有全域帳號、網路穿透或長期儲存。公開前需要身分驗證、檢舉審核、隱私說明及濫用防護。", "Guest names do not verify Minecraft identities. Operators can read messages. This example has no universal accounts, NAT traversal or persistent database. Add authentication, reporting, moderation, privacy notices and abuse protections before public use."),
       links([repo + "/tree/main/api/examples/social-service", t("部署指南","部署指南","Deployment guide")], src("social"), ["#ref/social", title("social")])
     ].join("");

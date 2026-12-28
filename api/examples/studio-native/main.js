@@ -1,83 +1,86 @@
-// Native layers are painted back to front. All coordinates below are logical pixels.
+// Frostmere · Lumina API 1 · MIT
 /** @param {LuminaContext} ctx */
 function main(ctx) {
   const words = {
     "zh-CN": {
-      browse: "探索", settings: "设置", current: "当前实例", launch: "启动游戏",
-      running: "运行中", library: "游戏实例", add: "+ 新建", select: "选用",
-      active: "已选用", replay: "重播", previous: "上一页", next: "下一页",
-      none: "尚未选择", selectHint: "从列表中选用一个实例", empty: "还没有实例",
-      createHint: "新建或导入实例即可开始", importHint: "已经有实例了？", import: "导入实例", unnamed: "未命名"
+      browse: "探索", settings: "设置", replay: "落雪", launch: "启动游戏", running: "运行中",
+      library: "游戏实例", choose: "选择实例", none: "尚未选择", empty: "还没有实例",
+      create: "新建实例", import: "导入实例", close: "收起", previous: "上一页", next: "下一页",
+      unnamed: "未命名", active: "已选用", art: "月光下的雪松与湖畔木屋"
     },
     "zh-TW": {
-      browse: "探索", settings: "設定", current: "目前實例", launch: "啟動遊戲",
-      running: "執行中", library: "遊戲實例", add: "+ 新增", select: "選用",
-      active: "已選用", replay: "重播", previous: "上一頁", next: "下一頁",
-      none: "尚未選擇", selectHint: "從清單選用一個實例", empty: "還沒有實例",
-      createHint: "新增或匯入實例即可開始", importHint: "已經有實例了？", import: "匯入實例", unnamed: "未命名"
+      browse: "探索", settings: "設定", replay: "落雪", launch: "啟動遊戲", running: "執行中",
+      library: "遊戲實例", choose: "選擇實例", none: "尚未選擇", empty: "還沒有實例",
+      create: "新增實例", import: "匯入實例", close: "收合", previous: "上一頁", next: "下一頁",
+      unnamed: "未命名", active: "已選用", art: "月光下的雪松與湖畔木屋"
     },
     en: {
-      browse: "Browse", settings: "Settings", current: "Current instance", launch: "Play",
-      running: "Running", library: "Instances", add: "+ New", select: "Select",
-      active: "Active", replay: "Replay", previous: "Previous", next: "Next",
-      none: "No selection", selectHint: "Select an instance from the list", empty: "No instances yet",
-      createHint: "Create or import one to get started", importHint: "Already have an instance?",
-      import: "Import instance", unnamed: "Untitled"
+      browse: "Browse", settings: "Settings", replay: "Snow", launch: "Play", running: "Running",
+      library: "Instances", choose: "Select instance", none: "No selection", empty: "No instances yet",
+      create: "New instance", import: "Import instance", close: "Close", previous: "Previous", next: "Next",
+      unnamed: "Untitled", active: "Selected", art: "A moonlit lake, pine trees and a timber cabin"
     }
   }[ctx.locale];
+
   const { event, state } = ctx;
   const all = ctx.instances.list();
   const current = ctx.instances.current();
   const id = current?.id ?? null;
-  const perPage = 3;
-  const last = Math.max(0, Math.ceil(all.length / perPage) - 1);
+  const empty = !all.length;
   const changed = state.selected !== id;
   const action = event.type === "action" ? event.id : "";
+  const perPage = 3;
+  const last = Math.max(0, Math.ceil(all.length / perPage) - 1);
 
-  // An action belongs to the last displayed snapshot. Never select by a new array index.
-  if (changed || event.type === "open") {
-    state.page = Math.floor(all.findIndex(item => item.id === id) / perPage);
+  // Resolve a click against the ids on the last page the player saw.
+  if (changed || event.type === "open" || empty) state.open = false;
+  if (event.type === "open" || action === "replay") state.snow = true;
+  if (!changed && (action === "switch" || action === "pick") && !empty) {
+    state.open = !state.open;
+    state.snow = false;
   }
-  if (action === "previous") state.page--;
-  if (action === "next") state.page++;
+  if (action === "close" || action === "replay") state.open = false;
+  if (changed || !state.open) {
+    state.page = Math.floor(all.findIndex(item => item.id === id) / perPage);
+  } else if (action === "previous") state.page--;
+  else if (action === "next") state.page++;
   if (action === "replay" && !ctx.motion.reduced) state.replay = (state.replay ?? 0) + 1;
-  if (action === "browse" || action === "settings" || action === "create" || action === "import") {
+  if (action === "browse" || action === "settings" ||
+      ((empty || state.open) && (action === "create" || action === "import"))) {
     ctx.navigate(action);
   }
   if (!changed && action === "launch" && current && !current.running) ctx.game.launch();
-  if (!changed && /^choose\.[0-2]$/.test(action)) {
+  if (state.open && /^choose\.[0-2]$/.test(action)) {
     const target = state.visible?.[Number(action.slice(-1))];
-    if (target !== id && all.some(item => item.id === target)) ctx.instances.select(target);
+    if (target !== id && all.some(item => item.id === target)) {
+      ctx.instances.select(target);
+      state.open = false;
+    }
   }
-  state.page = Math.min(last, Math.max(0, state.page ?? 0));
+  state.page = Math.max(0, Math.min(last, state.page ?? 0));
   const visible = all.slice(state.page * perPage, (state.page + 1) * perPage);
-  state.visible = visible.map(item => item.id);
+  state.visible = state.open ? visible.map(item => item.id) : [];
   state.selected = id;
 
-  const compact = ctx.window.width / Math.max(1, ctx.window.height) < 1.08;
-  const night = ctx.theme !== "light";
-  const colors = night ? {
-    paper: ctx.theme === "oled" ? "#000000" : "#10292F", panel: "#19383E", ink: "#F8F0DD",
-    quiet: "#B6CBC9", accent: "#93DEC8", contrast: "#12352F", tint: "#254B4E", rule: "#375358"
-  } : {
-    paper: "#F7F3EA", panel: "#FFFEFA", ink: "#123D41", quiet: "#506D6B",
-    accent: "#12665D", contrast: "#FFFFFF", tint: "#E4F2EB", rule: "#DDE6DE"
-  };
-  const { paper, panel, ink, quiet, accent, contrast, tint, rule } = colors;
-  const small = { color: quiet, size: 14, weight: 500 };
-  const soft = { fill: tint, color: accent, radius: 11, size: 14 };
-  const width = compact ? 380 : 900;
-  const height = compact ? 714 : 476;
-  const gutter = compact ? 20 : 26;
-  const top = compact ? 68 : 80;
-  const artWidth = compact ? 340 : 500;
-  const artHeight = 238 * artWidth / 500;
-  const section = compact ? 112 : 132;
-  const listWidth = compact ? artWidth : 328;
-  const listTop = compact ? top + artHeight + section + 16 : top;
-  const listHeight = height - listTop - gutter;
+  // Match the aspect ratio of the host. Cover crops the landscape around the cabin.
+  const scale = Math.min(1, 1320 / ctx.window.width, 980 / ctx.window.height);
+  const width = Math.max(320, Math.round(ctx.window.width * scale));
+  const height = Math.max(200, Math.round(ctx.window.height * scale));
+  const narrow = width < 540;
+  const short = height < 440;
+  const english = ctx.locale === "en";
+  const clear = "#00000000";
+  const white = "#F7FCFF";
+  const ice = "#D3E8FD";
+  const margin = narrow || short ? 14 : Math.round(Math.min(width, height) * 0.049);
+  const dockW = Math.min(width - margin * 2, Math.max(576, Math.round(width * 0.59)), 744);
+  const dockH = narrow || short ? 74 : Math.min(100, Math.round(dockW * 0.15));
+  const dockX = Math.round((width - dockW) / 2);
+  const dockY = height - dockH - margin;
+  const tide = lumina.use("tide");
+  const moving = !ctx.motion.reduced && state.snow && !state.open;
 
-  // Reserve space for ellipsis even for untrusted names containing line breaks or controls.
+  // Reserve room for the ellipsis and remove control characters from local instance names.
   function fit(value, pixels, size) {
     const text = value.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/gu, " ").trim();
     let shown = "", remaining = pixels / size - 1;
@@ -89,146 +92,188 @@ function main(ctx) {
     return shown || words.unnamed;
   }
 
-  function header() {
-    const w = compact ? 72 : 98;
-    return scene.group(gutter, (top - 36) / 2, [
-      scene.circle(16, 16, 12, { fill: "#FFA659" }),
-      scene.box(0, 16, 32, 14, { fill: paper }),
-      scene.box(0, 18, 32, 4, { fill: accent, radius: 2 }),
-      scene.box(5, 26, 22, 4, { fill: accent, radius: 2 }),
-      scene.text(ctx.extension.name, 43, 0, width - gutter * 2 - w * 2 - 56, 36,
-        { size: compact ? 17 : 22, weight: 700, color: ink }),
-      scene.button("browse", words.browse, width - gutter * 2 - w * 2 - 6, 0, w, 36,
-        { ...soft, fill: paper, color: ink }),
-      scene.button("settings", words.settings, width - gutter * 2 - w, 0, w, 36,
-        { ...soft, fill: panel, color: ink, border: 1, stroke: rule })
+  function version(item) {
+    return [item.mcVersion, !item.loader || item.loader === "Vanilla" ? english ? "Vanilla" : "原版" : item.loader].join("   ·   ");
+  }
+
+  // A single, labelled native button covers the whole icon and caption.
+  function hit(key, label, x, y, w, h, radius = 10) {
+    return scene.button(key, label, x, y, w, h, { color: clear, fill: clear, radius });
+  }
+
+  function toolbar() {
+    const y = Math.min(margin, 28);
+    const stroke = { stroke: white, border: 1.7 };
+    const title = english ? "F R O S T M E R E" : ctx.extension.name;
+    const compass = [
+      scene.circle(10, 10, 9, { ...stroke, fill: clear }),
+      scene.polygon([[5.5, 14.5], [8, 8], [14.5, 5.5], [12, 12]], { fill: white })
+    ];
+    const sliders = [4, 10, 16].map((top, i) => [
+      scene.box(1, top - .9, 18, 1.8, { fill: white, radius: .9 }),
+      scene.circle(i === 1 ? 13 : 7, top, 2, { ...stroke, fill: "#23364C" })
+    ]);
+    const snow = Array.from({ length: 6 }, (_, i) => {
+      const a = i * Math.PI / 3;
+      const x = Math.sin(a), y = Math.cos(a);
+      return [
+        i % 3 === 0 ? scene.box(9.15, y > 0 ? 10 : 1, 1.7, 9, { fill: white }) :
+          scene.line(10, 10, 10 + x * 9, 10 + y * 9, stroke),
+        scene.polyline([[10 + x * 7 - y * 2.5, 10 + y * 7 + x * 2.5], [10 + x * 4, 10 + y * 4],
+          [10 + x * 7 + y * 2.5, 10 + y * 7 - x * 2.5]], stroke)
+      ];
+    });
+    const w = narrow ? 42 : english ? 103 : 84;
+    const controls = [
+      ...ctx.motion.reduced ? [] : [{ key: "replay", label: words.replay, icon: snow }],
+      { key: "browse", label: words.browse, icon: compass },
+      { key: "settings", label: words.settings, icon: sliders }
+    ];
+    const left = width - margin - w * controls.length;
+    return [
+      scene.group(margin, y + 1, [
+        scene.polygon([[0, 28], [14, 4], [21, 16], [17, 23], [14, 18], [8, 28]], { fill: white }),
+        scene.polygon([[15, 28], [25, 11], [35, 28], [28, 28], [25, 23], [22, 28]], { fill: ice }),
+        scene.star(29, 5, 4.8, 1.5, 4, { fill: white }),
+        scene.box(4, 31.2, 26, 1.6, { fill: ice, radius: .8 }),
+        scene.text(title, 46, 0, left - margin - 48, 36, {
+          color: white, weight: 700, size: english ? narrow ? 12 : 16 : narrow ? 16 : 19
+        })
+      ]),
+      scene.image("menu", left, y, width - margin - left, 40, { fit: "fill" }),
+      controls.map(({ key, label, icon }, index) => {
+        const x = left + index * w;
+        return [
+          index !== 0 && scene.box(x, y + 11, 1, 18, { fill: "#E7F4FF35" }),
+          scene.group(x + (narrow ? (w - 20) / 2 : 13), y + 10, icon),
+          !narrow && scene.text(label, x + 40, y, w - 43, 40, { color: white, size: 14, weight: 500 }),
+          hit(key, label, x, y, w, 40, 19)
+        ];
+      })
+    ];
+  }
+
+
+  function crystal() {
+    return [
+      scene.polygon([[2, 12], [20, 2], [38, 12], [20, 22]], { fill: "#F6FBFF" }),
+      scene.polygon([[2, 14], [19, 24], [19, 42], [2, 32]], { fill: "#8EC1EB" }),
+      scene.polygon([[21, 24], [38, 14], [38, 32], [21, 42]], { fill: "#BEE5FF" }),
+      scene.polygon([[2, 14], [19, 24], [19, 29], [10, 24], [10, 28], [6, 26], [6, 21], [2, 19]], { fill: "#D0E9FF" }),
+      scene.polygon([[21, 24], [38, 14], [38, 20], [32, 23], [32, 27], [26, 31], [26, 26], [21, 29]], { fill: "#EAF8FF" })
+    ];
+  }
+
+  function dock() {
+    const pad = narrow || short ? 10 : 14;
+    const playW = narrow ? english && empty ? 121 : 109 : Math.round(dockW * 0.29);
+    const playX = dockW - pad - playW;
+    const playH = dockH - 2 * pad;
+    const primary = empty ? "create" : current ? "launch" : "pick";
+    const caption = current?.running ? words.running : primary === "pick" ? words.choose : words[primary];
+    const icon = !narrow && primary === "launch" && !current?.running;
+    const size = narrow ? empty && english ? 14 : 16 : 21;
+    const labelX = narrow ? 18 : 84;
+    const available = playX - labelX - (empty ? 12 : narrow ? 30 : 54);
+    const name = !current ? empty ? words.empty : words.none : current.name;
+    const detail = empty ? words.import : current ? version(current) : words.choose;
+    const label = fit(name, available, size);
+    const mid = dockH / 2;
+    const chevron = playX - (narrow ? 19 : 34);
+    const up = state.open ? -1 : 1;
+    const radius = Math.round(dockH * 39 / 96);
+    const glintW = Math.round(dockW * 0.24);
+    return scene.group(dockX, dockY, [
+      scene.box(2, 5, dockW - 4, dockH, { fill: "#030B193D", radius }),
+      scene.image("glass", 0, 0, dockW, dockH, { fit: "fill" }),
+      // Stay on the top rim, clear of both rounded ends and all text.
+      moving && tide.glint(scene.image("glint", radius, 0, glintW, narrow ? 4 : 6, { fit: "fill" }),
+        dockW - radius * 2 - glintW),
+      !narrow && scene.group(25, mid - 22, crystal()),
+      scene.text(label, labelX, mid - 26, available, 30, { size, color: white, weight: 650 }),
+      scene.text(fit(detail, available, narrow ? 12 : 14), labelX, mid + 4, available, 22,
+        { size: narrow ? 12 : 14, weight: 500, color: ice }),
+      !empty && scene.polyline([[chevron - 6, mid + 3 * up], [chevron, mid - 3 * up], [chevron + 6, mid + 3 * up]],
+        { stroke: white, border: 2 }),
+      hit(empty ? "import" : "switch", empty ? words.import : state.open ? words.close : words.choose + " · " + label,
+        3, 3, playX - 9, dockH - 6, radius - 3),
+      scene.image("button", playX, pad, playW, playH, { fit: "fill" }),
+      icon && scene.polygon([[0, 0], [13, 8.5], [0, 17]].map(([u, v]) =>
+        [playX + playW / 2 - (english ? 43 : 62) + u, mid - 8.5 + v]), { fill: "#163D60" }),
+      scene.button(primary, caption, playX, pad, playW, playH, {
+        enabled: !current?.running, size: narrow ? english && primary !== "launch" ? 12 : 15 : 18,
+        fill: clear, color: "#113451", weight: 700, radius: Math.round(playH * 28 / 68)
+      })
     ]);
   }
 
-  function summary() {
-    const buttonWidth = compact ? 102 : 142;
-    const labelWidth = artWidth - buttonWidth - 52;
-    const size = compact ? 21 : 26;
-    return [
-      scene.box(0, -15, artWidth, section + 15, { fill: panel, radius: 18 }),
-      scene.text(words.current, 20, section / 2 - 42, labelWidth, 20, small),
-      scene.text(current ? fit(current.name, labelWidth, size) : all.length ? words.none : words.empty,
-        20, section / 2 - 18, labelWidth, 34, { size, weight: 700, color: ink }),
-      scene.text(current ? fit([current.mcVersion, current.loader].filter(Boolean).join("  /  "), labelWidth, 14)
-        : all.length ? words.selectHint : words.createHint, 20, section / 2 + 20,
-        current ? labelWidth : artWidth - 40, 22, small),
-      current && scene.button("launch", current.running ? words.running : words.launch,
-        artWidth - buttonWidth - 18, section / 2 - 25, buttonWidth, 50,
-        { fill: current.running ? tint : accent, color: current.running ? quiet : contrast,
-          size: 17, enabled: !current.running, radius: 14 })
-    ];
-  }
-
-  function library() {
-    const w = listWidth;
-    const itemHeight = (listHeight - (last > 0 ? 132 : 88)) / perPage;
-    return [
-      scene.box(0, 0, w, listHeight, { fill: panel, radius: 20 }),
-      scene.text(words.library, 20, 16, w - 126, 36, { color: ink, size: 20, weight: 700 }),
-      scene.button("create", words.add, w - 98, 16, 80, 36, soft),
-      visible.map((item, index) => {
-        const active = item.id === id;
-        const details = [item.mcVersion, item.running ? words.running : item.loader].filter(Boolean).join("  /  ");
-        return scene.group(12, 68 + index * itemHeight, [
-          active && scene.box(0, 0, w - 24, itemHeight - 4, { fill: tint, radius: 13 }),
-          scene.text(fit(item.name, w - 133, 16), 12, itemHeight / 2 - 24, w - 133, 22,
-            { color: ink, size: 16, weight: 600 }),
-          scene.text(fit(details, w - 133, 13), 12, itemHeight / 2, w - 133, 20, { ...small, size: 13 }),
-          active
-            ? scene.text(words.active, w - 106, itemHeight / 2 - 19, 72, 34,
-              { size: 14, color: accent, weight: 700, align: "center" })
-            : scene.button("choose." + index, words.select, w - 106, itemHeight / 2 - 19, 72, 34,
-              { ...soft, fill: panel, stroke: rule, border: 1 })
-        ]);
-      }),
-      !all.length && [
-        scene.text(words.importHint, 12, listHeight / 2 - 34, w - 24, 24, { color: ink, align: "center" }),
-        scene.button("import", words.import, w / 2 - 84, listHeight / 2 + 6, 168, 40, soft)
-      ],
+  function picker() {
+    // When the window is very short, replace the dock so three rows remain usable.
+    const modal = height < 404;
+    const w = Math.min(dockW, 462);
+    const gap = modal ? 6 : 14;
+    const limit = modal ? height - 2 * gap : dockY - 2 * gap;
+    const bar = Math.min(52, Math.floor(limit / 5));
+    const row = Math.min(59, Math.floor((limit - bar * 2) / perPage));
+    const h = 2 * bar + visible.length * row;
+    const x = modal ? Math.round((width - w) / 2) : dockX;
+    const y = modal ? Math.floor((height - h) / 2) : dockY - h - gap;
+    const color = ctx.theme === "light" ? "#90B7E01C" : ctx.theme === "oled" ? "#0207139E" : "#05102129";
+    const small = { size: narrow ? 12 : 14, fill: clear, color: ice, radius: 6 };
+    const footer = h - bar;
+    const textW = w - 120;
+    const half = Math.floor((w - 20) / 2);
+    const panel = scene.group(x, y, [
+      scene.image("drawer", 0, 0, w, h, { fit: "fill" }),
+      scene.box(10, 9, w - 20, h - 18, { fill: color, radius: 12 }),
+      scene.text(words.library, 24, 0, w - 185, bar, { size: 16, weight: 650, color: white }),
       last > 0 && [
-        scene.box(20, listHeight - 59, w - 40, 1, { fill: rule }),
-        scene.button("previous", words.previous, 12, listHeight - 47, 98, 34,
-          { ...soft, fill: panel, color: state.page > 0 ? accent : quiet, enabled: state.page > 0 }),
-        scene.text((state.page + 1) + " / " + (last + 1), 110, listHeight - 47, w - 220, 34,
-          { ...small, align: "center" }),
-        scene.button("next", words.next, w - 110, listHeight - 47, 98, 34,
-          { ...soft, fill: panel, color: state.page < last ? accent : quiet, enabled: state.page < last })
-      ]
-    ];
+        scene.text((state.page + 1) + " / " + (last + 1), w - 176, 0, 58, bar,
+          { size: 13, color: ice, align: "center" }),
+        ["previous", "next"].map((key, i) => {
+          const cx = w - 101 + 34 * i;
+          const dir = i === 0 ? -1 : 1;
+          const enabled = i === 0 ? state.page > 0 : state.page < last;
+          return [
+            scene.polyline([[cx - dir * 2, bar / 2 - 5], [cx + dir * 3, bar / 2], [cx - dir * 2, bar / 2 + 5]],
+              { stroke: enabled ? white : "#DBEBFE52", border: 1.8 }),
+            scene.button(key, words[key], cx - 16, 1, 32, bar - 2, { fill: clear, color: clear, enabled })
+          ];
+        })
+      ],
+      scene.line(w - 34, bar / 2 - 5, w - 24, bar / 2 + 5, { stroke: white, border: 1.8 }),
+      scene.line(w - 34, bar / 2 + 5, w - 24, bar / 2 - 5, { stroke: white, border: 1.8 }),
+      hit("close", words.close, w - 46, 0, 38, bar),
+      visible.map((item, i) => {
+        const top = bar + row * i;
+        const active = item.id === id;
+        const title = fit(item.name, textW, 15);
+        const split = row > 44;
+        return [
+          scene.box(12, top + 1, w - 24, row - 3, { radius: 9, fill: active ? "#78B7EF31" : "#DDEFFF08" }),
+          scene.text(title, 25, top + (split ? 5 : 0), textW, split ? 23 : row,
+            { size: 15, weight: 600, color: white }),
+          split && scene.text(fit(version(item), textW, 12), 25, top + 27, textW, row - 29, { size: 12, color: ice }),
+          (active || item.running) && scene.text(item.running ? words.running : words.active,
+            25 + textW, top, w - textW - 50, row, { size: 12, color: ice, align: "right" }),
+          !active && hit("choose." + i, title, 9, top + 1, w - 18, row - 3)
+        ];
+      }),
+      scene.button("create", words.create, 9, footer, half, bar, small),
+      scene.box(w / 2, footer + bar * 0.29, 1, bar * 0.42, { fill: "#E4F1FF30" }),
+      scene.button("import", words.import, w - half - 9, footer, half, bar, small)
+    ]);
+    return ctx.motion.reduced ? panel : tide.rise(panel, 8, 185);
   }
 
+  const menu = state.open;
   return ui.scene([
-    header(),
-    scene.group(gutter, top + artHeight, summary()),
-    scene.group(gutter, top, [
-      cove(artWidth / 500, night),
-      !ctx.motion.reduced && scene.button("replay", words.replay, 12, 12, 76, 32,
-        { fill: "#153B42E8", color: "#FFFFFF", size: 14, radius: 16 })
-    ]),
-    scene.group(width - gutter - listWidth, listTop, library())
-  ], { width, height, background: paper, play: "rise." + (state.replay ?? 0) });
-}
-
-function cove(k, night) {
-  const tide = lumina.use("tide");
-  const box = (x, y, w, h, fill, radius = 0) =>
-    scene.box(x * k, y * k, w * k, h * k, { fill, radius: radius * k });
-  const disc = (x, y, r, fill) => scene.circle(x * k, y * k, r * k, { fill });
-  const sky = night ? "#314A6C" : "#FFD1A0";
-  const sun = night ? "#F4F4CE" : "#FFF5B2";
-  const light = night ? "#DBF6F286" : "#FFF7DCB8";
-  const hills = night ? "#365E77" : "#A3BBB1";
-  const woods = night ? "#1F475B" : "#508983";
-  const sea = night ? "#1D415D" : "#4FA5A2";
-  const deep = night ? "#14344E" : "#31898D";
-  const dark = "#123740", coral = "#E65F44", white = "#FFF3D8";
-  const cloud = (x, y) => [box(x, y, 56, 6, light, 3), box(x + 20, y - 7, 26, 10, light, 5)];
-  return [
-    box(0, 0, 500, 180, sky, 18),
-    box(0, 82, 500, 80, night ? "#586383" : "#FFBE91"),
-    box(0, 111, 500, 42, night ? "#9D8393" : "#FFB386"),
-    tide.rise([
-      disc(202, 84, 68, sun + "30"), disc(202, 84, 54, sun + "43"), disc(202, 84, 40, sun)
-    ], 32 * k),
-    tide.drift([cloud(94, 73), cloud(275, 35), cloud(426, 58)], 18 * k),
-    // Overlapping hills are masked by the sea, so no clipping or images are needed.
-    disc(106, 145, 48, hills), disc(150, 151, 37, hills), disc(297, 172, 62, hills),
-    disc(353, 159, 64, hills), disc(434, 147, 56, hills),
-    box(0, 85, 57, 62, woods), disc(57, 142, 57, woods), disc(87, 152, 42, woods),
-    box(444, 81, 56, 70, woods), disc(444, 137, 56, woods),
-    box(0, 135, 500, 103, sea), box(0, 164, 500, 74, deep),
-    box(0, 204, 500, 34, night ? "#112D45" : "#24737C"),
-    tide.shimmer([
-      box(164, 141, 77, 5, sun, 3), box(178, 151, 47, 4, sun, 2),
-      box(152, 161, 56, 5, sun, 3), box(216, 161, 19, 5, sun, 3),
-      box(184, 176, 45, 4, sun, 2), box(162, 190, 32, 4, sun, 2),
-      box(190, 212, 18, 4, sun, 2)
-    ]),
-    box(28, 157, 60, 3, light, 2), box(285, 182, 49, 3, light, 2),
-    box(345, 195, 118, 4, light, 2), box(278, 219, 72, 3, light, 2),
-    // Beacon, balcony and light keeper's cottage.
-    box(382, 36, 3, 32, dark), disc(383.5, 36, 3.5, coral),
-    box(369, 51, 29, 27, dark, 10), box(374, 59, 19, 16, "#FFDB72"),
-    box(382, 59, 3, 16, dark), box(366, 77, 35, 61, white),
-    box(366, 92, 35, 13, coral), box(366, 119, 35, 13, coral), box(392, 77, 9, 58, "#572B2B20"),
-    box(360, 73, 47, 7, dark, 2), box(380, 108, 6, 8, dark, 2),
-    box(417, 110, 37, 28, white), box(413, 103, 45, 10, coral, 3),
-    box(443, 94, 7, 13, coral), box(423, 117, 7, 9, dark, 2), box(436, 117, 7, 15, dark, 2),
-    disc(347, 138, 17, woods), disc(322, 147, 10, dark), disc(410, 134, 13, woods),
-    disc(464, 143, 19, dark), box(312, 132, 167, 28, dark, 14),
-    box(298, 148, 202, 17, dark, 8), box(329, 171, 143, 5, "#102F417D", 3),
-    tide.sail([
-      box(38, 200, 86, 4, light, 2), box(67, 183, 72, 15, dark, 8),
-      box(64, 181, 78, 6, coral, 3), box(91, 162, 30, 19, white, 3),
-      box(112, 151, 4, 20, dark), box(112, 151, 15, 7, coral),
-      box(87, 161, 38, 5, coral, 2), box(98, 170, 6, 7, dark, 1), box(109, 170, 6, 7, dark, 1)
-    ], 34 * k)
-  ];
+    scene.image("frostmere", 0, 0, width, height, { fit: "cover", alt: words.art }),
+    moving && tide.snow(width, height),
+    (!menu || height >= 404) && dock(),
+    (!menu || height >= 488) && toolbar(),
+    menu && picker()
+  ], { width, height, background: "#08152B", play: (menu ? "picker." : "snow.") + (state.replay ?? 0) });
 }
 
 /*!

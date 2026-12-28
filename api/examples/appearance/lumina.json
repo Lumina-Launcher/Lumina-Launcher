@@ -1,23 +1,20 @@
 {
   "api": 1,
   "id": "example.appearance",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "zh-CN": "青瓷",
-    "zh-TW": "青瓷",
-    "en": "Celadon"
+    "zh-CN": "釉色工坊",
+    "zh-TW": "釉色工坊",
+    "en": "Glaze Studio"
   },
   "description": {
-    "zh-CN": "将实例栏放在右边，调整启动区位置、配色、圆角和动效。仅在点击「应用外观」后生效。",
-    "zh-TW": "將實例列移到右方，調整啟動區位置、配色、圓角和動畫。按下「套用外觀」後才會生效。",
-    "en": "Move the instance rail to the right and change colors, placement, corner radius and motion. Select Apply style to enable."
+    "zh-CN": "调配明暗釉色，预览圆角、动效和布局，复制外观声明。管理页应用的是已安装包中的主题。",
+    "zh-TW": "調配明暗釉色，預覽圓角、動效和版面，複製外觀宣告。管理頁套用的是已安裝套件的佈景。",
+    "en": "Pair light and dark colors, preview corners, timing and layout and copy the appearance JSON. Manage applies the installed theme."
   },
   "author": "Lumina",
   "license": "MIT",
-  "permissions": [
-    "appearance",
-    "storage"
-  ],
+  "permissions": ["appearance", "ui.scene", "storage", "clipboard.write"],
   "appearance": {
     "accentLight": "#11685B",
     "accentDark": "#80D0B9",

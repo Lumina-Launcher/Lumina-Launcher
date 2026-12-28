@@ -1,228 +1,243 @@
-// MIT · Orbit. Pack lib/*.js before this file. The four kits work independently.
+// MIT · Daylight. The temple, lake and sky are original, local PNG layers.
 /** @param {LuminaContext} ctx */
 function main(ctx) {
-  const words = {
+  const uiText = {
     "zh-CN": {
-      length: "轨迹长度", peak: "峰值速度", inspect: "选择时间点查看画面", frame: "定格",
-      edit: "动效编辑", reset: "重置", path: "轨迹", pace: "节奏", tint: "配色", duration: "时长",
-      paths: ["椭圆", "圆环", "八字"], curves: ["线性", "缓入缓出", "减速"], colors: ["薄荷", "琥珀", "鸢尾"],
-      reduce: "减少动效", on: "已开启", off: "已关闭", system: "系统已开启", replay: "重播", still: "静态预览"
+      sky: "Java 主世界", selected: "选定时刻", ticks: " 刻", play: "预演一天", still: "已减弱动效", time: "拍摄时刻",
+      day: "世界天数", tick: "日内刻数", moon: "当夜月相", copy: "复制时间指令",
+      hint: "每天从 06:00 开始。执行指令也会设定世界天数。", error: "天数限 0 到 698，刻数限 0 到 23999。请填整数。",
+      periods: ["清晨", "白昼", "傍晚", "夜晚", "黎明"],
+      phases: ["满月", "亏凸月", "下弦月", "残月", "新月", "娥眉月", "上弦月", "盈凸月"]
     },
     "zh-TW": {
-      length: "軌跡長度", peak: "峰值速度", inspect: "選擇時間點查看畫面", frame: "定格",
-      edit: "動效編輯", reset: "重設", path: "軌跡", pace: "節奏", tint: "配色", duration: "時長",
-      paths: ["橢圓", "圓環", "八字"], curves: ["線性", "緩入緩出", "減速"], colors: ["薄荷", "琥珀", "鳶尾"],
-      reduce: "減少動效", on: "已開啟", off: "已關閉", system: "系統已開啟", replay: "重播", still: "靜態預覽"
+      sky: "Java 主世界", selected: "選定時刻", ticks: " 刻", play: "預演一天", still: "已減少動態效果", time: "拍攝時刻",
+      day: "世界天數", tick: "當日刻數", moon: "當晚月相", copy: "複製時間指令",
+      hint: "每天從 06:00 開始。執行指令也會設定世界天數。", error: "天數限 0 到 698，刻數限 0 到 23999。請填整數。",
+      periods: ["清晨", "白晝", "傍晚", "夜晚", "黎明"],
+      phases: ["滿月", "虧凸月", "下弦月", "殘月", "新月", "娥眉月", "上弦月", "盈凸月"]
     },
     en: {
-      length: "Path length", peak: "Peak speed", inspect: "Inspect a frame", frame: "Frame",
-      edit: "Motion editor", reset: "Reset", path: "Path", pace: "Timing", tint: "Palette", duration: "Duration",
-      paths: ["Ellipse", "Ring", "Figure 8"], curves: ["Linear", "Smooth", "Coast"], colors: ["Mint", "Amber", "Iris"],
-      reduce: "Reduce motion", on: "On", off: "Off", system: "System on", replay: "Replay", still: "Still preview"
+      sky: "Java Overworld", selected: "Selected time", ticks: " ticks", play: "Preview day", still: "Reduced motion", time: "Shot time",
+      day: "World day", tick: "Ticks in day", moon: "Moon tonight", copy: "Copy time command",
+      hint: "Days start at 06:00. The command also sets the world day.", error: "Enter whole numbers. Day 0–698 and ticks 0–23999.",
+      periods: ["Morning", "Daytime", "Evening", "Night", "Dawn"],
+      phases: ["Full moon", "Waning gibbous", "Last quarter", "Waning crescent", "New moon", "Waxing crescent", "First quarter", "Waxing gibbous"]
     }
   }[ctx.locale];
 
-  // Keep only editor settings between events. The host plays one track without JS timers.
   const { state, event } = ctx;
   const id = event.type === "action" ? event.id : "";
-  const defaults = { path: 0, pace: 0, tint: 0, duration: 4000, frame: null };
-  if (state.duration == null || event.type === "open" || id === "reset") Object.assign(state, defaults);
-  const choice = /^(path|pace|tint)\.([0-2])$/.exec(id);
-  if (choice) state[choice[1]] = Number(choice[2]);
-  if (/^seek\.[0-4]$/.test(id)) state.frame = Number(id.slice(-1));
-  if (id === "shorter") state.duration = Math.max(1500, state.duration - 500);
-  if (id === "longer") state.duration = Math.min(8000, state.duration + 500);
-  if (id === "reduce" && !ctx.motion.reduced) state.quiet = !state.quiet;
-  const reduced = ctx.motion.reduced || !!state.quiet;
-  if (!reduced && (id === "replay" || id === "reduce")) state.frame = null;
-  const still = reduced || state.frame != null;
-  const time = (state.frame ?? 4) / 4;
-  if (!still && (event.type === "open" || choice || ["shorter", "longer", "reset", "replay", "reduce"].includes(id))) {
-    state.take = ((state.take ?? 0) + 1) % 1000000;
+  const cycle = 24000;
+  // Keep the entire day inside the consecutive integer range of Java's float argument.
+  const maxDay = Math.floor(2 ** 24 / cycle) - 1;
+  if (event.type === "open" || state.tick == null) Object.assign(state, { day: 0, tick: 10200, take: 0 });
+
+  /** @param {string} text @param {number} max */
+  function valid(text, max) {
+    return /^\d{1,5}$/.test(text) && Number(text) <= max;
+  }
+  let dayInput = (ctx.form.day ?? String(state.day)).trim();
+  let tickInput = (ctx.form.tick ?? String(state.tick)).trim();
+  if (id === "seek" && typeof event.value === "number") {
+    tickInput = String(Math.min(cycle - 1, Math.round(event.value * cycle)));
+  }
+  if (/^hour\.[0-8]$/.test(id)) tickInput = String(Math.min(cycle - 1, Number(id.slice(-1)) * 3000));
+  if (valid(dayInput, maxDay)) {
+    const delta = id === "prev" ? -1 : id === "next" ? 1 : 0;
+    state.day = Math.max(0, Math.min(maxDay, Number(dayInput) + delta));
+    dayInput = String(state.day);
+  }
+  if (valid(tickInput, cycle - 1)) state.tick = Number(tickInput);
+  const invalid = !valid(dayInput, maxDay) || !valid(tickInput, cycle - 1);
+  const { day, tick } = state;
+  if (id === "copy" && !invalid) ctx.clipboard.write("/time set " + (day * cycle + tick));
+  const play = id === "play" && !ctx.motion.reduced && !invalid;
+  if (play) state.take = (state.take + 1) % 100000;
+  const phase = day % 8;
+  const minutes = (360 + Math.floor(tick * 60 / 1000)) % 1440;
+  const clock = String(Math.floor(minutes / 60)).padStart(2, "0") + ":" + String(minutes % 60).padStart(2, "0");
+  const period = tick < 2000 ? 0 : tick < 10000 ? 1 : tick < 13500 ? 2 : tick < 22500 ? 3 : 4;
+
+  const ratio = ctx.window.width / ctx.window.height;
+  const small = ratio < 1.25;
+  const width = small ? 440 : 1024;
+  const height = Math.min(small ? 760 : 716, Math.max(small ? 604 : 548, Math.round(width / ratio)));
+  const hero = height - (small ? 318 : 192);
+  const margin = small ? 24 : 50;
+  const night = "#0F1525", pearl = "#FFFAEE", honey = "#FFD59A", muted = "#B7BFD0";
+  const stroke = "#3E4456", panel = "#1B2335";
+
+  /** @param {number} value */
+  const unit = value => Math.min(1, Math.max(0, value));
+  /** @param {number} value */
+  const round = value => Math.round(value * 100) / 100;
+
+  // Noon is at the top. The Overworld's sky does not rotate at uniform speed.
+  const artWidth = small ? Math.min(660, Math.round(hero * 1.85)) : width;
+  const left = Math.round((width - artWidth) / 2);
+  const orbit = curveKit.orbit({ x: width * (small ? 0.63 : 0.58), y: hero * 0.588 },
+    width * (small ? 0.276 : 0.3), hero * 0.495, 360, -90);
+  /** @param {number} step */
+  function sample(step) {
+    const time = (tick + cycle * step) % cycle;
+    const t = (time / cycle + 0.75) % 1;
+    const angle = (2 * t + (1 - Math.cos(Math.PI * t)) / 2) / 3;
+    const sun = orbit(angle), moon = orbit((angle + 0.5) % 1);
+    const distance = Math.abs(time - 6000);
+    const fromNoon = Math.min(distance, cycle - distance);
+    return {
+      at: Math.round(8000 * step), sun, moon,
+      dusk: unit((fromNoon - 2400) / 1800),
+      night: unit((fromNoon - 6000) / 1900)
+    };
+  }
+  // Only the explicit preview action builds the eight-second track. End where the user started.
+  const samples = play ? Array.from({ length: 49 }, (_, i) => sample(i / 48)) : [sample(0)];
+
+  /** @param {string} name @param {"dusk" | "night" | null} light @param {boolean} [sky] */
+  function landscape(name, light, sky = false) {
+    if (light && !play && samples[0][light] === 0) return null;
+    const frames = light ? samples.map(s => scene.frame(s.at, { opacity: round(s[light]) })) : [];
+    return scene.image(name, left, 0, artWidth, sky ? Math.round(hero * 0.75) : hero, { fit: "fill", frames });
   }
 
-  const compact = ctx.window.width < 1.2 * ctx.window.height;
-  const width = compact ? 420 : 900;
-  const height = compact ? 764 : 520;
-  const stage = compact ? 420 : 560;
-  const scale = compact ? 0.67 : 1;
-  const cx = stage / 2, cy = compact ? 166 : 230;
-  const space = "#08111F", panel = "#111E31", ink = "#F1F6FF", muted = "#ABBCD2";
-  const field = "#1C2D44", line = "#304158";
-  const accents = ["#79E7D1", "#FFC278", "#C9B2FF"];
-  const accent = accents[state.tint];
-  const active = { fill: accent, color: colorKit.foreground(accent, [space, ink]) };
-  const label = { color: muted, size: 14, weight: 500 };
-  const key = { fill: field, color: ink, size: 15, radius: 10, weight: 600 };
-  const { duration } = state;
-
-  // All paths are centered on (0, 0). The same function drives the dots, the comet and the readout.
-  const ellipse = curveKit.orbit({ x: 0, y: 0 }, 222, 106, 360, -17);
-  const ring = curveKit.orbit({ x: 0, y: 0 }, 136, 136, 360, -45);
-  const loopX = curveKit.wave(1, 45), loopY = curveKit.wave(2, -90);
-  const tilt = -Math.PI / 9;
-  /** @param {number} t */
-  function path(t) {
-    if (state.path === 2) return { dx: 201 * scale * loopX(t), dy: 105 * scale * loopY(t) };
-    if (state.path === 1) {
-      const { x, y } = ring(t);
-      return { dx: x * scale, dy: y * scale };
-    }
-    const { x, y } = ellipse(t);
-    return { dx: scale * (x * Math.cos(tilt) - y * Math.sin(tilt)),
-      dy: scale * (x * Math.sin(tilt) + y * Math.cos(tilt)) };
-  }
-  /** @type {(t: number) => number} */
-  const pace = state.pace === 1 ? curveKit.cubicBezier(0.42, 0, 0.58, 1)
-    : state.pace === 2 ? curveKit.decay(2.4) : t => t;
-  const steps = 56;
-  // The head and nine tail dots share the same curve samples.
-  const phases = Array.from({ length: steps + 1 }, (_, i) => pace(i / steps));
-  /** @param {number} t @param {number} lag */
-  function position(t, lag) {
-    const phase = phases[Math.round(t * steps)] - lag;
-    return path(phase < 0 ? phase + 1 : phase);
-  }
-  const track = scene.sample(duration, t => position(t, 0), { steps });
-  const distances = track.slice(1).map(({ dx, dy }, i) => Math.hypot(dx - track[i].dx, dy - track[i].dy));
-  const length = dataKit.stats(distances).total;
-  const speeds = distances.map((d, i) => d * 1000 / (track[i + 1].at - track[i].at));
-  const peak = dataKit.stats(speeds).max ?? 0;
-
-  /** @param {number} x @param {number} y @param {number} radius @param {string} base */
-  function star(x, y, radius, base) {
-    const r = radius * scale;
+  /** The same eight masks are used for the sky and the legend.
+   * @param {number} x @param {number} y @param {number} size */
+  function moon(x, y, size) {
+    const u = size / 8;
+    const edge = [8, 6, 4, 1, 0, 1, 4, 6][phase];
+    const start = phase < 4 ? 0 : 8 - edge;
+    const gibbous = phase === 1 || phase === 7;
+    const crescent = phase === 3 || phase === 5;
     return [
-      ...[2.24, 1.7, 1.35, 1.13].map((n, i) => scene.circle(x, y, r * n, { fill: colorKit.alpha(base, 0.04 + i * 0.022) })),
-      scene.circle(x, y, r, { fill: colorKit.mix(base, "#B34437", 0.42) }),
-      scene.circle(x - r * 0.1, y - r * 0.13, r * 0.83, { fill: base }),
-      scene.circle(x - r * 0.25, y - r * 0.29, r * 0.6, { fill: colorKit.mix(base, "#FFFFFF", 0.45) })
+      scene.box(x, y, size, size, { fill: "#303D5A", stroke: "#7181A2", border: 1 }),
+      edge > 0 && scene.box(x + start * u, y, edge * u, size, { fill: "#EAF2F7" }),
+      gibbous && scene.box(x + (start ? 1 : 6) * u, y + 2 * u, u, 4 * u, { fill: "#EAF2F7" }),
+      crescent && scene.box(x + (start ? 6 : 1) * u, y, u, 2 * u, { fill: "#EAF2F7" }),
+      crescent && scene.box(x + (start ? 6 : 1) * u, y + 6 * u, u, 2 * u, { fill: "#EAF2F7" }),
+      edge > 3 && scene.box(x + (start + 1) * u, y + 4 * u, 2 * u, 2 * u, { fill: "#C1D1E5" })
     ];
   }
-
   function sky() {
-    const stars = Array.from({ length: 26 }, (_, i) => {
-      const x = (19 + (i * 193) % 520) * stage / 560;
-      const y = cy + ((i * 97) % 304 - 152) * scale;
-      return scene.circle(x, y, i % 5 ? 1 : 1.65, { fill: i % 3 ? "#647C9C" : "#C4DAF7" });
-    });
-    const flares = [[-204, -103], [201, 94], [-46, 138]].map(([dx, dy]) =>
-      scene.group(cx + dx * scale, cy + dy * scale, [
-        scene.box(-0.8, -6, 1.6, 12, { fill: "#BBD7FC", radius: 1 }),
-        scene.box(-4, -0.8, 8, 1.6, { fill: "#BBD7FC", radius: 1 })
-      ]));
-    const rings = [77, 158].map(r => scene.circle(cx, cy, r * scale,
-      { fill: "#00000000", border: 1, stroke: "#192A40" }));
-    const guide = Array.from({ length: 64 }, (_, i) => {
-      const { dx, dy } = path(i / 64);
-      return scene.circle(cx + dx, cy + dy, i % 8 ? 1.65 : 2.75, { fill: colorKit.alpha(accent, i % 8 ? 0.53 : 0.87) });
-    });
-    const suns = state.path === 2
-      ? [star(cx - 115 * scale, cy, 23, "#FFB873"), star(cx + 115 * scale, cy, 18, "#8EDBFF")]
-      : star(cx, cy, 36, "#FFB873");
-    return [rings, stars, flares, suns, guide];
-  }
-
-  // A fixed phase gap keeps the luminous tail visible when inspecting a still pose.
-  function comet() {
-    const colors = colorKit.scale([accent, colorKit.mix(space, accent, 0.28)], 9);
-    const tail = colors.map((fill, i) => {
-      /** @param {number} t */
-      const follow = t => position(t, (i + 1) * 0.009);
-      const { dx, dy } = still ? follow(time) : { dx: 0, dy: 0 };
-      const frames = still ? [] : scene.sample(duration, follow, { steps });
-      return scene.circle(cx + dx, cy + dy, scale * (7 - i * 0.68), { fill, frames });
-    }).reverse();
-    const { dx, dy } = still ? track[time * steps] : { dx: 0, dy: 0 };
-    const frames = still ? [] : track;
-    return [tail,
-      scene.circle(cx + dx, cy + dy, 23 * scale, { fill: colorKit.alpha(accent, 0.15), frames }),
-      scene.circle(cx + dx, cy + dy, 12 * scale, { fill: accent, frames }),
-      scene.circle(cx + dx, cy + dy, 7 * scale, { fill: "#FFFFFF", frames })
+    const size = small ? 29 : 42;
+    const halo = small ? 198 : 300;
+    const sun = samples.map(s => scene.frame(s.at, {
+      dx: round(s.sun.x), dy: round(s.sun.y), opacity: round(unit((0.65 - s.sun.y / hero) * 6))
+    }));
+    const lunar = samples.map(s => scene.frame(s.at, {
+      dx: round(s.moon.x), dy: round(s.moon.y), opacity: round(unit((0.65 - s.moon.y / hero) * 6))
+    }));
+    const inDay = play || sun[0].opacity > 0;
+    const atNight = play || lunar[0].opacity > 0;
+    return [
+      landscape("sky", null, true), landscape("dusk", "dusk", true), landscape("stars", "night", true),
+      Array.from({ length: 41 }, (_, i) => {
+        const pt = orbit((0.75 + i / 80) % 1);
+        return scene.circle(pt.x, pt.y, i % 5 ? 1 : 1.8, { fill: "#FFF8E582" });
+      }),
+      inDay && scene.image("glow", -halo / 2, -halo / 2, halo, halo, { frames: sun }),
+      inDay && scene.box(-size / 2, -size / 2, size, size, { fill: "#FFFADE", frames: sun }),
+      atNight && scene.animate(moon(-size / 2, -size / 2, size), lunar),
+      landscape("valley", null), landscape("ember", "dusk"), landscape("night", "night"),
+      scene.image("veil", 0, 0, width, hero, { fit: "fill" })
     ];
   }
 
-  function header() {
-    const data = [[words.length, Math.round(length) + " px"], [words.peak, Math.round(peak) + " px/s"]];
+  function readout() {
+    const x = margin, y = Math.round(hero * 0.29);
+    const scale = small ? 48 : 82, color = pearl;
+    const buttonWidth = small ? 139 : 161;
+    const top = y - (small ? 35 : 40);
+    const start = y + scale * 1.23 + (small ? 38 : 56);
+    const buttonHeight = small ? 39 : 44;
+    const hold = play ? [scene.frame(0, { opacity: 0 }), scene.frame(160), scene.frame(7780), scene.frame(8000, { opacity: 0 })] : [];
+    const text = { size: small ? 13 : 16, weight: 600, color };
     return [
-      scene.circle(35, 33, 13, { fill: space, border: 2, stroke: accent }),
-      scene.circle(35, 33, 4, { fill: accent }),
-      scene.circle(45, 24, 4, { fill: ink }),
-      scene.text(ctx.extension.name, 60, 12, 120, 42, { color: ink, size: 25, weight: 700 }),
-      data.map(([title, value], i) => {
-        const x = stage - 248 + i * 114;
-        return [
-          scene.text(title, x, 10, 110, 20, { ...label, align: "right", size: 13 }),
-          scene.text(value, x, 30, 110, 26, { color: ink, size: 16, weight: 600, align: "right" })
-        ];
-      })
+      scene.path([["M", 5, 0], ["L", 0, 0], ["L", 0, 5], ["M", 11, 0], ["L", 16, 0], ["L", 16, 5],
+        ["M", 16, 11], ["L", 16, 16], ["L", 11, 16], ["M", 5, 16], ["L", 0, 16], ["L", 0, 11]],
+        x, top + 6, 16, 16, { stroke: pearl, border: 1.5 }),
+      scene.circle(x + 8, top + 14, 3, { fill: honey }),
+      scene.text(uiText.sky, x + 25, top, 168, 28, {
+        ...text, frames: play ? hold.map(f => ({ ...f, opacity: 1 - f.opacity })) : []
+      }),
+      play && scene.text(uiText.selected, x + 25, top, 168, 28, { ...text, frames: hold }),
+      scene.text(clock, x - 3, y - 7, small ? 177 : 290, scale * 1.35,
+        { size: scale, weight: 300, color }),
+      scene.text(uiText.periods[period] + "   ·   " + tick + uiText.ticks, x, y + scale * 1.23, 262, 26,
+        { size: small ? 14 : 18, color, weight: 500 }),
+      scene.button("play", ctx.motion.reduced ? uiText.still : "     " + uiText.play,
+        x, start, buttonWidth, buttonHeight, {
+          fill: "#20203686", stroke: "#FFFFFF72", border: 1, radius: 22, color,
+          size: small ? 14 : 16, weight: 500, enabled: !ctx.motion.reduced
+        }),
+      !ctx.motion.reduced && scene.polygon([[0, 0], [0, 12], [10, 6]].map(([u, v]) =>
+        [x + (ctx.locale === "en" ? 20 : 30) + u, start + buttonHeight / 2 - 6 + v]), { fill: pearl })
     ];
   }
 
   function timeline() {
-    const y = compact ? 278 : 417;
-    const row = layoutKit.grid(layoutKit.rect(20, y + 41, stage - 40, 38), 5, 1, 7);
-    const x = row[0].x + row[0].width / 2;
-    const span = row[4].x - row[0].x;
-    const frames = still ? [] : scene.tween({ dx: 0 }, { dx: span }, { duration, easing: "linear" });
+    const inset = small ? 34 : margin + 2, span = width - 2 * inset;
+    const y = hero - 38;
+    const steps = small ? 24 : 48;
+    // The thumb stays at the selected time. A separate cursor follows the sky.
+    const fraction = tick / cycle;
+    const cross = Math.round(8000 * (1 - fraction));
+    const cursor = play ? [
+      scene.frame(0, { dx: fraction * span, opacity: 0 }),
+      ...[120, cross - 2, cross + 2, 7880].filter(ms => ms > 0 && ms < 8000)
+        .sort((a, b) => a - b).filter((ms, i, all) => ms !== all[i - 1]).map(ms =>
+          scene.frame(ms, { dx: ((fraction + ms / 8000) % 1) * span, opacity: unit(Math.min(ms, 8000 - ms) / 120) })),
+      scene.frame(8000, { dx: fraction * span, opacity: 0 })
+    ] : [];
+    const labels = ["06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "00:00", "03:00", "05:59"];
     return [
-      scene.text(words.inspect, 20, y, 236, 22, label),
-      still && scene.text(words.frame + "  " + time * 100 + "%", stage - 140, y, 120, 22,
-        { color: accent, size: 14, weight: 600, align: "right" }),
-      scene.box(x, y + 29, span, 2, { fill: line }),
-      scene.circle(x + (still ? span * time : 0), y + 30, 4, { fill: accent, frames }),
-      row.map((rect, i) => scene.button("seek." + i, (duration * i / 4000) + " s",
-        ...layoutKit.args(rect), { ...key, size: 14, ...(still && time === i / 4 ? active : {}) }))
+      Array.from({ length: steps + 1 }, (_, i) => {
+        const full = i % 6 === 0;
+        return scene.box(inset + i * span / steps, y - (full ? 16 : 9), 1, full ? 13 : 6,
+          { fill: full ? pearl : "#C1C7DB93" });
+      }),
+      scene.slider("seek", uiText.time, tick / cycle, inset - 8, y - 3, span + 16, 36,
+        { steps: 2400, color: honey, stroke }),
+      play && scene.polygon([[inset - 6, y - 30], [inset + 6, y - 30], [inset, y - 20]], { fill: honey, frames: cursor }),
+      labels.map((label, i) => (!small || i % 2 === 0) && scene.button(
+        "hour." + i, label, inset + span * i / 8 - 34, y + 33, 68, 37, {
+          fill: "#00000000", color: tick === Math.min(cycle - 1, i * 3000) ? honey : muted,
+          size: small ? 13 : 15, weight: 500
+        }))
     ];
   }
 
-  function editor() {
-    const w = compact ? width : width - stage;
-    const pad = compact ? 20 : 24;
-    const inside = w - 2 * pad;
-    const top = compact ? 374 : 0;
-    const h = height - top;
-    /** @param {string} name @param {string} title @param {string[]} choices @param {number} i */
-    function picker(name, title, choices, i) {
-      const y = compact ? 63 + i * 52 : 67 + i * 78;
-      const row = compact ? layoutKit.rect(pad + 80, y, inside - 80, 40) : layoutKit.rect(pad, y + 26, inside, 40);
-      const slots = layoutKit.grid(row, 3, 1, 6);
-      return [
-        scene.text(title, pad, y, compact ? 76 : inside, compact ? 40 : 22, label),
-        choices.map((text, j) => {
-          const selected = state[name] === j;
-          const style = name === "tint" ? { color: accents[j] } : {};
-          return scene.button(name + "." + j, text, ...layoutKit.args(slots[j]),
-            { ...key, ...style, ...(selected ? active : {}) });
-        })
-      ];
-    }
-    const y = compact ? 216 : 310;
-    const right = w - pad;
-    const change = layoutKit.columns(layoutKit.rect(right - 174, y, 174, 40), [1, 2, 1], 7);
-    return scene.group(compact ? 0 : stage, top, [
-      scene.box(0, 0, w, h, { fill: panel }),
-      scene.text(words.edit, pad, compact ? 10 : 16, inside - 82, 42, { color: ink, size: 21, weight: 700 }),
-      scene.button("reset", words.reset, right - 76, compact ? 12 : 18, 76, 38, { ...key, color: muted, size: 14 }),
-      picker("path", words.path, words.paths, 0),
-      picker("pace", words.pace, words.curves, 1),
-      picker("tint", words.tint, words.colors, 2),
-      scene.text(words.duration, pad, y, inside - 182, 40, label),
-      scene.button("shorter", "−", ...layoutKit.args(change[0]), { ...key, size: 20, enabled: duration > 1500 }),
-      scene.text((duration / 1000).toFixed(1) + " s", ...layoutKit.args(change[1]),
-        { color: ink, size: 17, align: "center", weight: 600 }),
-      scene.button("longer", "+", ...layoutKit.args(change[2]), { ...key, size: 20, enabled: duration < 8000 }),
-      scene.text(words.reduce, pad, y + 55, inside - 120, 40, label),
-      scene.button("reduce", ctx.motion.reduced ? words.system : reduced ? words.on : words.off,
-        right - 112, y + 55, 112, 40, { ...key, ...(reduced ? active : {}), enabled: !ctx.motion.reduced }),
-      !compact && scene.box(pad, h - 88, inside, 1, { fill: line }),
-      scene.button("replay", reduced ? words.still : words.replay, pad, h - (compact ? 63 : 72), inside, 48,
-        { ...key, ...(reduced ? {} : active), size: 17, weight: 700, enabled: !reduced })
-    ]);
+  function controls() {
+    const x = margin, y = hero + 53;
+    const title = { size: 14, color: muted, weight: 500 };
+    const key = { size: 20, color: pearl, fill: panel, radius: 10 };
+    const field = { ...key, size: 17, stroke, border: 1, align: /** @type {const} */ ("center") };
+    const moonX = small ? x : x + 363;
+    const moonY = small ? y + 94 : y;
+    const editX = small ? x + 239 : x + 216;
+    const copyX = small ? width - x - 203 : width - x - 238;
+    return [
+      scene.box(x, y - 11, width - 2 * x, 1, { fill: stroke }),
+      scene.text(uiText.day, x, y, 165, 26, title),
+      scene.button("prev", "−", x, y + 33, 44, 44, { ...key, enabled: day > 0 }),
+      scene.input("day", uiText.day, x + 50, y + 33, 76, 44, { ...field, value: dayInput, stroke: valid(dayInput, maxDay) ? stroke : "#FFA690" }),
+      scene.button("next", "+", x + 132, y + 33, 44, 44, { ...key, enabled: day < maxDay }),
+      scene.text(uiText.tick, editX, y, 133, 26, title),
+      scene.input("tick", uiText.tick, editX, y + 33, small ? 153 : 106, 44, {
+        ...field, value: tickInput, stroke: valid(tickInput, cycle - 1) ? stroke : "#FFA690"
+      }),
+      scene.text(uiText.moon, moonX, moonY, 165, 26, title),
+      moon(moonX, moonY + 42, 24),
+      scene.text(uiText.phases[phase], moonX + 35, moonY + 32, small ? 150 : 211, 44,
+        { size: small ? 15 : 17, weight: 500, color: pearl }),
+      scene.button("copy", uiText.copy, copyX, moonY + 30, width - x - copyX, 48,
+        { fill: honey, color: night, size: small ? 16 : 17, weight: 600, radius: 13 }),
+      scene.text(invalid ? uiText.error : uiText.hint, x, moonY + 88, width - 2 * x, 30,
+        { size: small ? 13 : 14, color: invalid ? "#FFB5A6" : muted })
+    ];
   }
-
-  return ui.scene([sky(), comet(), header(), timeline(), editor()], {
-    width, height, background: space, play: still ? "still" : "take." + (state.take ?? 0)
+  return ui.scene([sky(), readout(), timeline(), controls()], {
+    width, height, background: night, play: play ? "preview." + state.take : "still"
   });
 }
 

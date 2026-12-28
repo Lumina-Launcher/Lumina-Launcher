@@ -1,16 +1,16 @@
 {
   "api": 1,
   "id": "example.horizon",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "zh-CN": "远山",
-    "zh-TW": "遠山",
-    "en": "Horizon"
+    "zh-CN": "枫渡",
+    "zh-TW": "楓渡",
+    "en": "Emberfall"
   },
   "description": {
-    "zh-CN": "用 Slint 原生图层重绘启动器。选择实例、查看任务、切换主题，在搜索时查询 Modrinth。",
-    "zh-TW": "以 Slint 原生圖層重繪啟動器。選擇實例、查看工作、切換佈景主題，在搜尋時查詢 Modrinth。",
-    "en": "A native Slint launcher with instance selection, tasks, theme switching and on-demand Modrinth search."
+    "zh-CN": "在夕照水门前启动游戏。切换实例，按需搜索四类资源，管理下载和偏好。",
+    "zh-TW": "在夕照水門前啟動遊戲。切換實例，按需搜尋四類資源，管理下載和偏好。",
+    "en": "Launch at the waterside gate. Switch instances, search four Modrinth categories on demand, and manage tasks and preferences."
   },
   "author": "Lumina",
   "license": "MIT",

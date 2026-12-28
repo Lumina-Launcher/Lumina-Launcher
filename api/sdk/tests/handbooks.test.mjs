@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { localizeMethod, PERMISSIONS, validateManifest } from "../validate.mjs";
-import { examples } from "../examples.mjs";
+import { examples, exampleAssets } from "../examples.mjs";
 import { chapter, remedies, titles } from "../../guides.mjs";
 
 const root = new URL("../../", import.meta.url);
@@ -33,6 +33,22 @@ test("the AI index covers every section, project, type file and callable", () =>
   for (const name of Object.keys(examples)) {
     const meta = validateManifest(JSON.parse(read("examples/" + name + "/lumina.json")));
     assert.ok(!meta.permissions.includes("ui.webview2"), name);
+    const project = index.projects[name];
+    const dir = new URL(project.directory, root);
+    const entries = sub => {
+      const folder = new URL(sub + "/", dir);
+      return existsSync(folder) ? readdirSync(folder).sort().map(n => sub + "/" + n) : [];
+    };
+    assert.equal(project.view, meta.permissions.includes("ui.scene") ? "ui.scene" : "ui.page");
+    assert.deepEqual(project.permissions, meta.permissions, name);
+    assert.deepEqual(project.sources, [...entries("lib"), "main.js"], name);
+    assert.deepEqual(project.assets, entries("assets"), name);
+    assert.deepEqual(project.sources, [...examples[name].map(key => "lib/" + key + ".js"),"main.js"], name);
+    assert.deepEqual(project.assets, exampleAssets[name].map(key => "assets/" + key + ".png"), name);
+    for (const locale of locales) {
+      const bytes = readFileSync(new URL("art/" + name + "-" + locale + ".webp", root));
+      assert.equal(bytes.subarray(8,12).toString("ascii"), "WEBP");
+    }
     assert.ok(!/\bui\.webview2\s*\(/.test(read("examples/" + name + "/main.js")), name);
   }
 });
@@ -86,12 +102,14 @@ for (const [i, lang] of locales.entries()) {
     const blocks = type => text.split("```" + type + "\n").slice(1).map(s => s.split("```")[0]);
     const manifest = validateManifest(JSON.parse(blocks("json")[0]));
     const sim = sdk.createSimulator();
-    const app = sdk.createLumina(sim.input(manifest, { locale: lang, event: { type: "action", id: "plus", value: null } }), sim.request);
+    const app = sdk.createLumina(sim.input(manifest, {
+      locale: lang, event: { type: "action", id: "convert", value: null }, form: { coords: "-9 80" }
+    }), sim.request);
     const main = new Function("ui", '"use strict";\n' + blocks("js")[0] + "\nreturn main")(app.ui);
     const result = await app.run(main);
-    assert.equal(result.state.count, 1);
-    assert.equal(result.view.rows[0][0].label, ["次数","次數","Count"][i]);
-    assert.equal(result.view.rows[0][0].value, "1");
+    assert.deepEqual(result.state.block, [-2, 10]);
+    assert.equal(result.view.rows[0][1].label, ["换算","換算","Convert"][i]);
+    assert.equal(result.view.rows[1][0].value, "-2  /  10");
     assert.ok(read("llms.txt").includes("/api/ai/" + lang + ".md"));
     assert.ok(blocks("sh")[0].includes("--lang " + lang));
   });

@@ -1,24 +1,65 @@
-// The native colors and layout live in lumina.json. They need no running script.
+// MIT · This object is the built-in Celadon preset in lumina.json.
+// The editor only changes a local draft. The manager applies the installed manifest.
+const celadon = {
+  accentLight: "#11685B", accentDark: "#80D0B9", radius: 12,
+  motionScale: 0.7, railSide: "right", homeAlign: "left"
+};
+
+const glazes = [
+  [celadon.accentLight, celadon.accentDark, "青瓷", "青瓷", "Jade"],
+  ["#285A92", "#92C9FF", "霁蓝", "霽藍", "Cobalt"],
+  ["#834D72", "#E8ADCF", "藕荷", "藕荷", "Lotus"],
+  ["#A3472F", "#FFAA87", "柿红", "柿紅", "Ember"],
+  ["#815D24", "#F2C77F", "茶金", "茶金", "Amber"],
+  ["#424E58", "#B1C5D1", "松烟", "松煙", "Ink"]
+];
+
+const isHex = value => /^#?[0-9A-F]{6}$/i.test(value);
+
 /** @param {LuminaContext} ctx */
 function main(ctx) {
-  const t = (cn, tw, en) => ctx.t({ "zh-CN": cn, "zh-TW": tw, en });
-  if (ctx.event.id === "short") ctx.storage.set("short", ctx.event.value === true);
-  if (ctx.event.id === "manage") ctx.navigate("community");
-  if (ctx.event.id === "home") ctx.navigate("home");
-  const short = ctx.storage.get("short", false);
-  return ui.page(ctx.extension.name, [
-    ui.row(ui.metric(t("实例栏", "實例列", "Instance rail"), t("靠右", "靠右", "Right")),
-      ui.metric(t("圆角", "圓角", "Radius"), "12 px"),
-      ui.metric(t("动效时长", "動畫時長", "Duration"), "70%")),
-    ui.toggle("short", t("精简说明", "精簡說明", "Compact instructions"), short),
-    ...(short ? [] : [ui.text(t(
-      "在社区扩展中点「应用外观」，再回到原版首页查看变化。选择「还原外观」恢复原有设置。这里的开关只记住你喜欢的说明长度。",
-      "在社群擴充功能中按「套用外觀」，再回到原版首頁查看變化。選取「還原外觀」恢復原有設定。這裡的開關只會記住你偏好的說明長度。",
-      "In Community extensions, select Apply style. Open the default home page to see the changes. Select Reset style to undo. This switch only saves your preference for shorter help."
-    ), "muted")]),
-    ui.row(ui.button("manage", t("管理外观", "管理外觀", "Manage style"), "primary"),
-      ui.button("home", t("查看原版首页", "查看原版首頁", "Default home")))
-  ], { width: 620, motion: short ? "none" : "fade" });
+  const { event, form, state, storage } = ctx;
+  const id = event.type === "action" ? event.id : "";
+  const saved = storage.get("draft", celadon);
+  let draft = { ...saved };
+  state.dark ??= ctx.theme !== "light";
+
+  // Read both fields before any action so Copy also works without pressing Enter.
+  const swatch = /^glaze\.([0-5])$/.exec(id);
+  /** @type {Record<string, string>} */
+  const fields = {};
+  if (id === "reset") {
+    draft = { ...celadon };
+    storage.delete("draft");
+  } else if (swatch) {
+    [draft.accentLight, draft.accentDark] = glazes[Number(swatch[1])];
+  } else {
+    for (const key of ["accentLight", "accentDark"]) {
+      const raw = (form[key] ?? draft[key]).trim();
+      if (isHex(raw)) draft[key] = "#" + raw.slice(-6).toUpperCase();
+      else fields[key] = raw;
+    }
+  }
+  if (typeof event.value === "number" && event.value >= 0 && event.value <= 1) {
+    if (id === "radius") draft.radius = Math.round(event.value * 20);
+    if (id === "motionScale") draft.motionScale = Math.round(event.value * 40) / 20;
+  }
+  if (id === "rail.left" || id === "rail.right") draft.railSide = id.slice(5);
+  if (["home.left", "home.center", "home.right"].includes(id)) draft.homeAlign = id.slice(5);
+  if (id === "light" || id === "dark") state.dark = id === "dark";
+  if (id === "view") state.code = !state.code;
+
+  const valid = !Object.keys(fields).length;
+  const json = JSON.stringify(draft, null, 2);
+  if (id && id !== "reset" && json !== JSON.stringify(saved, null, 2)) storage.set("draft", draft);
+  if (!valid) state.code = false;
+  if (id === "copy" && valid) {
+    ctx.clipboard.write(json);
+    state.code = true;
+  }
+  if (id === "manage") ctx.navigate("community");
+  if (id && !state.code) state.take = ((state.take ?? 0) + 1) % 1000;
+  return glazeStudio(ctx, draft, fields, json);
 }
 
 /*!

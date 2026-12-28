@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Lumina · Glass Studio</title>
+  <link rel="icon" href="../../sdk/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./workbench.css">
+  <script type="module" src="./workbench.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <img src="../../sdk/mark.svg" width="25" height="25" alt="">
+      <strong>Lumina</strong>
+      <h1 data-label="title">Glass Studio</h1>
+      <a id="book" href="../../index.html" data-label="book">Handbook</a>
+      <select id="language" data-title="language">
+        <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option>
+      </select>
+    </div>
+  </header>
+  <main class="wrap" id="workbench">
+    <section class="artboard" aria-labelledby="background">
+      <div class="tools">
+        <h2 class="sr" id="background" data-label="background">Background</h2>
+        <div class="choices" role="group" aria-labelledby="background">
+          <button type="button" data-demo="studio-native" aria-pressed="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14a8 8 0 0 1-9-11A9.4 9.4 0 1 0 21 14Z"/><path d="M17 3v6m-3-3h6"/></svg>
+            <span data-label="frost">Frostmere</span>
+          </button>
+          <button type="button" data-demo="horizon" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16h20M6 20h12M6 16a6 6 0 0 1 12 0M12 3v3M3 8l2 2m16-2-2 2"/></svg>
+            <span data-label="dusk">Emberfall</span>
+          </button>
+        </div>
+        <button type="button" id="choose" class="outline" aria-describedby="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="m4 17 5-5 4 4 2-2 5 5"/><circle cx="16" cy="10" r="1"/></svg>
+          <span data-label="open">Open image</span>
+        </button>
+        <input id="file" type="file" hidden accept="image/png,image/jpeg,image/webp">
+        <span id="dimensions" dir="ltr"></span>
+      </div>
+      <div id="canvas">
+        <canvas id="landscape" width="1080" height="680" aria-hidden="true"></canvas>
+        <button type="button" hidden id="control" data-title="drag" aria-describedby="hint">
+          <canvas id="glass" aria-hidden="true"></canvas>
+          <canvas id="sample" aria-hidden="true"></canvas>
+        </button>
+        <span id="drop" data-label="drop">Drop an image</span>
+      </div>
+      <div class="legend">
+        <p id="hint" data-label="hint">Drag the glass or use the arrow keys.</p>
+        <button class="plain" type="button" id="visibility" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c5-9 15-9 20 0-5 9-15 9-20 0Z"/><circle cx="12" cy="12" r="3"/><path class="strike" d="M3 3l18 18"/></svg>
+          <span data-label="sample">Sample label</span>
+        </button>
+      </div>
+      <div class="proof">
+        <div class="proof-head">
+          <h2>glass.png</h2>
+          <span id="size" dir="ltr"></span>
+          <button type="button" id="showCode" class="plain">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+            <span data-label="view">View code</span>
+          </button>
+        </div>
+        <div class="proof-image"><canvas id="tile" width="1" height="1"></canvas></div>
+      </div>
+    </section>
+    <section class="inspector" aria-labelledby="settings">
+      <div class="inspector-head">
+        <h2 id="settings" data-label="settings">Material</h2>
+        <button type="button" id="reset" class="plain">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 1 7"/></svg>
+          <span data-label="reset">Reset</span>
+        </button>
+      </div>
+      <div class="choices type" role="group" data-title="type">
+        <button type="button" data-kind="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="m11 10 3 2-3 2Z"/></svg>
+          <span data-label="button">Button</span>
+        </button>
+        <button type="button" data-kind="dock">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4m5-2h3v4h-3Z"/></svg>
+          <span data-label="dock">Dock</span>
+        </button>
+      </div>
+      <div class="geometry">
+        <label><span>X</span><input type="number" id="x" inputmode="numeric" min="0" step="1" data-title="x"></label>
+        <label><span>Y</span><input type="number" id="y" inputmode="numeric" min="0" step="1" data-title="y"></label>
+        <label><span data-label="width">Width</span><input type="number" id="w" inputmode="numeric" max="1024" step="1"></label>
+        <label><span data-label="height">Height</span><input type="number" id="h" inputmode="numeric" max="240" step="1"></label>
+      </div>
+      <label class="slider">
+        <span data-label="radius">Corner radius</span><output id="radiusLabel" for="radius"></output>
+        <input type="range" id="radius" min="0" step="1">
+      </label>
+      <label class="slider">
+        <span data-label="depth">Refraction</span><output id="depthLabel" for="depth"></output>
+        <input type="range" id="depth" min="0" max="200" step="1">
+      </label>
+      <div class="pair">
+        <span data-label="surface" id="surface">Surface</span>
+        <div class="choices" role="group" aria-labelledby="surface">
+          <button type="button" data-shade="bright" data-label="light">Light</button>
+          <button type="button" data-shade="dark" data-label="dark">Dark</button>
+        </div>
+      </div>
+      <div class="pair">
+        <span data-label="tone" id="tone">Tint</span>
+        <div class="choices" role="group" aria-labelledby="tone">
+          <button type="button" data-mode="water"><i></i><span data-label="cool">Cool</span></button>
+          <button type="button" data-mode="ember"><i></i><span data-label="warm">Warm</span></button>
+        </div>
+      </div>
+      <div class="export">
+        <div class="measure"><strong data-label="budget">Image budget</strong><span id="bytes" role="status"></span></div>
+        <meter min="0" max="100" low="75" high="96" optimum="20" value="0" id="meter" data-title="budget"></meter>
+        <p id="limit" data-label="limit"></p>
+        <div class="actions">
+          <button type="button" id="save" class="outline" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>
+            <span data-label="save">Save PNG</span>
+          </button>
+          <button type="button" id="copy" class="outline" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5q0-2-2-2H5q-2 0-2 2v9q0 2 2 2"/></svg>
+            <span data-label="copy">Copy code</span>
+          </button>
+        </div>
+        <button type="button" id="package" class="primary" disabled aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>
+          <span data-label="package">Export extension</span>
+        </button>
+        <p data-label="fixed"></p>
+      </div>
+    </section>
+    <p id="privacy" data-label="privacy"></p>
+  </main>
+  <dialog id="packagePanel" aria-labelledby="packageTitle" aria-describedby="access">
+    <div class="inspector-head">
+      <h2 id="packageTitle" data-label="package">Export extension</h2>
+      <button class="plain" type="button" id="closePackage" data-title="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <canvas id="packagePreview" width="1" height="1" hidden></canvas>
+    <p id="packageStatus" role="status"></p>
+    <label for="packageName"><span data-label="packageName">Extension name</span>
+      <input id="packageName" type="text" maxlength="32" autocomplete="off" spellcheck="false">
+    </label>
+    <p id="access" data-label="permission"></p>
+    <p data-label="destination"></p>
+    <button id="download" class="primary" type="button" data-label="download" disabled>Download package</button>
+  </dialog>
+  <dialog id="codePanel" aria-labelledby="codeTitle">
+    <div class="inspector-head">
+      <h2 id="codeTitle" data-label="codeTitle">Slint scene code</h2>
+      <button class="plain" type="button" id="close" data-title="close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+    <p id="install"></p>
+    <textarea id="source" readonly spellcheck="false" aria-labelledby="codeTitle"></textarea>
+    <p data-label="action"></p>
+    <div class="actions">
+      <span role="status" id="copied"></span>
+      <button type="button" class="primary" id="copySource" data-label="copy">Copy code</button>
+    </div>
+  </dialog>
+  <div id="notice" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

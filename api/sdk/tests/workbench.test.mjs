@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { examples } from "../examples.mjs";
+import { sampleBundle } from "./sample.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sdk = new Function(["scene", "runtime", "simulator"].map(file => read("../" + file + ".js")).join("\n") +
   "\nreturn {createLumina,createSimulator}")();
-const project = file => read("../../examples/workbench/" + file);
-const pkg = JSON.parse(project("lumina.json"));
-const code = [...examples.workbench.map(name => project("lib/" + name + ".js")), project("main.js")].join("\n;\n");
+const pkg = sampleBundle("workbench");
+const code = pkg.main;
 const load = new Function("ui", "scene", "lumina", '"use strict";\n' + code + "\nreturn main;");
 function session(options = {}) {
   const sim = sdk.createSimulator();
@@ -40,11 +39,14 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
     const render = session({ locale });
     const first = await render();
     assert.match(first.text, /Atlas\.jar/);
-    assert.equal(first.width, 856);
+    assert.equal(first.width, 900);
+    assert.ok(first.layers.some(layer => layer.kind === "image" && layer.text === "gear"));
     assert.ok(!first.byId("list.prev").enabled && first.byId("list.next").enabled);
-    const animated = first.layers.filter(layer => layer.frames.length);
-    assert.equal(animated.length, 25);
-    for (let i = 0; i < 25; i++) assert.equal(animated[i].frames[0].at, Math.floor(i / 5) * 34);
+    for (let i = 0; i < 5; i++) {
+      const row = first.byId("inspect." + i);
+      assert.equal(row.frames[0].at, i * 34);
+      assert.equal(row.frames.at(-1).opacity, 1);
+    }
     const second = await render("list.next", { q: "Boats" });
     assert.notEqual(first.play, second.play);
     assert.match(second.text, /Lantern-Trails.jar.disabled/);
@@ -68,7 +70,7 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
 test("compact theme, reduced motion, no instance, failures and context changes", async () => {
   const run = session({ locale: "en", theme: "oled", width: 480, height: 640, reducedMotion: true });
   const first = await run();
-  assert.equal(first.width, 520);
+  assert.equal(first.width, 510);
   assert.ok(first.layers.every(layer => layer.frames.every(key => key.at === 0 && key.opacity === 1)));
   await run("list.next");
   const changed = await run({ type: "context" }, {}, { input: { current: "garden" } });
@@ -80,4 +82,33 @@ test("compact theme, reduced motion, no instance, failures and context changes",
   assert.match((await run(null, {}, { reply: { ok: false, error: "too_large" } })).text, /1,024/);
   assert.match((await run(null, {}, { reply: { ok: false, error: "read_error" } })).text, /Refresh/);
   assert.equal((await run("browse", {}, { input: { current: "", instances: [] } })).effect.target, "home");
+});
+
+test("multi-word version lookup, similar filenames, size ordering and a reshuffled directory", async () => {
+  const render = session({ locale: "en" });
+  const files = [
+    { name: "Copper-Lights-1.2.0.jar", enabled: true, bytes: 8120 },
+    { name: "Copper-Lights-1.1.8.jar.disabled", enabled: false, bytes: 11320 },
+    { name: "Atlas.jar", enabled: true, bytes: null },
+    { name: "Copper-Tools-1.2.0.jar", enabled: true, bytes: 4800 }
+  ];
+  const show = (id, form) => render(id, form, { reply: { ok: true, value: files } });
+  assert.equal((await show()).byId("inspect.0").text, "Atlas.jar");
+  const sorted = await show("sort");
+  assert.equal(sorted.byId("inspect.0").text, files[1].name);
+  assert.equal(sorted.byId("inspect.3").text, "Atlas.jar");
+  const lookup = await show("q", { q: "1.2.0  LIGHTS" });
+  assert.match(lookup.text, /1 \/ 4 mods/);
+  await show("clear");
+  const similar = await show("similar");
+  assert.match(similar.text, /2 \/ 4 mods/);
+  assert.doesNotMatch(similar.text, /Copper-Tools|Atlas/);
+  assert.match(similar.text, /Grouped by name only/);
+  files.unshift({ name: "Copper-Lights-2.0.jar", enabled: true, bytes: 20000 });
+  const detail = await show("inspect.0");
+  assert.match(detail.text, /Copper-Lights-1\.1\.8\.jar\.disabled/);
+  assert.match(detail.text, /Similar filenames/);
+  assert.match(detail.text, /This file 25\.6%/);
+  assert.doesNotMatch(detail.text, /Copper-Tools/);
+  assert.match((await show("close")).text, /3 \/ 5 mods/);
 });

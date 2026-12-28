@@ -1,20 +1,21 @@
 {
   "api": 1,
   "id": "example.materials",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "name": {
     "zh-CN": "备料清单",
     "zh-TW": "備料清單",
     "en": "Build supplies"
   },
   "description": {
-    "zh-CN": "从蓝图材料页打开，按方块来源归类，导出可打印的文本清单。",
-    "zh-TW": "從藍圖材料頁開啟，依方塊來源分類，匯出可列印的文字清單。",
-    "en": "Open from blueprint materials, group blocks by namespace, and save a printable text list."
+    "zh-CN": "将蓝图材料按来源归类，换算潜影盒和组数，勾选已备齐的材料并导出清单。",
+    "zh-TW": "將藍圖材料依來源分類，換算界伏盒與組數，勾選已備齊的材料並匯出清單。",
+    "en": "Group blueprint materials by source, estimate shulker boxes and stacks, check off supplies, and export a packing list."
   },
   "author": "Lumina",
   "license": "MIT",
   "permissions": [
+    "ui.scene",
     "blueprints.read",
     "files.export"
   ]

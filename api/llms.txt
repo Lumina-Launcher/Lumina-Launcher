@@ -25,6 +25,12 @@ node api/sdk/cli.mjs docs curveKit.wave --lang zh-TW --json
 
 Without Node, resolve index paths against https://lumina-launcher.github.io/Lumina-Launcher/api/ and select the row by exact name. Use `sections` for methods and `dictionary` for data types and fields. Raw localized arrays use [zh-CN, zh-TW, en]. Read params, result, permission, gesture, errors and library requirements before using the example.
 
+## Examples and glass
+
+Use the `projects` map in ai/index.json. Each directory is relative to api/. Read the manifest, ordered source list, PNGs, permissions and browser preview URL before copying a scene. The blank CLI scaffold creates a permission-free form. All eleven gallery templates render native Slint scenes.
+
+[Glass workshop](https://lumina-launcher.github.io/Lumina-Launcher/api/tools/glass/?lang=en) exports a texture and scene layers or a complete .lumina.json with a locally compressed background. Keep its browser code outside extensions. Use ui.scene with PNG files in assets/. Changing the background or position requires a fresh texture.
+
 ## Contracts
 
 - [Context and host](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/lumina.d.ts)

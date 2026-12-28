@@ -12,13 +12,23 @@ const params = new URLSearchParams(location.search || location.hash.slice(1));
 const local = location.protocol === "http:" && location.pathname === "/" && location.hostname === "127.0.0.1";
 const demo = !local && params.get("demo");
 const labels = {
+  expand: ["专注预览", "專注預覽", "Focus preview"],
+  shrink: ["退出专注预览", "退出專注預覽", "Exit focus view"],
+  copyTitle: ["待复制内容", "待複製內容", "Clipboard preview"],
+  copyHelp: ["请先检查内容。确认后才会写入系统剪贴板。", "請先檢查內容。確認後才會寫入系統剪貼簿。", "Review the text. Only the copy button writes to your clipboard."],
+  exportTitle: ["待导出文本", "待匯出文字", "Text export"],
+  exportHelp: ["这是模拟数据。确认后可下载为 .txt 文件。", "這是模擬資料。確認後可下載為 .txt 檔案。", "This export contains sample data. Choose Download to save a text file."],
+  saveText: ["下载文本", "下載文字", "Download .txt"],
+  confirmCopy: ["复制到剪贴板", "複製到剪貼簿", "Copy to clipboard"],
+  copied: ["已复制", "已複製", "Copied"],
+  manualCopy: ["浏览器未允许写入，请手动复制选中的文字。", "瀏覽器未允許寫入，請手動複製選取的文字。", "Clipboard access unavailable. Copy the selected text manually."],
   preview: ["模拟预览", "模擬預覽", "Preview"],
   local: ["本地预览", "本機預覽", "Local preview"],
   mock: ["本地预览 · 自定义数据", "本機預覽 · 自訂資料", "Local preview · Custom data"],
   mockNote: ["mock.json · 仅在本机模拟，不会联网或启动游戏", "mock.json · 僅在本機模擬，不會連線或啟動遊戲", "mock.json · Local simulation only, no live requests or game launches"],
   custom: ["自定义", "自訂", "Custom"],
   unmatched: ["未匹配模拟规则", "未符合模擬規則", "No matching mock"],
-  note: ["模拟数据 · 不会联网、启动游戏或写入主机", "模擬資料 · 不會連線、啟動遊戲或寫入主機", "Simulated data · No live requests, game launches or device changes"],
+  note: ["模拟数据 · 不连接游戏服务，不启动游戏", "模擬資料 · 不連線遊戲服務，不啟動遊戲", "Simulated data · No live service calls or game launches"],
   refresh: ["刷新", "重新整理", "Refresh"],
   restart: ["重置", "重設", "Reset"],
   logToggle: ["事件", "事件", "Events"],
@@ -80,6 +90,11 @@ function translate() {
   $("viewport").options[0].textContent = t("fit");
   theme.options[0].textContent = t("light");
   theme.options[1].textContent = t("dark");
+  $("closeCopy").textContent = t("closeLog");
+  for (const key of ["confirmCopy", "saveText"]) $(key).textContent = t(key);
+  const expand = $("expand");
+  expand.title = t(expand.getAttribute("aria-pressed") === "true" ? "shrink" : "expand");
+  expand.setAttribute("aria-label", expand.title);
   title();
 }
 translate();
@@ -218,6 +233,17 @@ function dispatch(event, preserveStatus = false) {
       if (effect) {
         if (event.type !== "action") throw Error("gesture_required");
         simulator.apply(effect);
+        // A simulated effect can only show text. The user chooses whether to take it out of the preview.
+        if (effect.type === "copy" || effect.type === "export") {
+          const save = effect.type === "export";
+          if (typeof effect.text !== "string" || [...effect.text].length > (save ? 65536 : 8192)) throw Error("invalid_argument");
+          $("copyText").value = effect.text;
+          $("copyTitle").textContent = t(save ? "exportTitle" : "copyTitle");
+          $("copyHelp").textContent = t(save ? "exportHelp" : "copyHelp");
+          $("saveText").hidden = !save;
+          $("confirmCopy").hidden = save;
+          $("copyPanel").showModal();
+        }
         const info = fixtures ? (["setting", "select", "cancel", "navigate", "copy", "export", "join", "launch"].includes(effect.type)
           ? effect.type : t("action")) : [effect.type, effect.target ?? effect.key ?? effect.address].filter(Boolean).join(" · ");
         note(t("previewOnly") + " · " + info);
@@ -244,6 +270,8 @@ function dispatch(event, preserveStatus = false) {
   worker.postMessage({ type: "run", input, sdk, code: pkg.main });
 }
 function start() {
+  $("copyPanel").close();
+  $("copyText").value = "";
   stop(); clearTimeout(tick);
   state = {}; storage = {}; form = {}; editVersion = 0; view = undefined; pending = null; revision++;
   native.reset();
@@ -308,7 +336,41 @@ $("logToggle").onclick = () => {
   $("logToggle").setAttribute("aria-expanded", String(!$("events").hidden));
 };
 $("closeLog").onclick = () => { $("logToggle").click(); $("logToggle").focus(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("events").hidden) $("closeLog").click(); });
+$("closeCopy").onclick = () => $("copyPanel").close();
+$("copyPanel").onclose = () => { $("copyText").value = ""; };
+$("saveText").onclick = () => {
+  if (!$("copyPanel").open || $("saveText").hidden) return;
+  const url = URL.createObjectURL(new Blob([$("copyText").value], { type:"text/plain;charset=utf-8" }));
+  const link = Object.assign(document.createElement("a"), { href:url, download:pkg.id + ".preview.txt" });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  $("copyPanel").close();
+};
+$("confirmCopy").onclick = async () => {
+  const text = $("copyText").value;
+  if (!text || !$("copyPanel").open || $("confirmCopy").hidden) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    if ($("copyText").value === text) $("copyHelp").textContent = t("copied");
+  } catch {
+    if ($("copyText").value !== text) return;
+    $("copyText").focus();
+    $("copyText").select();
+    $("copyHelp").textContent = t("manualCopy");
+  }
+};
+$("expand").onclick = () => {
+  const active = document.body.classList.toggle("focus");
+  $("expand").setAttribute("aria-pressed", String(active));
+  $("events").hidden = true;
+  $("logToggle").setAttribute("aria-expanded","false");
+  translate();
+};
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("copyPanel").open) return;
+  if (!$("events").hidden) $("closeLog").click();
+  else if (document.body.classList.contains("focus")) $("expand").click();
+});
 document.addEventListener("visibilitychange", schedule);
 if (local) poll();
 else if (demo) loadExample(demo).then(load).catch(error => report(error.message));

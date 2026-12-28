@@ -136,10 +136,15 @@ test("frame, time and layer budgets are enforced before reduced motion", () => {
 
 const fixture = name => read("../examples/studio-native/" + name);
 const library = fixture("lib/tide.js");
-const pkg = validatePackage({
+const images = ["button", "drawer", "frostmere", "glass", "glint", "menu"].map(name =>
+  [name, readFileSync(join(import.meta.dirname, "../../examples/studio-native/assets", name + ".png"))]);
+const { assets, ...pkg } = validatePackage({
   ...JSON.parse(fixture("lumina.json")),
-  main: library + "\n;\n" + fixture("main.js")
+  main: library + "\n;\n" + fixture("main.js"),
+  assets: Object.fromEntries(images.map(([name, data]) => [name, data.toString("base64")]))
 });
+const sizes = Object.fromEntries(images.map(([name, data]) =>
+  [name, { width: data.readUInt32BE(16), height: data.readUInt32BE(20) }]));
 const compile = src => new Function("ui", "scene", "lumina", '"use strict";\n' + src + "\nreturn main;");
 const example = compile(pkg.main);
 
@@ -147,7 +152,7 @@ function setup(options = {}) {
   const locale = options.locale ?? "en";
   const input = {
     locale, theme: "light", reducedMotion: false, extension: { ...pkg, name: pkg.name[locale] },
-    form: {}, storage: {}, state: {}, current: "i0",
+    form: {}, storage: {}, state: {}, current: "i0", assets: sizes,
     instances: Array.from({ length: 7 }, (_, i) => ({
       id: "i" + i, name: "Instance " + i, running: i === 1, mcVersion: "1.21.1", loader: "Fabric"
     })),
@@ -183,44 +188,77 @@ test("ui.scene requires explicit permission and Tide also works in a second proj
   assert.equal(result.view.scene.layers[0].frames.at(-1).dy, 0);
 });
 
-test("Daybreak Cove adapts to all themes, layouts and locales with finite animations", async () => {
+test("Frostmere fits the viewport in all locales and themes, with finite snowfall", async () => {
   assert.deepEqual(pkg.permissions, ["ui.scene", "instances.read", "instances.select", "game.launch"]);
   assert.equal(pkg.refreshMs, undefined);
   for (const [locale, launch] of Object.entries({ en: "Play", "zh-CN": "启动游戏", "zh-TW": "啟動遊戲" })) {
     for (const theme of ["light", "dark", "oled"]) {
-      for (const width of [360, 1080]) {
-        const app = setup({ locale, theme, window: { width, height: 700, scale: 1 } });
+      for (const [width, height] of [[320, 200], [360, 640], [1080, 680]]) {
+        const app = setup({ locale, theme, window: { width, height, scale: 1 } });
         const first = await app.draw();
-        assert.equal(first.width, width === 360 ? 380 : 900);
+        assert.equal(first.width, width);
+        assert.equal(first.height, height);
+        const background = first.layers[0];
+        assert.equal(background.kind, "image");
+        assert.equal(background.text, "frostmere");
+        assert.equal(background.fit, "cover");
+        assert.deepEqual([background.width, background.height], [width, height]);
         assert.equal(first.effect, null);
         assert.equal(first.find("launch").text, launch);
-        assert.ok(first.layers.every(layer => layer.x >= 0 && layer.y >= 0 &&
-          layer.x + layer.width <= first.width && layer.y + layer.height <= first.height));
         const duration = Math.max(...first.layers.flatMap(l => l.frames.map(f => f.at)));
-        assert.ok(duration > 0 && duration <= 900);
+        assert.ok(duration > 0 && duration <= 3100);
+        const glint = first.layers.find(l => l.kind === "image" && l.text === "glint");
+        const rim = first.layers.find(l => l.kind === "image" && l.text === "glass");
+        assert.equal(glint.y, rim.y);
+        assert.ok(glint.height <= 6 && glint.frames.at(-1).dx > 0);
+        assert.ok(glint.x + glint.width + glint.frames.at(-1).dx <= rim.x + rim.width);
+        assert.equal(glint.frames.at(-1).opacity, 0);
         assert.equal((await app.draw(null, "context")).play, first.play);
         assert.notEqual((await app.draw("replay")).play, first.play);
+        const menu = await app.draw("switch");
+        assert.ok(menu.find("close"));
+        assert.ok(menu.find("choose.1"));
+        assert.ok(!(await app.draw("close")).layers.some(l => l.text === "glint"));
+        for (const view of [first, menu]) {
+          assert.ok(view.layers.every(l => l.x >= 0 && l.y >= 0 &&
+            l.x + l.width <= width && l.y + l.height <= height));
+          for (const l of view.layers.filter(l => l.kind === "image")) assert.ok(assets[l.text]);
+        }
       }
     }
   }
-  const still = await setup({ reducedMotion: true }).draw();
-  assert.equal(still.find("replay"), undefined);
-  assert.ok(still.layers.every(l => l.frames.every(f => f.at === 0)));
+  const app = setup({ reducedMotion: true });
+  for (const still of [await app.draw(), await app.draw("switch")]) {
+    assert.equal(still.find("replay"), undefined);
+    assert.ok(!still.layers.some(l => l.text === "glint"));
+    assert.ok(still.layers.every(l => l.frames.every(f => f.at === 0)));
+  }
 });
 
 test("native actions navigate, paginate, select and launch without automatic effects", async () => {
   const app = setup();
   const first = await app.draw();
-  assert.equal(first.find("previous").enabled, false);
-  assert.equal(first.find("choose.0"), undefined);
-  for (const target of ["settings", "browse", "create"]) {
+  assert.equal(first.find("previous"), undefined);
+  assert.ok(first.find("switch"));
+  for (const target of ["settings", "browse"]) {
     assert.deepEqual((await app.draw(target)).effect, { type: "navigate", target });
   }
   assert.deepEqual((await app.draw("launch")).effect, { type: "launch" });
+  const menu = await app.draw("switch");
+  assert.equal(menu.find("previous").enabled, false);
+  assert.equal(menu.find("choose.0"), undefined);
+  for (const target of ["create", "import"]) {
+    assert.deepEqual((await app.draw(target)).effect, { type: "navigate", target });
+  }
   assert.equal((await app.draw("next")).effect, null);
-  assert.deepEqual((await app.draw("choose.2")).effect, { type: "select", id: "i5" });
   assert.equal((await app.draw("next")).find("next").enabled, false);
   await app.draw("previous");
+  const switchTo = await app.draw("choose.2");
+  assert.deepEqual(switchTo.effect, { type: "select", id: "i5" });
+  assert.equal(switchTo.find("choose.0"), undefined);
+  app.input.current = "i5";
+  await app.draw(null, "context");
+  assert.equal((await app.draw("switch")).find("choose.2"), undefined);
   assert.deepEqual((await app.draw("choose.0")).effect, { type: "select", id: "i3" });
   app.input.current = "i1";
   const running = await app.draw(null, "context");
@@ -231,8 +269,10 @@ test("native actions navigate, paginate, select and launch without automatic eff
 test("stale clicks cannot select a replacement row or launch a newly selected instance", async () => {
   const app = setup();
   await app.draw();
+  await app.draw("switch");
   app.input.instances.reverse();
   assert.deepEqual((await app.draw("choose.2")).effect, { type: "select", id: "i2" });
+  await app.draw("switch");
   app.input.instances.shift();
   assert.equal((await app.draw("choose.0")).effect, null);
   app.input.current = "i3";
@@ -240,9 +280,15 @@ test("stale clicks cannot select a replacement row or launch a newly selected in
   app.input.instances.find(x => x.id === "i3").name = "\u202e\n" + "🌅".repeat(500);
   const long = await app.draw(null, "context");
   assert.ok(long.layers.some(layer => layer.text.endsWith("…")));
+  app.input.current = "";
+  const none = await app.draw(null, "context");
+  assert.equal(none.find("launch"), undefined);
+  assert.ok((await app.draw("pick")).find("choose.0"));
   app.input.instances = [];
   const empty = await app.draw(null, "context");
   assert.equal(empty.find("launch"), undefined);
   assert.equal(empty.find("choose.0"), undefined);
+  assert.ok(empty.find("create") && empty.find("import"));
+  assert.deepEqual((await app.draw("create")).effect, { type: "navigate", target: "create" });
   assert.deepEqual((await app.draw("import")).effect, { type: "navigate", target: "import" });
 });

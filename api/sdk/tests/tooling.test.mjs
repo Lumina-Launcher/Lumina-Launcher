@@ -391,13 +391,17 @@ test('book serves the public guides, type contracts and demos from loopback only
   assert.match(url, /\/api\/\?lang=zh-TW$/);
   for (const path of ['/api/?lang=zh-CN', '/api/ai/en.md', '/api/llms.txt', '/api/ai/index.json',
     '/api/reference/ui.json', '/api/examples/orbit/lib/color.js', '/api/sdk/preview.html?demo=hello',
-    '/api/sdk/manifest.schema.json', '/api/sdk/scene.d.ts', '/api/sdk/native.mjs']) {
+    '/api/sdk/manifest.schema.json', '/api/sdk/scene.d.ts', '/api/sdk/native.mjs',
+    '/api/art/hello-zh-TW.webp', '/api/examples/studio-native/assets/menu.png', '/api/examples/hello/lib/portal.js',
+    '/api/tools/glass/?lang=en&demo=studio-native', '/api/tools/glass/workbench.mjs',
+    '/api/tools/glass/optics.mjs', '/api/tools/glass/png.mjs', '/api/tools/glass/project.mjs']) {
     const result = await local(url, path);
     assert.equal(result.status, 200, path);
     assert.ok(result.body.length > 0);
   }
   for (const path of ['/project.lumina.json', '/api/sdk/cli.mjs', '/api/../LICENSE', '/api/.git/config',
-    '/api/examples/not-in-gallery/main.js', '/api/examples/orbit/lib/other.js']) {
+    '/api/examples/not-in-gallery/main.js', '/api/examples/orbit/lib/other.js', '/api/tools/glass/local.png',
+    '/api/art/private-en.webp', '/api/examples/hello/assets/unknown.png']) {
     assert.equal((await local(url, path)).status, 404, path);
   }
   assert.equal((await local(url, '/api/', { method:'POST' })).status, 405);

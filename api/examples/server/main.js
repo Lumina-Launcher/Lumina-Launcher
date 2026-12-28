@@ -41,64 +41,42 @@ async function main(ctx) {
     }
   }
 
-  const { status, news } = state;
-  /** @type {(LuminaCell | LuminaCell[])[]} */
-  const rows = [
-    ui.row(ui.span(ui.text(address), 3), status
-      ? ui.badge(t("Online", "在线", "在線"), "success")
-      : ui.badge(setupServer ? t("Set up", "待配置", "待設定") : t("Unknown", "状态未知", "狀態未知"), "warning")),
-    ui.row(
-      ui.button("join", t("Join server", "加入服务器", "加入伺服器"), "primary", !setupServer),
-      ui.button("copy", t("Copy address", "复制地址", "複製位址"), "secondary", !setupServer),
-      ui.button("refresh", t("Refresh", "刷新", "重新整理"))
-    )
-  ];
-  if (status) {
-    const { online, max } = status.players;
-    const count = online == null ? t("Hidden", "未公开", "未公開") : online + (max == null ? "" : " / " + max);
-    rows.push(ui.row(
-      ui.metric(t("Players", "在线人数", "線上人數"), count, "accent"),
-      ui.metric(t("Latency", "延迟", "延遲"), status.latencyMs + " ms"),
-      ui.metric(t("Version", "版本", "版本"), status.version || "—")
-    ));
-    if (online != null && max > 0) {
-      rows.push(ui.progress(t("Server capacity", "席位使用率", "席位使用率"), Math.min(1, online / max),
-        online >= max ? "warning" : "accent"));
-    }
-    if (status.motd) rows.push(ui.text(status.motd, "muted"));
-  } else if (setupServer) {
-    rows.push(ui.text(t("Set servers[0] in lumina.json to your Java server’s host and optional port.",
-      "把 lumina.json 的 servers[0] 换成你的 Java 版服务器地址，可附端口。",
-      "將 lumina.json 的 servers[0] 換成你的 Java 版伺服器位址，可附連接埠。"), "warning"));
-  } else {
-    rows.push(ui.text(state.statusError === "address_denied"
-      ? t("Use a public address for the status check.", "请使用公网地址查询状态。", "請使用公網位址查詢狀態。")
-      : t("No status reply. Check the host and port, then refresh. You can still try joining.",
-        "未收到状态响应。请核对地址和端口后刷新。你仍可尝试加入。",
-        "未收到狀態回應。請核對位址和連接埠後重新整理。你仍可嘗試加入。"), "warning"));
+  // The unmodified desktop example has no transport. A partially configured
+  // package never mixes demo data into the other source's live response.
+  const demo = setupServer && setupNews;
+  const local = demo ? harbourSample(t) : {};
+  if (action === "read" || action === "agenda") {
+    state.article = 0;
+    state.agenda = action === "agenda";
   }
-
-  rows.push(ui.divider(), ui.heading(t("News & events", "公告与活动", "公告與活動")));
-  if (news) {
-    rows.push(ui.text(news.title, "accent"), ui.text(news.body));
-    for (const item of news.events) {
-      rows.push(ui.row(ui.span(ui.text(item.title), 2), ui.text(item.time, "muted")));
-    }
-  } else if (setupNews) {
-    rows.push(ui.text(t("Set origins[0] in lumina.json to your HTTPS origin. Serve title and body as JSON at /news.",
-      "把 lumina.json 的 origins[0] 换成你的 HTTPS 来源，让 /news 返回带 title 和 body 的 JSON。",
-      "將 lumina.json 的 origins[0] 換成你的 HTTPS 來源，讓 /news 回傳含 title 和 body 的 JSON。"), "muted"));
-  } else {
-    rows.push(ui.text(["invalid_response", "invalid_argument"].includes(state.newsError)
-      ? t("Check the JSON at /news. Both title and body need text.",
-        "请检查 /news 的 JSON。title 和 body 都需要文本。", "請檢查 /news 的 JSON。title 和 body 都需要文字。")
-      : t("News unavailable. Check the HTTPS service at /news and refresh.",
-        "暂时无法读取公告。请检查 HTTPS 服务的 /news 后刷新。", "暫時無法讀取公告。請檢查 HTTPS 服務的 /news 後重新整理。"), "warning"));
+  if (action === "back" || (!local.news && !state.news)) {
+    delete state.article;
+    delete state.agenda;
   }
-  return ui.page(t("Server lobby", "服务器大厅", "伺服器大廳"), rows, {
-    subtitle: preview ? t("Offline preview · Simulated data", "离线预览 · 模拟数据", "離線預覽 · 模擬資料") : "Minecraft Java Edition",
-    width: 780, gap: 9, motion: "rise", duration: 180
+  if (action === "older" || action === "newer") state.article += action === "older" ? 1 : -1;
+  if (action === "schedule") state.schedule = !state.schedule;
+  return harbourView(ctx, t, {
+    status: local.status ?? state.status, news: local.news ?? state.news, address,
+    setupServer, setupNews, simulation: demo || preview
   });
+}
+
+function harbourSample(t) {
+  return {
+    status: {
+      motd: t("Harbour · Welcome aboard!", "海港 · 欢迎登船！", "海港 · 歡迎登船！"),
+      players: { online: 7, max: 24 }, version: "1.21.1", latencyMs: 34
+    },
+    news: {
+      title: t("Harbour weekend", "海港周末", "海港週末"),
+      body: t("Meet at the docks. Pick a boat, sail past the lighthouse and loop back to the pier.",
+        "在码头选一艘船，绕过灯塔，再沿着浮标回到栈桥。", "在碼頭選一艘船，繞過燈塔，再沿著浮標回到棧橋。"),
+      events: [
+        { title: t("Boat race", "赛艇", "賽艇"), time: t("Sat 14:00 UTC", "周六 14:00 UTC", "週六 14:00 UTC") },
+        { title: t("Lighthouse build", "共建灯塔", "共建燈塔"), time: t("Sun 10:00 UTC", "周日 10:00 UTC", "週日 10:00 UTC") }
+      ]
+    }
+  };
 }
 
 // Keep only display text in page state. Ignore any links, commands or addresses in the response.

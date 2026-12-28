@@ -1,18 +1,18 @@
 {
   "api": 1,
   "id": "example.hello",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "name": {
-    "zh-CN": "我的第一个扩展",
-    "zh-TW": "我的第一個擴充功能",
-    "en": "My first extension"
+    "zh-CN": "传送门坐标",
+    "zh-TW": "傳送門座標",
+    "en": "Portal coordinates"
   },
   "description": {
-    "zh-CN": "在当前页面计数。关闭页面就会清零。",
-    "zh-TW": "在目前頁面計數。關閉頁面就會歸零。",
-    "en": "Count clicks until you leave the page."
+    "zh-CN": "换算主世界和下界的坐标，找出落点所在的方块。",
+    "zh-TW": "換算主世界與地獄的座標，找出落點所在的方塊。",
+    "en": "Convert coordinates between the Overworld and the Nether and locate the target block."
   },
   "author": "Lumina",
   "license": "MIT",
-  "permissions": []
+  "permissions": ["ui.scene"]
 }

@@ -1,15 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { validatePackage } from "../validate.mjs";
+import { sampleBundle } from "./sample.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
-const source = path => read("../../examples/horizon/" + path);
-const pkg = {
-  ...JSON.parse(source("lumina.json")),
-  main: source("lib/spring.js") + "\n;\n" + source("main.js")
-};
-validatePackage(pkg);
+const pkg = sampleBundle("horizon");
 const common = ["scene", "runtime", "simulator"].map(f => read("../" + f + ".js")).join("\n");
 const { createLumina, createSimulator } = new Function(common + "\nreturn { createLumina, createSimulator }")();
 const main = new Function("ui", "html", "scene", "lumina", '"use strict";\n' + pkg.main + "\nreturn main;");
@@ -41,10 +36,14 @@ test("Horizon uses native layers for selection, launch, task cancellation and co
   const out = await run();
   assert.match(out.text, /Harbour/);
   assert.equal(out.play, "home");
-  assert.ok(out.layers.filter(l => l.kind === "path").length >= 21);
+  assert.deepEqual(out.layers.filter(l => l.kind === "image").map(l => l.text),
+    ["dusk","menu","play","switch","lens"]);
+  assert.deepEqual((await run("view")).layers.filter(l => l.kind === "button").map(l => l.id), ["view"]);
+  assert.equal((await run("view")).play, "home");
   assert.ok(out.layers.some(l => l.frames.length > 0));
   assert.equal((await run("context")).play, out.play);
   assert.equal((await run("launch")).effect.type, "launch");
+  assert.match((await run("library")).text, /Tea garden/);
   assert.equal((await run("pick.1")).effect.id, "garden");
   assert.match((await run("refresh")).text, /Tea garden/);
   assert.ok(!(await run("launch")).effect);
@@ -56,6 +55,8 @@ test("Horizon uses native layers for selection, launch, task cancellation and co
   assert.match((await run("prefs")).text, /Manage, choose Reset home/);
   assert.equal((await run("palette.oled")).effect.key, "theme");
   assert.equal((await run("adaptive", true)).effect.key, "adaptive");
+  assert.equal((await run("remember", true)).effect.key, "rememberSize");
+  assert.equal((await run("tray", false)).effect.key, "minimizeToTray");
   assert.equal((await run("back")).play, "jobs");
   assert.equal((await run("back")).play, "home");
   assert.deepEqual(requests, []);
@@ -65,7 +66,7 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
   test(locale + " · responsive Slint layouts keep all tasks and controls on canvas", async () => {
     for (const [width,height] of [[320,568],[560,730],[800,530],[1080,642],[1740,790],[1920,1080],[900,360]]) {
       const { run, requests } = horizon({ locale, width, height, theme: "dark", reducedMotion: true });
-      for (const route of ["open","jobs","prefs","home","find"]) {
+      for (const route of ["open","library","jobs","prefs","home","find"]) {
         assert.ok((await run(route)).layers.every(l => l.frames.length === 0));
       }
       assert.equal(requests.length, 0);

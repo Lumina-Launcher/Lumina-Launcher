@@ -8,9 +8,10 @@ const assets = new Map([
     'scene.js', 'scene.d.ts', 'native.css', 'native.mjs', 'designs.js', 'surface.html', 'designs.d.ts', 'validate.mjs', 'lumina.d.ts', 'manifest.schema.json', 'LICENSE'].map(name => ['/' + name, name])
 ]);
 const mime = {
-  html: 'text/html', png: 'image/png', svg: 'image/svg+xml', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json'
+  html: 'text/html', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json'
 };
 const pagePolicy = "default-src 'self'; img-src 'self' data:; script-src 'self'; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+const glassPolicy = pagePolicy.replace("img-src 'self' data:", "img-src 'self' blob:");
 const workerPolicy = "default-src 'none'; script-src 'unsafe-eval'; connect-src 'none'; worker-src 'none'";
 // The standalone renderer has its own script hash in a CSP meta tag (also used by WebView2).
 const surfacePolicy = "frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
@@ -22,14 +23,18 @@ export function startPreview(loadPackage, loadFixtures) {
 // The offline book shares the same read-only loopback server. Routes below
 // are generated exclusively from the SDK, never from an HTTP path or project.
 export async function startBook(lang = 'en') {
-  const { examples, kitSources } = await import('./examples.mjs');
+  const { examples, kitSources, exampleAssets } = await import('./examples.mjs');
   const { groups } = await import('./types.mjs');
   const routes = new Map([
     ['/api/', '../index.html'], ['/api/index.html', '../index.html'],
     ['/assets/brand/lumina.png', '../../assets/brand/lumina.png']
   ]);
-  for (const file of ['book.mjs', 'book.css', 'guides.mjs', 'harbour.svg', 'llms.txt',
+  for (const file of ['book.mjs', 'book.css', 'guides.mjs', 'llms.txt',
     'ai/index.json', 'ai/zh-CN.md', 'ai/zh-TW.md', 'ai/en.md']) routes.set('/api/' + file, '../' + file);
+  for (const file of ['index.html','workbench.mjs','workbench.css','optics.mjs','png.mjs','project.mjs']) {
+    routes.set('/api/tools/glass/' + file, '../tools/glass/' + file);
+  }
+  routes.set('/api/tools/glass/', '../tools/glass/index.html');
   for (const file of assets.values()) routes.set('/api/sdk/' + file, file);
   routes.set('/api/sdk/types.mjs', 'types.mjs');
   for (const name of groups) routes.set('/api/types/' + name + '.json', '../types/' + name + '.json');
@@ -38,7 +43,12 @@ export async function startBook(lang = 'en') {
     routes.set('/api/' + file, '../' + file);
   }
   for (const [id, libs] of Object.entries(examples)) {
-    for (const name of ['lumina.json', 'main.js', ...libs.map(key => 'lib/' + key + '.js')]) {
+    for (const locale of ['zh-CN', 'zh-TW', 'en']) {
+      const shot = 'art/' + id + '-' + locale + '.webp';
+      routes.set('/api/' + shot, '../' + shot);
+    }
+    const images = (exampleAssets[id] || []).map(key => 'assets/' + key + '.png');
+    for (const name of ['lumina.json', 'main.js', ...libs.map(key => 'lib/' + key + '.js'), ...images]) {
       const file = 'examples/' + id + '/' + name;
       routes.set('/api/' + file, '../' + file);
     }
@@ -69,7 +79,8 @@ async function serve(routes, loadPackage, loadFixtures) {
       res.writeHead(code, {
         'Cache-Control': 'no-store',
         'Content-Type': type + '; charset=utf-8',
-        'Content-Security-Policy': name === 'runner.js' ? workerPolicy : name === 'surface.html' ? surfacePolicy : pagePolicy,
+        'Content-Security-Policy': name === 'runner.js' ? workerPolicy : name === 'surface.html' ? surfacePolicy :
+          name?.startsWith('../tools/glass/') ? glassPolicy : pagePolicy,
         'Cross-Origin-Resource-Policy': 'same-origin',
         'Referrer-Policy': 'no-referrer',
         'X-Content-Type-Options': 'nosniff',

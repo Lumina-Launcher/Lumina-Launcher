@@ -7,42 +7,48 @@ node api/sdk/cli.mjs preview my-list
 
 ## 简体中文
 
-从仓库根目录执行命令。打开终端显示的本机地址，点「已停用」，应该只看到 `Lantern-Trails.jar.disabled`。切回「全部」，输入 `boats` 后按回车，应只剩 `Boats.jar`。
+在仓库根目录运行命令。预览使用模拟数据。
+
+1. 输入 `fabric api` 并按回车，两个词会同时匹配 `Fabric-API.jar`。也可以把模组名和版本号一起输入。
+2. 清空搜索，选「已停用」。点文件名查看全名、大小和状态。空间足够时还能看到该文件在已知模组大小中的占比，以及近似名称或其他大文件。点「名称 ↑」切换到按大小排序。
+3. 「近似文件名」会忽略 `.jar`、`.jar.disabled` 和常见的版本后缀。例如 `Lights-1.2.jar` 和 `Lights-1.3.jar` 会被归到一组。这个判断只看名称，无法确认冲突或文件内容是否相同。
 
 ### 改成自己的列表
 
-1. 删除示例的 `ctx.content.list("mods")`，改为读自己的数据。每项只需 `name`、`enabled` 和 `bytes`。大小未知时填 `null`。
-2. 改 `tabs` 与 `results` 中的筛选条件。保留输入框 ID `q` 和分页 ID `list`，就能复用现有的事件处理。
-3. 在 `enter` 中调整位移与透明度。每行共用一条轨迹。`cascade` 的第三个参数控制相邻两行的开始间隔，单位为毫秒。
-4. 换掉 ID、名称和作者。如果不再读取实例或本地内容，删除对应调用和权限。
-
-示例只读当前实例的文件摘要。点击「打开模组页」会进入启动器的管理页。预览中的文件和操作均为模拟。
+- `main.js` 的 `ctx.content.list("mods")` 读取当前实例。替换数据源时，保留每项的 `name`、`enabled` 和 `bytes`。大小未知时传 `null`。
+- 在 `family` 调整分组，在 `results` 调整检索。`q` 和 `q.submit` 分别处理回车与搜索按钮。`list.prev` 和 `list.next` 翻页时保留未提交的输入。
+- `widgetKit.sceneSearch` 和 `widgetKit.scenePager` 负责控件。`timelineKit.cascade` 让每行晚 34 毫秒进入。`ctx.motion.reduced` 开启时直接显示结果。
+- 将 `assets/gear.png` 换成自己的透明插图。发布前修改 `lumina.json` 并移除不用的权限。示例不会改动文件，「打开模组页」会转到启动器的管理页。
 
 ## 繁體中文
 
-從儲存庫根目錄執行指令。開啟終端機顯示的本機位址，按「已停用」，應只看到 `Lantern-Trails.jar.disabled`。切回「全部」，輸入 `boats` 後按 Enter，應只剩 `Boats.jar`。
+在儲存庫根目錄執行指令。預覽使用模擬資料。
+
+1. 輸入 `fabric api` 並按 Enter，兩個詞會一起比對到 `Fabric-API.jar`。也可以同時輸入模組名稱與版本號。
+2. 清除搜尋，選「已停用」。按檔名查看完整名稱、大小與狀態。空間足夠時還會顯示該檔案在已知模組大小中的占比，以及相似名稱或其他大檔案。按「名稱 ↑」切換為依大小排序。
+3. 「相似檔名」會忽略 `.jar`、`.jar.disabled` 及常見的版本後綴。例如 `Lights-1.2.jar` 和 `Lights-1.3.jar` 會分在同一組。這項判斷只看名稱，無法確認衝突或檔案內容是否相同。
 
 ### 改成自己的清單
 
-1. 將 `ctx.content.list("mods")` 換成自己的資料來源。每項只需 `name`、`enabled` 及 `bytes`。大小未知時填 `null`。
-2. 修改 `tabs` 及 `results` 的篩選條件。保留輸入框 ID `q` 和分頁 ID `list` 就能沿用事件處理。
-3. 在 `enter` 調整位移和不透明度。每列共用一條軌跡。`cascade` 的第三個參數控制相鄰兩列的進場間隔，以毫秒計。
-4. 更換 ID、名稱和作者。若不再讀取實例或本機內容，請移除對應呼叫和權限。
-
-範例只讀取目前實例的檔案摘要。按「開啟模組頁」會前往啟動器的管理頁。預覽中的檔案及操作均為模擬。
+- `main.js` 的 `ctx.content.list("mods")` 讀取目前實例。替換資料來源時，保留每項的 `name`、`enabled` 和 `bytes`。大小未知時傳 `null`。
+- 在 `family` 調整分組，在 `results` 調整搜尋。`q` 和 `q.submit` 分別處理 Enter 和搜尋按鈕。`list.prev` 和 `list.next` 翻頁時會保留尚未送出的輸入。
+- `widgetKit.sceneSearch` 和 `widgetKit.scenePager` 提供控制項。`timelineKit.cascade` 讓每列晚 34 毫秒進場。開啟 `ctx.motion.reduced` 時直接顯示結果。
+- 將 `assets/gear.png` 換成自己的透明插圖。發佈前修改 `lumina.json` 並移除不用的權限。範例不會更動檔案，「開啟模組頁」會前往啟動器的管理頁。
 
 ## English
 
-Run the commands at the repository root. Open the local URL in the terminal and choose **Disabled**. Only `Lantern-Trails.jar.disabled` should remain. Return to **All**, enter `boats` and press Enter. Expect only `Boats.jar`.
+Run the commands at the repository root. The preview uses simulated files.
+
+1. Enter `fabric api` and press Enter. Both words match `Fabric-API.jar`. You can also combine a mod name and a version number.
+2. Clear the search and choose **Disabled**. Select a filename to inspect its full name, size and status. When space permits, the detail view also compares disk usage with other mods and lists similarly named or large files. Choose **Name ↑** to put the largest files first.
+3. **Similar names** ignores `.jar`, `.jar.disabled` and common version suffixes. For example, it groups `Lights-1.2.jar` with `Lights-1.3.jar`. Names alone cannot establish a conflict or prove that two files are identical.
 
 ### Adapt the list
 
-1. Replace `ctx.content.list("mods")` with your own data. Each item needs `name`, `enabled` and `bytes`. Use `null` for an unknown size.
-2. Update `tabs` and the `results` filter. Keep `q` and `list` as the input and pager IDs to reuse the event handlers.
-3. Adjust translation and opacity in `enter`. Each row shares a single track. The third argument of `cascade` sets the interval between rows in milliseconds.
-4. Replace the ID, name and author. Remove the corresponding calls and permissions if you no longer need instances or local content.
-
-The example only reads file summaries for the selected instance. **Open Mods** opens the launcher’s management page. Files and actions in preview are simulated.
+- Replace `ctx.content.list("mods")` in `main.js`. Keep `name`, `enabled` and `bytes` on each row. Use `null` for an unknown size.
+- Change `family` to adjust groups and `results` to change search. Enter sends `q` and the search button sends `q.submit`. Paging with `list.prev` and `list.next` preserves unsubmitted edits.
+- `widgetKit.sceneSearch` and `widgetKit.scenePager` provide the controls. `timelineKit.cascade` delays each row by 34 ms. Reduced motion shows the final state immediately.
+- Replace `assets/gear.png` with your own transparent illustration. Update `lumina.json` and remove unused permissions before publishing. This example reads file summaries. **Open Mods** takes you to the launcher's management page.
 
 ## Commands
 

@@ -7,6 +7,8 @@ import { execFileSync } from "node:child_process";
 import { titles, chapter, permissions } from "../../guides.mjs";
 import { PERMISSIONS, validateManifest } from "../validate.mjs";
 import { examples } from "../examples.mjs";
+import { sampleBundle } from "./sample.mjs";
+import { components, starter } from "../../tools/glass/project.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const runtime = ["scene", "designs", "social", "runtime", "simulator"].map(f => read("../" + f + ".js")).join("\n");
@@ -38,6 +40,86 @@ async function run(name, code, event, settings = {}) {
 }
 const click = id => ({ type: "action", id, value: null });
 
+test("Glass Studio exports a working Slint action, with the lens and hit area kept in view", async () => {
+  const art = sampleBundle("studio-native").assets;
+  const png = key => new Blob([Buffer.from(art[key], "base64")]);
+  for (const style of [
+    { kind: "button", x: 660, y: 565, w: 185, h: 68, radius: 28, light: true, mode: "water" },
+    { kind: "dock", x: 222, y: 551, w: 637, h: 96, radius: 39, light: false, mode: "water" }
+  ]) {
+    const layers = components(style, style.kind, "studio-native", key => key === "play" ? "Play" : "Pine Ridge");
+    const pkg = await starter({
+      artwork: { background: png("frostmere"), glass: png(style.kind === "button" ? "button" : "glass") },
+      style, layers, name: 'My "local" view', id: "local.glass-one", width: 1080, height: 680, custom: true
+    });
+    assert.equal(pkg.license, undefined);
+    assert.ok(!pkg.main.includes(pkg.name));
+    assert.deepEqual(pkg.permissions, ["ui.scene", "instances.read", "game.launch"]);
+    const app = new Function("ui", "scene", '"use strict";\n' + pkg.main + "\nreturn main;");
+    for (const [locale, label, width, height] of [
+      ["zh-CN", "启动游戏", 1080, 642], ["zh-TW", "啟動遊戲", 360, 720], ["en", "Play", 1600, 600]
+    ]) {
+      const sim = createSimulator();
+      const input = sim.input(pkg, { locale, width, height, event: { type: "open" } });
+      async function draw() {
+        const sdk = createLumina(structuredClone(input), sim.request);
+        const result = await sdk.run(app(sdk.ui, sdk.scene));
+        input.state = result.state;
+        return result;
+      }
+      const first = await draw();
+      assert.equal(first.effect, null);
+      const stage = first.view.scene;
+      const [background, glass] = stage.layers;
+      const button = stage.layers.find(l => l.id === "glass.action");
+      assert.equal(button.text, label);
+      assert.deepEqual([glass.x - background.x, glass.y - background.y], [style.x, style.y]);
+      for (const item of [glass, button]) {
+        assert.ok(item.x >= 0 && item.x + item.width <= stage.width);
+        assert.ok(item.y >= 0 && item.y + item.height <= stage.height);
+      }
+      input.event = click("glass.action");
+      assert.deepEqual((await draw()).effect, { type: "launch" });
+      input.instances.find(i => i.id === input.current).running = true;
+      assert.equal((await draw()).effect, null);
+      input.current = "";
+      input.instances = [];
+      assert.equal((await draw()).effect, null);
+      assert.deepEqual((await draw()).effect, { type: "navigate", target: "create" });
+    }
+  }
+});
+
+test("the starter converts locations in the native scene without executing commands", async () => {
+  const template = sampleBundle("hello");
+  assert.deepEqual(template.permissions, ["ui.scene"]);
+  const submit = async (coords, id = "coords", state = {}, options = {}) => {
+    const { view, effect } = await run("hello", template.main, click(id),
+      { template, form: { coords }, state, ...options });
+    assert.equal(effect, null);
+    return view.scene.layers;
+  };
+  const values = layers => layers.filter(cell => cell.kind === "text" && /^-?[\d.]+$/.test(cell.text)).map(c => c.text);
+  const islands = layers => layers.filter(c => c.kind === "image" && c.text !== "night").map(c => c.text);
+  const down = await submit("XYZ: −9 / 64 / 80");
+  assert.deepEqual(islands(down), ["grove", "basalt"]);
+  assert.deepEqual(values(down), ["-1.125", "10"]);
+  assert.ok(down.some(cell => /X\s+-2\s+Z\s+10/.test(cell.text)));
+  const reverse = await submit("-9 80", "reverse", {}, { reducedMotion: true, width: 400, height: 620 });
+  assert.deepEqual(islands(reverse), ["basalt", "grove"]);
+  assert.deepEqual(values(reverse), ["-72", "640"]);
+  assert.ok(reverse.every(cell => !cell.frames.length));
+  assert.deepEqual(values(await submit("-.000001 99999999.123451")), ["-0.000000125", "12499999.890431375"]);
+
+  const location = "/execute in minecraft:the_nether run tp @s -9.5 64 80 1.2 3.4";
+  const up = await submit(location, "convert");
+  assert.deepEqual(values(up), ["-76", "640"]);
+  assert.equal(up.find(cell => cell.id === "coords").value, "-9.5 64 80");
+  const bad = await submit(location + " extra", "convert", { reverse: true });
+  assert.deepEqual(values(bad), []);
+  assert.ok(bad.some(cell => cell.id === "sample"));
+});
+
 test("the permission guide and template notices are complete", () => {
   assert.deepEqual(new Set(Object.keys(permissions)), new Set(PERMISSIONS));
   for (const words of [...Object.values(titles), ...Object.values(permissions)]) {
@@ -49,11 +131,22 @@ test("the permission guide and template notices are complete", () => {
 });
 
 for (const [i, locale] of ["zh-CN", "zh-TW", "en"].entries()) {
-  test(locale + " · guide snippets run as written with the stated templates", async () => {
+  test(locale + " · portal guide snippets run as a two-file form", async () => {
     const opts = { locale };
     const start = samples("start", i);
-    const counter = await run("hello", start.get("my-tool/main.js"), click("add"), opts);
-    assert.equal(counter.state.count, 2);
+    const code = start.get("my-form/main.js");
+    const template = validateManifest(JSON.parse(start.get("my-form/lumina.json")));
+    assert.deepEqual(template.permissions, []);
+    const portal = await run("hello", code, click("coords"), { ...opts, template, form: { coords: "-9 80" } });
+    assert.deepEqual(portal.state.block, [-2, 10]);
+    assert.equal(portal.view.rows[1][0].value, "-2  /  10");
+    const stale = await run("hello", code, click("convert"), { ...opts, template, state: portal.state, form: { coords: "-9" } });
+    assert.equal(stale.state.block, null);
+    assert.equal(stale.view.rows[1][0].tone, "warning");
+  });
+
+  test(locale + " · guide snippets run as written with the stated templates", async () => {
+    const opts = { locale };
     const event = samples("lifecycle", i);
     const settings = await run("hello", event.get("main.js"), click("prefs"), opts);
     assert.equal(settings.effect.target, "settings");
@@ -61,6 +154,12 @@ for (const [i, locale] of ["zh-CN", "zh-TW", "en"].entries()) {
     const scene = await run("studio-native", layout.get("main.js · ui.scene"), click("settings"), opts);
     assert.equal(scene.effect.target, "settings");
     assert.equal(scene.view.scene.layers.length, 3);
+    const images = sampleBundle("studio-native").assets;
+    const glass = await run("studio-native", layout.get("main.js · glass"), click("settings"), {
+      ...opts, template: { ...manifest("studio-native"), permissions:["ui.scene"], assets:{lake:images.frostmere,glass:images.button} }
+    });
+    assert.equal(glass.effect.target, "settings");
+    assert.deepEqual(glass.view.scene.layers.map(l => l.kind), ["image","image","button"]);
     const controls = layout.get("main.js · controls");
     const applied = await run("studio-native", controls, click("save"), { ...opts, form: { name: " Lake " } });
     assert.equal(applied.state.name, "Lake");

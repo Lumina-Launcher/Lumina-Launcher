@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { cellsOf, sampleBundle } from "./sample.mjs";
 
 // Only compile trusted SDK sources and the fixed examples below. All requests
 // and effects terminate in the simulator, even on a machine with network access.
 const read = file => readFileSync(new URL(file, import.meta.url), "utf8");
 const createSimulator = new Function(read("../simulator.js") + "\nreturn createSimulator;")();
-const createLumina = new Function(read("../social.js") + "\n" + read("../runtime.js") + "\nreturn createLumina;")();
+const createLumina = new Function(read("../scene.js") + "\n" + read("../social.js") + "\n" + read("../runtime.js") + "\nreturn createLumina;")();
 const locales = ["en", "zh-CN", "zh-TW"];
 const pkg = {
   id: "test.preview", name: { en: "Sample", "zh-CN": "示例", "zh-TW": "範例" }, version: "1.0.0",
@@ -17,12 +18,11 @@ const action = id => ({ type: "action", id, value: null });
 const fail = error => ({ ok: false, error });
 
 function sample(folder, locale) {
-  const base = "../../examples/" + folder + "/";
-  const manifest = JSON.parse(read(base + "lumina.json"));
-  const build = new Function("ui", '"use strict";\n' + read(base + "main.js") + "\nreturn main;");
+  const manifest = sampleBundle(folder);
+  const build = new Function("ui", "scene", "lumina", '"use strict";\n' + manifest.main + "\nreturn main;");
   const sim = createSimulator();
   let result;
-  const cells = () => result.view.rows.flat();
+  const cells = () => cellsOf(result.view);
   const control = id => cells().find(cell => cell.id === id);
   async function run(event, edits = {}) {
     const form = result ? Object.fromEntries(cells().filter(c => c.kind === "input").map(c => [c.id, c.value])) : {};
@@ -34,7 +34,7 @@ function sample(folder, locale) {
     let requests = 0;
     const input = sim.input(manifest, { locale, event, state: result?.state, form: { ...form, ...edits } });
     const sdk = createLumina(input, req => { requests++; return sim.request(req); });
-    result = await sdk.run(build(sdk.ui));
+    result = await sdk.run(build(sdk.ui, sdk.scene, sdk.lumina));
     assert.ok(requests <= 4);
     if (event.type !== "action") assert.equal(result.effect, null);
     sim.apply(result.effect);
