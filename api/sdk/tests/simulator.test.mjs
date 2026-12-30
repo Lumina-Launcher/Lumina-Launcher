@@ -31,11 +31,15 @@ function sample(folder, locale) {
       assert.ok(item && item.enabled !== false, "Missing action " + event.id);
       event.value = item.kind === "toggle" ? !item.checked : edits[event.id] ?? null;
     }
-    let requests = 0;
+    let requests = 0, raw = 0;
     const input = sim.input(manifest, { locale, event, state: result?.state, form: { ...form, ...edits } });
-    const sdk = createLumina(input, req => { requests++; return sim.request(req); });
+    const sdk = createLumina(input, req => {
+      requests++;
+      if (["get", "post", "status"].includes(req.method)) raw++;
+      return sim.request(req);
+    });
     result = await sdk.run(build(sdk.ui, sdk.scene, sdk.lumina));
-    assert.ok(requests <= 4);
+    assert.ok(requests <= 12 && raw <= 4);
     if (event.type !== "action") assert.equal(result.effect, null);
     sim.apply(result.effect);
     return result;
@@ -53,12 +57,13 @@ test("SDK input filters each permission, clones snapshots and applies only suppo
   assert.equal(ctx.extension.name, "範例");
   assert.equal(ctx.app.preview, true);
   assert.equal(ctx.motion.reduced, true);
-  assert.deepEqual(ctx.window, { width: 1280, height: 720, scale: 1 });
+  assert.deepEqual(ctx.window, { width: 1280, height: 720, scale: 1, custom: false, insetTop: 0 });
   assert.equal(ctx.theme, "dark");
   assert.equal(ctx.instances.running().length, 1);
   assert.ok(ctx.blueprints.materials().every(m => m.id.startsWith("minecraft:") && m.count > 0));
   assert.equal(ctx.blueprints.materials()[1].name, "石磚");
-  assert.deepEqual(ctx.tasks.summary(), { total: 4, running: 2, completed: 1, failed: 1 });
+  assert.deepEqual(ctx.tasks.summary(), { total: 4, running: 2, active: 2, completed: 1, failed: 1,
+    downloadedBytes: 78014054, totalBytes: 125829120, speedBps: 5033165 });
   assert.ok(ctx.tasks.active().some(i => i.percent === null));
   ctx.storage.get("draft").push(2);
   assert.deepEqual(storage.draft, [1]);
@@ -84,7 +89,16 @@ test("SDK input filters each permission, clones snapshots and applies only suppo
   assert.equal(changed.theme, "oled");
   assert.equal(changed.locale, "zh-CN");
   assert.deepEqual(changed.settings.get(), { theme: "oled", locale: "zh-CN",
-    adaptive: false, rememberSize: false, minimizeToTray: true });
+    adaptive: false, rememberSize: false, minimizeToTray: true, fullscreen: false, windowWidth: 854, windowHeight: 480,
+    menuBlur: 5, panoramaPercent: 100, distortionPercent: 100, fovEffectPercent: 100, damageTiltPercent: 100,
+    fov: 70, hideLightning: false, wallpaperFps: 30, instanceRailCentered: false,
+    accessibilityEnabled: true, gameSystemLanguage: true, monochromeLogo: true, disableNarratorHotkey: true,
+    showSplash: false, skipOnboarding: true, toggleSprint: false, toggleSneak: false, mouseSide: 0,
+    verboseLogs: false, defaultIsolation: "all", gameWindowTitle: "", visibility: "keep", priority: "normal",
+    maxMemoryMb: 0, optimizeMemory: false, encryptedDns: false, backgroundHealthMonitor: false, downloadStrategy: "auto",
+    proxyMode: "system", curseforgeAvailable: false,
+    java: { busy: false, scanning: false, cancelling: false, major: null, percent: null },
+    network: { checking: false, probing: false, reportReady: false, routeCount: null, rateMiBs: null, outcome: "idle" } });
   assert.equal(changed.tasks.active().length, 1);
 
   const bare = sim.input({ ...pkg, permissions: [] }, { storage });
@@ -116,6 +130,8 @@ test("Modrinth search, filters, paging, categories, project IDs, slugs and files
   assert.equal(files.length, 1);
   assert.equal(files[0].projectId, project.id);
   assert.ok(files[0].bytes > 0 && !("url" in files[0]));
+  assert.deepEqual([ctx.limits.perEvent, ctx.limits.rawPerEvent], [12, 4]);
+  for (let i = 4; i < 12; i++) assert.ok((await ctx.catalog.categories()).length);
   await assert.rejects(ctx.catalog.categories(), { code: "request_limit" });
 
   for (const type of ["mod", "modpack", "resourcepack", "shader"]) {
@@ -134,7 +150,7 @@ test("Modrinth search, filters, paging, categories, project IDs, slugs and files
   await assert.rejects(view().catalog.project("missing"), { code: "not_found" });
   await assert.rejects(view().catalog.files(".."), { code: "invalid_argument" });
   for (const query of [{ kind: ["search"] }, null, { kind: "constructor" }])
-    assert.deepEqual(sim.request({ method: "catalog", query }), fail("invalid_argument"));
+    assert.deepEqual(sim.request({ method: "catalog", source: "modrinth", query }), fail("invalid_argument"));
 });
 
 test("offline transport binds status and JSON to declared fixtures only", () => {

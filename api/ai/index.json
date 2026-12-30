@@ -1,6 +1,7 @@
 {
   "api": 1,
   "status": "developer-preview",
+  "notice": ["正在开发中，接口和行为后续可能变动。", "正在開發中，介面與行為日後可能調整。", "In development. APIs and behavior may change."],
   "root": "api/",
   "locales": [
     "zh-CN",
@@ -16,7 +17,9 @@
     "cli": "node api/sdk/cli.mjs",
     "lookup": "node api/sdk/cli.mjs docs <method> --json --lang <locale>",
     "types": "node api/sdk/cli.mjs types <type-or-field> --json --lang <locale>",
-    "blank": "node api/sdk/cli.mjs new <directory> blank"
+    "blank": "node api/sdk/cli.mjs new <directory> blank",
+    "theme": "node api/sdk/cli.mjs new <directory> seaglass",
+    "library": "node api/sdk/cli.mjs lib <directory> <name>"
   },
   "entry": "main(ctx)",
   "views": {
@@ -26,18 +29,434 @@
     ],
     "explicitOptIn": [
       "ui.webview2"
-    ]
+    ],
+    "nativeTheme": {
+      "manifest": "appearance",
+      "scripts": "optional",
+      "permissions": [
+        "appearance"
+      ],
+      "perPage": "appearance.pages",
+      "activation": "Apply style",
+      "guide": "#theme"
+    },
+    "pageOverrides": {
+      "manifest": "contributes.pages",
+      "requires": "ui.scene",
+      "active": "ctx.app.page",
+      "manual": "community",
+      "available": [
+        "home",
+        "overview",
+        "instanceSettings",
+        "mods",
+        "modSearch",
+        "export",
+        "browse",
+        "settings",
+        "accounts",
+        "extensions",
+        "blueprints",
+        "wardrobe",
+        "terrain",
+        "contentDetail",
+        "createInstance",
+        "changeLoader",
+        "taskCenter",
+        "importModpack",
+        "localMod",
+        "modVersions"
+      ],
+      "providers": {
+        "feature": "pageProviders",
+        "scope": "The player selects one provider per route. Only selected routes change. Bindings and appearance are independent.",
+        "guide": "#layout/pages",
+        "unassigned": "Use the launcher's default when no provider was selected."
+      },
+      "optionalModules": {
+        "pages": [
+          "wardrobe",
+          "blueprints",
+          "terrain"
+        ],
+        "permissions": [
+          "ui.scene"
+        ],
+        "requiresOfficialInstall": false,
+        "guide": "#layout/wardrobe",
+        "navigate": "ctx.navigate follows the player’s active provider. Only the original needs an official module.",
+        "original": "ctx.native.open requires the official module. Missing or changing modules and missing original wardrobe accounts yield unavailable without redirects.",
+        "wardrobe": {
+          "manifest": {
+            "permissions": [
+              "ui.scene"
+            ],
+            "contributes": {
+              "pages": [
+                "wardrobe"
+              ],
+              "bindings": {
+                "account": {
+                  "context": "wardrobe"
+                }
+              }
+            }
+          },
+          "control": "scene.account",
+          "canNestIn": "scene.popover",
+          "binding": "contributes.bindings.account.context",
+          "followSelected": [
+            "wardrobe"
+          ],
+          "whenOmitted": null,
+          "override": "A different explicit target wins.",
+          "grantsAccountData": false,
+          "grantsSkinEditing": false,
+          "whenDefault": null,
+          "selection": "Choose both the page and the shortcut, or Install and apply. A page alone never adds a right-click action."
+        }
+      },
+      "entry": "main.js",
+      "home": "Only a user-selected home contribution replaces Home."
+    },
+    "preview": {
+      "unit": "logical pixels",
+      "default": "default",
+      "theme": "window",
+      "sceneTopBar": 38,
+      "sizes": {
+        "small": {
+          "window": [
+            820,
+            480
+          ],
+          "scene": [
+            820,
+            442
+          ]
+        },
+        "default": {
+          "window": [
+            900,
+            560
+          ],
+          "scene": [
+            900,
+            522
+          ]
+        },
+        "desktop": {
+          "window": [
+            1080,
+            680
+          ],
+          "scene": [
+            1080,
+            642
+          ]
+        },
+        "large": {
+          "window": [
+            1400,
+            900
+          ],
+          "scene": [
+            1400,
+            862
+          ]
+        }
+      },
+      "fit": "Fit to the available area",
+      "customWindow": "window",
+      "customInsetTop": 0
+    },
+    "shortcuts": {
+      "manifest": "contributes.bindings",
+      "guide": "#theme/bindings",
+      "feature": "independentBindings",
+      "requires": [],
+      "self": "Opens the extension’s own tab. Requires a non-empty main.js.",
+      "activation": "Select one shortcut or a whole group independently of pages and appearance.",
+      "entry": "entry:<id> targets a tool declared in this package’s contributes.entries and requires a script."
+    },
+    "declarative": {
+      "omit": [
+        "main.js",
+        "lib/",
+        "refreshMs"
+      ],
+      "provide": [
+        "appearance",
+        "contributes.bindings",
+        "contributes.layout"
+      ],
+      "minEntries": 1,
+      "packedEntry": "Omit main entirely. Empty or whitespace-only strings fail validation."
+    },
+    "webview2": {
+      "permission": "ui.webview2",
+      "requires": "style.css",
+      "standalone": true,
+      "incompatible": [
+        "ui.scene",
+        "contributes.pages",
+        "contributes.window"
+      ]
+    },
+    "customWindow": {
+      "manifest": {
+        "permissions": [
+          "ui.scene"
+        ],
+        "contributes": {
+          "window": "custom"
+        }
+      },
+      "entry": "main.js",
+      "features": [
+        "customWindow",
+        "navigationItems"
+      ],
+      "guide": "#layout/window",
+      "scope": "Every scene in this extension, including standalone and player-selected replacements.",
+      "frame": {
+        "method": "scene.windowControl",
+        "field": "ui.scene(layers, { frame })",
+        "mode": "required only for custom window",
+        "min": 2,
+        "max": 8,
+        "roles": {
+          "close": 1,
+          "move": "1+",
+          "minimize": "0–1"
+        },
+        "geometry": "Disjoint rectangles inside canvas. Buttons 24–128 on each axis. Transparent move area at least 48 × 16.",
+        "scriptEvents": false
+      },
+      "navigation": {
+        "read": "ctx.navigation.items",
+        "action": "ctx.navigation.open",
+        "core": [
+          "home",
+          "browse",
+          "settings",
+          "extensions"
+        ],
+        "additionalPermission": "extensions.read",
+        "additionalTabs": [
+          "create",
+          "terrain",
+          "community.<id>"
+        ],
+        "identity": "Tab keys are distinct from semantic route names. create is the Blueprints tab. ctx.navigate(\"create\") opens instance creation.",
+        "nativeLayout": "Honors contributes.tab. The tab snapshot ignores native layout ordering and hiding. Inserted entry and page tools do not become tabs."
+      }
+    },
+    "redesign": {
+      "guide": "#layout/integration",
+      "management": "Optional. The host injects no menu, shortcut or management button. Call ctx.native.dialog(\"community\") only if a user explicitly selects that action.",
+      "path": [
+        "contributes.pages",
+        "contributes.window",
+        "scene.windowControl",
+        "ctx.navigation.items",
+        "scene.account",
+        "scene.part",
+        "scene.rail",
+        "contributes.bindings",
+        "ctx.navigation.entries",
+        "contributes.entries",
+        "ui.scene"
+      ],
+      "protected": [
+        "sign-in",
+        "file selection",
+        "community manager"
+      ]
+    },
+    "entries": {
+      "guide": "#layout/entries",
+      "feature": "extensionEntries",
+      "manifest": "contributes.entries",
+      "entry": "main.js",
+      "count": [
+        1,
+        8
+      ],
+      "id": "^[a-z][a-z0-9_-]{0,31}$",
+      "title": "Plain text or a complete zh-CN, zh-TW, en object. Each title is 1–36 characters.",
+      "visibility": [
+        "community manager",
+        "assigned shortcut",
+        "native layout entry",
+        "custom button"
+      ],
+      "binding": "entry:<id> in the same package",
+      "read": "ctx.navigation.entries",
+      "open": "ctx.navigation.openEntry",
+      "observe": "navigation",
+      "otherPackages": "extensions.read",
+      "identity": [
+        "extension",
+        "id"
+      ],
+      "dispatch": [
+        "entry",
+        "entry:<id>",
+        "main"
+      ],
+      "openRequiresAction": true,
+      "grantsAction": false,
+      "payload": false,
+      "preview": "Page selector → Entry",
+      "instanceId": "Optional, supplied by the host only for a valid instance.menu selection with instances.read. No selection change or action privilege."
+    },
+    "wallpaper": {
+      "guide": "#layout/window",
+      "feature": "sceneWallpaper",
+      "option": "ui.scene(layers, {wallpaper: true, background: '#193447'})",
+      "default": false,
+      "permission": "ui.scene",
+      "scope": "Host draws the active wallpaper and motion. The scene color is the fallback. No pixel, path or availability queries."
+    },
+    "sheets": {
+      "feature": "pageSheets",
+      "guide": "#details/start",
+      "manifest": "contributes.pages",
+      "routes": [
+        "contentDetail",
+        "createInstance",
+        "changeLoader",
+        "taskCenter",
+        "importModpack",
+        "localMod",
+        "modVersions"
+      ],
+      "contentDetail": {
+        "permissions": [
+          "ui.scene",
+          "catalog.read"
+        ],
+        "open": "ctx.catalog.open",
+        "context": "ctx.catalog.current",
+        "allowBareNavigate": false,
+        "allowBinding": false,
+        "nativeOnlyWhenActive": true
+      },
+      "back": {
+        "check": "ctx.navigation.canGoBack",
+        "action": "ctx.navigation.back",
+        "restores": [
+          "state",
+          "form"
+        ],
+        "event": "context"
+      },
+      "native": "ctx.native.dialog requests native tools. System file selection stays native. Use packs.import to own the modpack preview.",
+      "localMod": {
+        "permissions": [
+          "ui.scene",
+          "instances.read",
+          "content.read"
+        ],
+        "open": "ctx.mods.open",
+        "context": "ctx.mods.current",
+        "allowBareNavigate": false,
+        "allowBinding": false,
+        "nativeOnlyWhenActive": true
+      },
+      "modVersions": {
+        "permissions": [
+          "ui.scene",
+          "instances.read",
+          "content.read"
+        ],
+        "open": "ctx.mods.openVersions",
+        "context": "ctx.mods.current",
+        "allowBareNavigate": false,
+        "allowBinding": false,
+        "nativeOnlyWhenActive": true
+      }
+    },
+    "nativeLayout": {
+      "guide": "#layout/controls",
+      "keys": "#layout/rows",
+      "feature": "nativeLayout",
+      "manifest": "contributes.layout",
+      "permission": null,
+      "keySource": "reference/contract.json#layout",
+      "targets": "layout.hide",
+      "groups": "layout.rows",
+      "routes": "layout.pages",
+      "minimum": 1,
+      "fields": [
+        "hide",
+        "rows"
+      ],
+      "rules": "Nonempty hide or rows, or both. Hide wins. Edit native surfaces only. One provider per active target. No new script permissions.",
+      "row": {
+        "size": [
+          1,
+          12
+        ],
+        "unique": true,
+        "native": "Only built-in keys from the same group.",
+        "wildcard": "* inserts remaining defaults here. Unlisted defaults disappear without it.",
+        "tool": "entry:<id> requires a scripted package and a declared entry in this package.",
+        "page": "page:<id> follows the chosen provider."
+      },
+      "tab": {
+        "field": "contributes.tab",
+        "type": "boolean",
+        "requires": "main.js",
+        "default": "Show a tab for scripted packages only when none of pages, bindings, layout and entries are declared."
+      },
+      "example": {
+        "permissions": [],
+        "contributes": {
+          "layout": {
+            "hide": [
+              "home.camera"
+            ],
+            "rows": {
+              "home.tools": [
+                "home.mods",
+                "*",
+                "page:settings"
+              ]
+            }
+          }
+        }
+      },
+      "instanceMenu": {
+        "guide": "#layout/instanceEntry",
+        "group": "instance.menu",
+        "permissionForTarget": "instances.read",
+        "event": "entry",
+        "targetField": "instanceId",
+        "optional": true,
+        "selectsInstance": false,
+        "grantsAction": false
+      }
+    }
   },
   "events": [
     "open",
     "action",
     "context",
     "refresh",
-    "tick"
+    "tick",
+    "gesture",
+    "collection",
+    "change",
+    "entry",
+    "scroll"
   ],
   "schema": "sdk/manifest.schema.json",
   "types": [
     "sdk/lumina.d.ts",
+    "sdk/appearance.d.ts",
+    "sdk/motion.d.ts",
     "sdk/scene.d.ts",
     "sdk/designs.d.ts"
   ],
@@ -60,7 +479,43 @@
         "LuminaRegistry",
         "LuminaParams",
         "LuminaMain",
-        "LuminaContext"
+        "LuminaContext",
+        "LuminaNavigationItem",
+        "LuminaTopic",
+        "LuminaChangeEvent",
+        "LuminaNavigationEntry",
+        "LuminaEntryEvent",
+        "LuminaLibraries",
+        "LuminaCommands",
+        "LuminaRequestResult"
+      ]
+    },
+    "appearance": {
+      "path": "types/appearance.json",
+      "entries": [
+        "LuminaBackground",
+        "LuminaMaterialStyle",
+        "LuminaPart",
+        "LuminaPartState",
+        "LuminaPartStates",
+        "LuminaPageRoute",
+        "LuminaAppearancePage",
+        "LuminaPaletteToken",
+        "LuminaPalette",
+        "LuminaPageAppearance",
+        "LuminaMotionInput",
+        "LuminaMotionNode",
+        "LuminaMotionLayer",
+        "LuminaMotion",
+        "LuminaInstanceRail",
+        "LuminaBindingAction",
+        "LuminaBindings",
+        "LuminaContributes",
+        "LuminaAppearance",
+        "LuminaLayoutTarget",
+        "LuminaLayoutTool",
+        "LuminaLayoutRows",
+        "LuminaNativeLayout"
       ]
     },
     "native": {
@@ -71,6 +526,13 @@
         "LuminaEasing",
         "LuminaSampling",
         "LuminaLayerStyle",
+        "LuminaGestureTrigger",
+        "LuminaGesture",
+        "LuminaPartTarget",
+        "LuminaPartContent",
+        "LuminaPartOptions",
+        "LuminaPopover",
+        "LuminaPopoverOptions",
         "LuminaLayer",
         "LuminaLayers",
         "LuminaSceneOptions",
@@ -80,15 +542,31 @@
         "LuminaPathStyle",
         "LuminaMeterStyle",
         "LuminaScene",
-        "LuminaAsset"
+        "LuminaAsset",
+        "LuminaCollectionChange",
+        "LuminaCollectionEvent",
+        "LuminaCollectionItem",
+        "LuminaCollectionOptions",
+        "LuminaCollectionData",
+        "LuminaWindowRole",
+        "LuminaWindowGlyph",
+        "LuminaWindowControlOptions",
+        "LuminaWindowControl",
+        "LuminaScroll",
+        "LuminaScrollOptions",
+        "LuminaScrollEvent"
       ]
     },
     "services": {
       "path": "types/services.json",
       "entries": [
         "LuminaInstance",
+        "LuminaInstanceFolder",
+        "LuminaDialog",
         "LuminaContentKind",
         "LuminaContent",
+        "LuminaMod",
+        "LuminaOfficialExtension",
         "LuminaMaterial",
         "LuminaStatus",
         "LuminaPeer",
@@ -104,7 +582,55 @@
         "LuminaFile",
         "LuminaTask",
         "LuminaTheme",
-        "LuminaSettings"
+        "LuminaSettings",
+        "LuminaContentOptions",
+        "LuminaContentPage",
+        "LuminaModPage",
+        "LuminaSource",
+        "LuminaChannel",
+        "LuminaLoader",
+        "LuminaMinecraftOptions",
+        "LuminaMinecraftVersion",
+        "LuminaMinecraftPage",
+        "LuminaLoaderOptions",
+        "LuminaLoaderVersion",
+        "LuminaLoaderPage",
+        "LuminaFileOptions",
+        "LuminaFilePage",
+        "LuminaCreateOptions",
+        "LuminaContentInstall",
+        "LuminaModpackInstall",
+        "LuminaProjectRef",
+        "LuminaGalleryItem",
+        "LuminaProjectDetail",
+        "LuminaDependency",
+        "LuminaFileDetail",
+        "LuminaStatusOptions",
+        "LuminaFileStatus",
+        "LuminaLinkOptions",
+        "LuminaGameState",
+        "LuminaWorld",
+        "LuminaWorlds",
+        "LuminaModVersionOptions",
+        "LuminaLocalMod",
+        "LuminaAccountSlot",
+        "LuminaInstanceProfile",
+        "LuminaInstancePatch",
+        "LuminaDocumentBlock",
+        "LuminaSettingsPatch",
+        "LuminaJavaRuntime",
+        "LuminaJavaProvider",
+        "LuminaMemory",
+        "LuminaModPageOptions",
+        "LuminaInstalledMod",
+        "LuminaInstanceScope",
+        "LuminaPackState",
+        "LuminaPackPreview",
+        "LuminaExportOptions",
+        "LuminaExportFormat",
+        "LuminaExportEntry",
+        "LuminaExportReport",
+        "LuminaExportPage"
       ]
     },
     "kits": {
@@ -152,6 +678,7 @@
     "orbit": "scene",
     "workbench": "scene",
     "appearance": "appearance",
+    "seaglass": "seaglass",
     "server": "server",
     "social": "guest-chat",
     "instance-kit": "instances",
@@ -164,6 +691,8 @@
         "ctx.t",
         "ctx.has",
         "ctx.navigate",
+        "ctx.native.open",
+        "ctx.native.dialog",
         "ctx.toast",
         "ctx.storage.get",
         "ctx.storage.set",
@@ -191,7 +720,17 @@
         "lumina.call",
         "lumina.commands",
         "lumina.on",
-        "lumina.emit"
+        "lumina.emit",
+        "ctx.navigation.items",
+        "ctx.navigation.open",
+        "ctx.observe",
+        "lumina.mount",
+        "ctx.navigation.entries",
+        "ctx.navigation.openEntry",
+        "ctx.navigation.canGoBack",
+        "ctx.navigation.back",
+        "ctx.requests.last",
+        "ctx.window.resetSize"
       ]
     },
     "ui": {
@@ -218,6 +757,12 @@
         "scene.toggle",
         "scene.slider",
         "scene.image",
+        "scene.instanceIcon",
+        "scene.account",
+        "scene.part",
+        "scene.rail",
+        "scene.popover",
+        "scene.zone",
         "scene.path",
         "scene.line",
         "scene.polyline",
@@ -244,7 +789,16 @@
         "ctx.assets.list",
         "ctx.assets.has",
         "ctx.assets.get",
-        "ui.scene"
+        "ui.scene",
+        "scene.collection",
+        "scene.mergeSelection",
+        "scene.mergeOrder",
+        "scene.windowControl",
+        "scene.art",
+        "scene.document",
+        "scene.minecraftIcon",
+        "scene.accountSlot",
+        "scene.scroll"
       ]
     },
     "services": {
@@ -255,8 +809,12 @@
         "ctx.instances.get",
         "ctx.instances.running",
         "ctx.instances.select",
+        "ctx.instances.openFolder",
+        "ctx.extensions.official",
         "ctx.servers.status",
         "ctx.content.list",
+        "ctx.mods.list",
+        "ctx.mods.setEnabled",
         "ctx.blueprints.materials",
         "ctx.catalog.search",
         "ctx.catalog.project",
@@ -279,7 +837,112 @@
         "ctx.settings.setLocale",
         "ctx.settings.setAdaptive",
         "ctx.settings.setRememberSize",
-        "ctx.settings.setMinimizeToTray"
+        "ctx.settings.setMinimizeToTray",
+        "ctx.settings.setFullscreen",
+        "ctx.settings.setWindowWidth",
+        "ctx.settings.setWindowHeight",
+        "ctx.settings.setMenuBlur",
+        "ctx.settings.setPanoramaPercent",
+        "ctx.settings.setDistortionPercent",
+        "ctx.settings.setFovEffectPercent",
+        "ctx.settings.setDamageTiltPercent",
+        "ctx.settings.setFov",
+        "ctx.settings.setHideLightning",
+        "ctx.settings.setWallpaperFps",
+        "ctx.settings.setInstanceRailCentered",
+        "ctx.settings.setAccessibilityEnabled",
+        "ctx.settings.setGameSystemLanguage",
+        "ctx.settings.setMonochromeLogo",
+        "ctx.settings.setDisableNarratorHotkey",
+        "ctx.settings.setShowSplash",
+        "ctx.settings.setSkipOnboarding",
+        "ctx.settings.setToggleSprint",
+        "ctx.settings.setToggleSneak",
+        "ctx.settings.setMouseSide",
+        "ctx.content.page",
+        "ctx.mods.page",
+        "ctx.versions.minecraft",
+        "ctx.versions.loaders",
+        "ctx.catalog.sources",
+        "ctx.catalog.versions",
+        "ctx.install.create",
+        "ctx.install.loader",
+        "ctx.install.content",
+        "ctx.install.modpack",
+        "ctx.catalog.current",
+        "ctx.catalog.detail",
+        "ctx.catalog.file",
+        "ctx.catalog.changelog",
+        "ctx.catalog.status",
+        "ctx.catalog.openLink",
+        "ctx.game.state",
+        "ctx.game.worlds",
+        "ctx.game.playWorld",
+        "ctx.game.cancelStart",
+        "ctx.game.stop",
+        "ctx.instances.move",
+        "ctx.mods.current",
+        "ctx.mods.detail",
+        "ctx.mods.open",
+        "ctx.mods.openVersions",
+        "ctx.mods.versions",
+        "ctx.mods.setPinned",
+        "ctx.mods.update",
+        "ctx.mods.installVersion",
+        "ctx.mods.trash",
+        "ctx.mods.trashPage",
+        "ctx.mods.restore",
+        "ctx.instances.profile",
+        "ctx.instances.icons",
+        "ctx.instances.configure",
+        "ctx.instances.duplicate",
+        "ctx.accounts.list",
+        "ctx.accounts.current",
+        "ctx.accounts.select",
+        "ctx.accounts.add",
+        "ctx.accounts.wardrobe",
+        "ctx.mods.identify",
+        "ctx.settings.setVerboseLogs",
+        "ctx.settings.setDefaultIsolation",
+        "ctx.settings.setGameWindowTitle",
+        "ctx.settings.setVisibility",
+        "ctx.settings.setPriority",
+        "ctx.settings.setMaxMemoryMb",
+        "ctx.settings.setOptimizeMemory",
+        "ctx.settings.setEncryptedDns",
+        "ctx.settings.setBackgroundHealthMonitor",
+        "ctx.settings.setDownloadStrategy",
+        "ctx.settings.set",
+        "ctx.settings.patch",
+        "ctx.java.list",
+        "ctx.java.choices",
+        "ctx.java.scan",
+        "ctx.java.install",
+        "ctx.java.cancel",
+        "ctx.java.import",
+        "ctx.network.check",
+        "ctx.network.probeRoutes",
+        "ctx.network.saveReport",
+        "ctx.settings.openDataFolder",
+        "ctx.instances.memory",
+        "ctx.instances.setMemoryMode",
+        "ctx.instances.setJava",
+        "ctx.extensions.open",
+        "ctx.catalog.installed",
+        "ctx.instances.at",
+        "scope.info",
+        "scope.open",
+        "ctx.mods.reveal",
+        "ctx.packs.pick",
+        "ctx.packs.preview",
+        "ctx.packs.import",
+        "ctx.packs.discard",
+        "ctx.packs.entries",
+        "ctx.packs.select",
+        "ctx.packs.undo",
+        "ctx.packs.reset",
+        "ctx.packs.export",
+        "ctx.packs.cancelExport"
       ]
     },
     "social": {
@@ -522,7 +1185,6 @@
       ],
       "assets": [
         "assets/dusk.png",
-        "assets/frost.png",
         "assets/lens.png",
         "assets/menu.png",
         "assets/play.png",
@@ -538,9 +1200,20 @@
         "tasks.read",
         "tasks.cancel",
         "settings.read",
-        "settings.write"
+        "settings.write",
+        "content.read",
+        "mods.toggle",
+        "storage"
       ],
-      "preview": "sdk/preview.html?demo=horizon"
+      "preview": "sdk/preview.html?demo=horizon",
+      "contributes": {
+        "pages": [
+          "home",
+          "mods",
+          "modSearch",
+          "settings"
+        ]
+      }
     },
     "motion-lab": {
       "directory": "examples/motion-lab/",
@@ -628,6 +1301,39 @@
         "clipboard.write"
       ],
       "preview": "sdk/preview.html?demo=appearance"
+    },
+    "seaglass": {
+      "directory": "examples/seaglass/",
+      "view": "appearance",
+      "sources": [],
+      "assets": [
+        "assets/glimmer.png",
+        "wallpaper.png"
+      ],
+      "manifest": "lumina.json",
+      "permissions": [
+        "appearance"
+      ],
+      "preview": "sdk/preview.html?demo=seaglass",
+      "contributes": {
+        "bindings": {
+          "account": {
+            "context": "wardrobe"
+          },
+          "logo": {
+            "context": "settings"
+          },
+          "instance": {
+            "activate": "overview"
+          },
+          "version": {
+            "context": "modSearch"
+          },
+          "statusBar": {
+            "middle": "tasks"
+          }
+        }
+      }
     },
     "server": {
       "directory": "examples/server/",
@@ -736,6 +1442,1396 @@
         "action": "glass.action",
         "customBackgroundLicense": "user-supplied"
       }
+    },
+    "nativeTheme": {
+      "path": "examples/seaglass/",
+      "wallpaper": "wallpaper.png",
+      "motion": "appearance.motion",
+      "types": "types/appearance.json",
+      "runtime": "Slint",
+      "guide": "#theme",
+      "override": "Choosing a local image suspends motion tied to a package wallpaper until reset."
+    },
+    "backdrop": {
+      "methods": [
+        "scene.box",
+        "scene.button",
+        "scene.account",
+        "scene.part"
+      ],
+      "type": "LuminaMaterialStyle",
+      "feature": "sceneBackdrop",
+      "maxLayers": 24,
+      "guide": "#layout/backdrop"
+    },
+    "nativeParts": {
+      "methods": [
+        "scene.account",
+        "scene.part"
+      ],
+      "feature": "nativeParts",
+      "types": [
+        "LuminaPartTarget",
+        "LuminaPartContent",
+        "LuminaPartOptions"
+      ],
+      "maxLayers": 32,
+      "guide": "#layout/parts",
+      "project": "horizon",
+      "hostActions": true,
+      "scriptEvents": false,
+      "camera": {
+        "grants": [
+          "instances.read",
+          "instances.openFolder"
+        ],
+        "folder": "screenshots",
+        "bindings": false
+      },
+      "sharedWith": [
+        "scene.rail"
+      ]
+    },
+    "portableRail": {
+      "feature": "portableRail",
+      "method": "scene.rail",
+      "permissions": [
+        "ui.scene",
+        "instances.read",
+        "instances.select"
+      ],
+      "limit": 1,
+      "widths": [
+        52,
+        264
+      ],
+      "minHeight": 160,
+      "field": "appearance.instanceRail",
+      "default": "Click to expand. Hover a row to show the instance actions.",
+      "guide": "#layout/rail",
+      "actions": [
+        "mods",
+        "instanceSettings",
+        "folder"
+      ],
+      "allowDelete": false
+    },
+    "spriteSheets": {
+      "feature": "spriteSheets",
+      "path": "art/ripples.png",
+      "type": "LuminaMotionLayer",
+      "cell": [
+        192,
+        48
+      ],
+      "guide": "#motion/sprites",
+      "bundle": "example.ripples.lumina.json",
+      "packageId": "example.ripples",
+      "source": "motion-guide.mjs",
+      "export": "rippleMotion",
+      "sheet": [
+        2,
+        2
+      ],
+      "download": "#theme/sprites"
+    },
+    "popover": {
+      "method": "scene.popover",
+      "feature": "scenePopovers",
+      "permissions": [
+        "ui.scene"
+      ],
+      "types": [
+        "LuminaPopoverOptions",
+        "LuminaPopover"
+      ],
+      "trigger": [
+        "hover",
+        "click",
+        "context"
+      ],
+      "placement": [
+        "auto",
+        "top",
+        "bottom",
+        "left",
+        "right",
+        "inline"
+      ],
+      "maxAnchors": 12,
+      "maxChildren": 32,
+      "localCoordinates": true,
+      "nesting": false,
+      "rail": false,
+      "guide": "#layout/popover",
+      "project": "horizon"
+    },
+    "motion": {
+      "path": "sdk/motion.mjs",
+      "declarations": "sdk/motion.d.mts",
+      "dataTypes": "sdk/motion.d.ts",
+      "schema": "sdk/motion.schema.json",
+      "vocabulary": "reference/contract.json",
+      "helpers": [
+        "buildMotion",
+        "validateMotion",
+        "compileMotion"
+      ],
+      "runtime": false,
+      "manifest": "appearance.motion",
+      "requires": "appearance.background",
+      "guide": "#motion",
+      "limits": {
+        "nodes": 128,
+        "layers": 16,
+        "vertices": 8192,
+        "work": 131072,
+        "sprites": 256,
+        "area": 1.25,
+        "coverage": 4
+      },
+      "layerFps": {
+        "min": 1,
+        "max": 60,
+        "default": 24
+      },
+      "userCap": {
+        "options": [
+          0,
+          12,
+          15,
+          24,
+          30,
+          45,
+          60
+        ],
+        "default": 30
+      },
+      "playback": "Wallpapers run at the lower of layer FPS and user cap, further limited by visible work. Pause when unfocused, minimized or hidden. Reclaim long-hidden images. Off or reduced motion shows the still wallpaper only."
+    },
+    "collection": {
+      "feature": "sceneCollections",
+      "guide": "#layout/collection",
+      "permission": "ui.scene",
+      "methods": [
+        "scene.collection",
+        "scene.mergeSelection",
+        "scene.mergeOrder"
+      ],
+      "types": [
+        "LuminaCollectionItem",
+        "LuminaCollectionOptions",
+        "LuminaCollectionData",
+        "LuminaCollectionEvent",
+        "LuminaCollectionChange"
+      ],
+      "events": [
+        "collection",
+        "collection:<id>"
+      ],
+      "changes": [
+        "select",
+        "reorder",
+        "activate",
+        "context"
+      ],
+      "action": false,
+      "limits": {
+        "perScene": 8,
+        "perList": 2048,
+        "totalItems": 4096,
+        "eventBytes": 524288
+      },
+      "behavior": "Render updated selection and order after each commit. Drag one enabled grip to reorder. Merge visible subsets by stable ID to preserve hidden selection and positions."
+    },
+    "libraries": {
+      "guide": "#library",
+      "directory": "lib/",
+      "maxFiles": 32,
+      "entry": "lumina.define",
+      "use": "lumina.use",
+      "commands": [
+        "lumina.register",
+        "lumina.call"
+      ],
+      "scope": "Project local. Reusable in another project by copying the library and its license. Same permissions and limits as main.js.",
+      "mount": {
+        "guide": "#library/mount",
+        "feature": "libraryMount",
+        "method": "lumina.mount",
+        "keys": [
+          1,
+          128
+        ],
+        "when": "Top level only. Initialize in first-request order after all declarations and before event dispatch."
+      },
+      "editor": {
+        "file": "project.d.ts",
+        "interfaces": [
+          "LuminaLibraries",
+          "LuminaCommands"
+        ],
+        "packaged": false
+      }
+    },
+    "change": {
+      "guide": "#lifecycle/observe",
+      "method": "ctx.observe",
+      "feature": "changeEvents",
+      "topics": [
+        "theme",
+        "navigation",
+        "tasks",
+        "settings",
+        "instances",
+        "mods",
+        "extensions",
+        "accounts",
+        "requests",
+        "packs"
+      ],
+      "permissionsByTarget": {
+        "tasks": [
+          "tasks.read"
+        ],
+        "settings": [
+          "settings.read"
+        ],
+        "instances": [
+          "instances.read"
+        ],
+        "mods": [
+          "content.read"
+        ],
+        "extensions": [
+          "extensions.read"
+        ],
+        "accounts": [
+          "accounts.show"
+        ]
+      },
+      "events": [
+        "change",
+        "change:<topic>"
+      ],
+      "action": false,
+      "scope": "Renew on every render of the active page. Coalesced topics carry no data. No idle polling or history replay.",
+      "anyPermissionByTopic": {
+        "packs": [
+          "packs.import",
+          "packs.export"
+        ]
+      }
+    },
+    "content": {
+      "guide": "#launcher/paging",
+      "feature": "contentPages",
+      "methods": [
+        "ctx.content.page",
+        "ctx.mods.page"
+      ],
+      "permission": "content.read",
+      "limits": {
+        "scan": 16384,
+        "list": 1024,
+        "offset": 16384,
+        "limit": 256,
+        "defaultLimit": 64,
+        "query": 80
+      },
+      "truncation": "total counts matches within the scanned portion only.",
+      "metadata": {
+        "feature": "modPageMetadata",
+        "method": "ctx.mods.page",
+        "options": {
+          "metadata": true
+        },
+        "permissions": [
+          "instances.read",
+          "content.read"
+        ],
+        "limit": [
+          1,
+          64
+        ],
+        "defaultLimit": 64,
+        "scanLimit": 16384,
+        "overflow": "too_large",
+        "search": [
+          "filename",
+          "alias",
+          "title",
+          "modId",
+          "authors"
+        ],
+        "network": false,
+        "updates": "Verified local cache only.",
+        "drawIcon": {
+          "method": "scene.art",
+          "permissions": [
+            "catalog.read",
+            "ui.scene"
+          ]
+        }
+      }
+    },
+    "modBatch": {
+      "guide": "#launcher/batch",
+      "feature": "modBatch",
+      "method": "ctx.mods.setEnabled",
+      "permissions": [
+        "content.read",
+        "mods.toggle"
+      ],
+      "action": true,
+      "maxNames": 64,
+      "maxUtf8": 8192,
+      "unique": "ignore case and trailing .disabled"
+    },
+    "downloads": {
+      "guide": "#downloads/start",
+      "features": [
+        "minecraftVersions",
+        "loaderVersions",
+        "gameInstall",
+        "contentInstall",
+        "catalogSources",
+        "catalogPages"
+      ],
+      "versions": {
+        "guide": "#downloads/game",
+        "minecraft": "ctx.versions.minecraft",
+        "channels": [
+          "release",
+          "snapshot",
+          "history",
+          "fools"
+        ],
+        "loaders": "ctx.versions.loaders",
+        "families": [
+          "fabric",
+          "quilt",
+          "forge",
+          "neoforge"
+        ],
+        "permission": "versions.read",
+        "limit": [
+          1,
+          128
+        ],
+        "defaultLimit": 40,
+        "offset": [
+          0,
+          16384
+        ],
+        "query": 80,
+        "stale": "browse only"
+      },
+      "provider": {
+        "guide": "#downloads/catalog",
+        "available": "ctx.catalog.sources",
+        "default": "modrinth",
+        "optional": "curseforge",
+        "permission": "catalog.read",
+        "search": {
+          "query": 96,
+          "limit": [
+            1,
+            20
+          ],
+          "defaultLimit": 10,
+          "offset": [
+            0,
+            10000
+          ],
+          "curseforge": "offset + limit <= 10000",
+          "guide": "#downloads/filters",
+          "feature": "catalogFilters",
+          "gameVersions": [
+            1,
+            12
+          ],
+          "loaders": [
+            1,
+            8
+          ],
+          "semantics": "Match any entry within each group and all groups together. Limit before deduplication. Omit unrestricted keys, never combine singular and plural keys. Only search accepts plural fields."
+        },
+        "files": {
+          "method": "ctx.catalog.versions",
+          "query": 80,
+          "limit": [
+            1,
+            64
+          ],
+          "defaultLimit": 20,
+          "offset": [
+            0,
+            16384
+          ],
+          "next": "Use next until null. File counts can include unavailable items.",
+          "listLimit": 32,
+          "curseforgeKeywordScan": 250
+        },
+        "installed": {
+          "guide": "#downloads/filters",
+          "feature": "installedProjects",
+          "method": "ctx.catalog.installed",
+          "permissions": [
+            "catalog.read",
+            "content.read",
+            "instances.read"
+          ],
+          "items": [
+            1,
+            64
+          ],
+          "input": "Mod search results or {source,id} with canonical project IDs, plus a known instance ID.",
+          "output": "One LuminaInstalledMod or null per input in order, duplicates retained. Prefer enabled then filename. Null means no verified binding.",
+          "network": false
+        },
+        "status": {
+          "method": "ctx.catalog.status",
+          "installed": "Same project or occupied filename.",
+          "exact": "Confirmed file ID or matching content hash.",
+          "installedFileId": "Known same-source binding or null.",
+          "enabled": "Boolean or null if absent."
+        }
+      },
+      "installation": {
+        "guide": "#downloads/files",
+        "action": true,
+        "returns": "void",
+        "permissionsByMethod": {
+          "ctx.install.create": [
+            "versions.read",
+            "game.install"
+          ],
+          "ctx.install.loader": [
+            "versions.read",
+            "game.install",
+            "instances.read"
+          ],
+          "ctx.install.content": [
+            "catalog.read",
+            "content.install",
+            "instances.read"
+          ],
+          "ctx.install.modpack": [
+            "catalog.read",
+            "content.install"
+          ]
+        },
+        "keys": [
+          "source",
+          "projectId",
+          "fileId"
+        ],
+        "contentTypes": [
+          "mod",
+          "resourcepack",
+          "shader"
+        ],
+        "dependencies": "Mods only. Defaults to true.",
+        "modpack": "No destination fields. With packs.import, refresh ctx.packs.preview() after download. Without that grant the launcher handles preview."
+      },
+      "progress": {
+        "guide": "#downloads/tasks",
+        "read": "ctx.tasks.list",
+        "subscription": "tasks",
+        "permission": "tasks.read",
+        "cancel": "ctx.tasks.cancel",
+        "cancelPermission": "tasks.cancel"
+      }
+    },
+    "projectDetails": {
+      "guide": "#details/design",
+      "features": [
+        "catalogDetails",
+        "catalogArtwork",
+        "sceneDocuments",
+        "documentSections"
+      ],
+      "methods": [
+        "ctx.catalog.current",
+        "ctx.catalog.detail",
+        "ctx.catalog.file",
+        "ctx.catalog.changelog",
+        "ctx.catalog.status",
+        "ctx.catalog.openLink"
+      ],
+      "permission": "catalog.read",
+      "statusAdditional": [
+        "instances.read",
+        "content.read"
+      ],
+      "links": {
+        "action": true,
+        "targets": [
+          "project",
+          "wiki",
+          "changelog"
+        ],
+        "fileId": "changelog only",
+        "url": false
+      },
+      "art": {
+        "method": "scene.art",
+        "permissions": [
+          "ui.scene",
+          "catalog.read"
+        ],
+        "maxDistinct": 32,
+        "handle": "Use only returned non-null icon or art handles."
+      },
+      "document": {
+        "method": "scene.document",
+        "permission": "ui.scene",
+        "maxPerScene": 8,
+        "maxUtf8": 32768,
+        "size": [
+          9,
+          48
+        ],
+        "defaultSize": 16,
+        "plainText": true
+      },
+      "sections": {
+        "guide": "#details/sections",
+        "field": "blocks",
+        "type": "LuminaDocumentBlock",
+        "max": 256,
+        "offsets": "UTF-16",
+        "extract": "body.slice(start,end)",
+        "empty": "Render the plain body as a whole.",
+        "heading": [
+          1,
+          6
+        ],
+        "list": [
+          1,
+          8
+        ],
+        "rule": "start === end"
+      }
+    },
+    "gameControl": {
+      "guide": "#local/game",
+      "features": [
+        "gameControl",
+        "worldLaunch"
+      ],
+      "state": "ctx.game.state",
+      "read": "instances.read",
+      "states": {
+        "idle": [
+          "ctx.game.launch",
+          "ctx.game.playWorld"
+        ],
+        "starting": [
+          "ctx.game.cancelStart"
+        ],
+        "running": [
+          "ctx.game.stop"
+        ],
+        "cancelling": []
+      },
+      "control": [
+        "instances.read",
+        "game.control"
+      ],
+      "worlds": {
+        "method": "ctx.game.worlds",
+        "permissions": [
+          "instances.read",
+          "content.read"
+        ],
+        "maxItems": 256,
+        "key": "Current host id only. Do not persist.",
+        "playAdditional": "game.launch",
+        "unsupported": "supported is false",
+        "metadataMissing": "unavailable"
+      },
+      "action": true
+    },
+    "instanceOrder": {
+      "guide": "#local/order",
+      "feature": "instanceOrder",
+      "method": "ctx.instances.move",
+      "permissions": [
+        "instances.read",
+        "instances.reorder"
+      ],
+      "action": true,
+      "anchor": "before is the instance to follow the moved one, null for the end. Stage collection reorders. Commit only on action."
+    },
+    "localMods": {
+      "guide": "#local/sheets",
+      "features": [
+        "localModDetails",
+        "modVersions",
+        "modActions"
+      ],
+      "permissions": [
+        "instances.read",
+        "content.read"
+      ],
+      "filename": "Use exact filename including .jar.disabled. Refresh after changes.",
+      "methods": [
+        "ctx.mods.detail",
+        "ctx.mods.open",
+        "ctx.mods.openVersions",
+        "ctx.mods.current"
+      ],
+      "history": {
+        "method": "ctx.mods.versions",
+        "additionalPermission": "catalog.read",
+        "query": 80,
+        "offset": [
+          0,
+          16384
+        ],
+        "limit": [
+          1,
+          64
+        ],
+        "defaultLimit": 20
+      },
+      "management": {
+        "guide": "#local/controls",
+        "additionalPermission": "mods.manage",
+        "methods": [
+          "ctx.mods.setPinned",
+          "ctx.mods.update",
+          "ctx.mods.installVersion",
+          "ctx.mods.trash",
+          "ctx.mods.restore"
+        ],
+        "updatesAdditional": [
+          "catalog.read",
+          "content.install"
+        ],
+        "pin": "Unpin before updating or switching.",
+        "action": true
+      },
+      "trash": {
+        "guide": "#local/trash",
+        "method": "ctx.mods.trashPage",
+        "restore": "ctx.mods.restore",
+        "name": "Use the current trash filename. Collisions may add suffixes. Restoration never overwrites an installed mod."
+      },
+      "identification": {
+        "guide": "#local/identify",
+        "feature": "modIdentification",
+        "method": "ctx.mods.identify",
+        "permissions": [
+          "instances.read",
+          "content.read",
+          "catalog.read",
+          "mods.identify"
+        ],
+        "action": true,
+        "filename": "One exact name from the selected instance.",
+        "source": "modrinth",
+        "optionalSource": "curseforge when authorized",
+        "observe": [
+          "mods",
+          "requests"
+        ],
+        "result": "ctx.mods.detail(name).project",
+        "private": "Host sends provider-specific fingerprint metadata only. No file bytes, hashes or keys returned to script."
+      },
+      "reveal": {
+        "feature": "modFileLocation",
+        "guide": "#launcher/target",
+        "method": "ctx.mods.reveal",
+        "scoped": "scope.mods.reveal",
+        "permissions": [
+          "instances.openFolder",
+          "instances.read",
+          "content.read"
+        ],
+        "action": true,
+        "operation": "localMod",
+        "input": "Exact installed filename including .disabled. Returns no path."
+      }
+    },
+    "accountSlots": {
+      "guide": "#profiles/accounts",
+      "feature": "accountSlots",
+      "read": "accounts.show",
+      "observe": "accounts",
+      "methods": [
+        "ctx.accounts.list",
+        "ctx.accounts.current"
+      ],
+      "slot": [
+        "id",
+        "current",
+        "reauth"
+      ],
+      "scope": "Use transient slot IDs only in this session. Do not store or log them.",
+      "display": {
+        "method": "scene.accountSlot",
+        "additionalPermission": "ui.scene",
+        "modes": [
+          "name",
+          "avatar",
+          "full"
+        ],
+        "interactive": false,
+        "privateData": false
+      },
+      "currentMenu": {
+        "method": "scene.account",
+        "permissions": [
+          "ui.scene"
+        ]
+      },
+      "actions": {
+        "switch": "ctx.accounts.select",
+        "additionalSwitchPermission": "accounts.select",
+        "disableFor": [
+          "current",
+          "reauth"
+        ],
+        "add": "ctx.accounts.add",
+        "wardrobe": "ctx.accounts.wardrobe",
+        "action": true
+      }
+    },
+    "instanceProfiles": {
+      "guide": "#profiles/instance",
+      "feature": "instanceProfiles",
+      "read": [
+        "instances.read",
+        "instances.details"
+      ],
+      "profile": "ctx.instances.profile",
+      "observe": "instances",
+      "iconKeys": {
+        "method": "ctx.instances.icons",
+        "permissions": [
+          "instances.read"
+        ]
+      },
+      "draw": {
+        "method": "scene.minecraftIcon",
+        "permissions": [
+          "ui.scene"
+        ]
+      },
+      "writes": {
+        "methods": [
+          "ctx.instances.configure",
+          "ctx.instances.duplicate"
+        ],
+        "additionalPermission": "instances.write",
+        "type": "LuminaInstancePatch",
+        "action": true,
+        "partial": true,
+        "nonEmpty": true,
+        "allowNull": false,
+        "copyOnlyWhenIdle": true,
+        "copy": "New isolated instance and play history. No automatic selection or copied sign-in secrets, external paths or custom JVM arguments."
+      },
+      "constraints": {
+        "name": [
+          1,
+          64
+        ],
+        "notes": 1024,
+        "homeMessage": 128,
+        "memoryMiB": [
+          512,
+          32768,
+          256
+        ],
+        "order": "minMemoryMb <= maxMemoryMb",
+        "windowWidth": [
+          320,
+          16384
+        ],
+        "windowHeight": [
+          240,
+          16384
+        ]
+      }
+    },
+    "installation": {
+      "guide": "#install/enable",
+      "grant": "At first installation. Ask again only for wider privileges, new permissions, network origins or servers.",
+      "update": "#install/updates",
+      "scope": "Retain existing target choices for supported pages, shortcuts, native layout and appearance across updates.",
+      "gesture": "Granted operations run directly on one genuine user action following host checks. No per-use prompt. No hidden, startup or timer actions.",
+      "ui": {
+        "all": "Install and apply",
+        "enableOnly": "Install and enable only",
+        "partial": "Apply one page, one shortcut, one native layout target or the style independently. Unassigned behavior stays unchanged."
+      }
+    },
+    "requestResults": {
+      "guide": "#profiles/results",
+      "feature": "requestResults",
+      "method": "ctx.requests.last",
+      "permission": null,
+      "observe": "requests",
+      "initial": null,
+      "scope": "Latest eligible action in this page session. Re-read on change and compare sequence. Child sheet back restores a matching draft.",
+      "action": false,
+      "operations": [
+        "launch",
+        "join",
+        "copy",
+        "setting",
+        "cancel",
+        "mod",
+        "install",
+        "gameplay",
+        "localMod",
+        "configure",
+        "duplicate",
+        "selectAccount",
+        "official",
+        "system",
+        "packPick",
+        "packImport",
+        "packDiscard",
+        "packExport",
+        "packCancelExport"
+      ],
+      "statuses": [
+        "accepted",
+        "failed"
+      ],
+      "completion": false,
+      "progress": "ctx.tasks.list",
+      "type": "LuminaRequestResult",
+      "accepted": "The host checked and accepted the request. Track the task independently.",
+      "failed": "Read code and refresh the target."
+    },
+    "settings": {
+      "guide": "#system/patch",
+      "features": [
+        "settingsPatch",
+        "javaRuntimes",
+        "networkDiagnostics",
+        "memoryPlanning"
+      ],
+      "read": "ctx.settings.get",
+      "observe": [
+        "settings",
+        "requests"
+      ],
+      "readPermission": "settings.read",
+      "write": {
+        "permission": "settings.write",
+        "action": true,
+        "oneKey": "ctx.settings.set",
+        "patch": "ctx.settings.patch",
+        "type": "LuminaSettingsPatch",
+        "atomic": true,
+        "empty": false,
+        "allowNull": false,
+        "nestedPatch": false
+      },
+      "readOnly": [
+        "java",
+        "network",
+        "proxyMode",
+        "curseforgeAvailable"
+      ],
+      "dataFolder": {
+        "method": "ctx.settings.openDataFolder",
+        "permission": "data.openFolder",
+        "action": true
+      },
+      "resetWindow": {
+        "method": "ctx.window.resetSize",
+        "permission": "settings.write",
+        "action": true
+      },
+      "java": {
+        "guide": "#system/java",
+        "read": [
+          "ctx.java.list",
+          "ctx.java.choices"
+        ],
+        "readPermission": "settings.read",
+        "actions": [
+          "ctx.java.scan",
+          "ctx.java.install",
+          "ctx.java.cancel",
+          "ctx.java.import"
+        ],
+        "permissions": [
+          "settings.read",
+          "java.manage"
+        ],
+        "major": [
+          8,
+          11,
+          16,
+          17,
+          21,
+          25
+        ],
+        "vendor": "Use a returned, uninstalled choice for this major.",
+        "cancel": "Java download only.",
+        "id": "Process lifetime, no path access.",
+        "status": "ctx.settings.get().java"
+      },
+      "network": {
+        "guide": "#system/network",
+        "actions": [
+          "ctx.network.check",
+          "ctx.network.probeRoutes",
+          "ctx.network.saveReport"
+        ],
+        "permissions": [
+          "settings.read",
+          "settings.write"
+        ],
+        "status": "ctx.settings.get().network",
+        "probeRequires": "downloadStrategy === \"auto\"",
+        "exportRequires": "network.reportReady",
+        "scope": "Built-in diagnostics. No report text or proxy credentials returned. Use ctx.net for your own service."
+      },
+      "memory": {
+        "guide": "#system/memory",
+        "read": "ctx.instances.memory",
+        "permissions": [
+          "instances.read",
+          "instances.details"
+        ],
+        "write": "instances.write",
+        "mode": "ctx.instances.setMemoryMode",
+        "inherit": "Remove local override.",
+        "auto": "Force automatic sizing in this instance.",
+        "fixed": "ctx.instances.configure({ maxMemoryMb })",
+        "global": "ctx.settings.setMaxMemoryMb(0) selects automatic sizing.",
+        "runtime": "ctx.instances.setJava",
+        "additionalPermission": "settings.read",
+        "automaticRuntime": null
+      },
+      "isolation": "defaultIsolation and isolated save a preference. Existing directories are not migrated or merged.",
+      "verboseLogs": "Native verbose logging preference only. Does not suppress all notifications."
+    },
+    "officialActions": {
+      "guide": "#launcher/original",
+      "feature": "officialActions",
+      "method": "ctx.extensions.open",
+      "permission": "extensions.read",
+      "action": true,
+      "ids": [
+        "blueprints",
+        "wardrobe",
+        "terrain"
+      ],
+      "followsSelectedPage": true,
+      "missing": "unavailable",
+      "redirect": false
+    },
+    "scope": {
+      "feature": "targetInstances",
+      "guide": "#launcher/target",
+      "resolve": "ctx.instances.at",
+      "type": "LuminaInstanceScope",
+      "permission": "instances.read",
+      "identity": "Bind the stable ID from ctx.instances.list(). Save IDs, resolve again on each render. Unknown ID yields no_instance.",
+      "info": "scope.info",
+      "selectingAction": {
+        "method": "scope.open",
+        "additionalPermission": "instances.select",
+        "sections": [
+          "overview",
+          "instanceSettings",
+          "mods",
+          "modSearch",
+          "export",
+          "changeLoader"
+        ],
+        "receipt": false
+      },
+      "unchangedSelection": [
+        "profile",
+        "memory",
+        "configure",
+        "duplicate",
+        "setJava",
+        "setMemoryMode",
+        "openFolder"
+      ],
+      "folders": [
+        "root",
+        "screenshots",
+        "shaderpacks",
+        "resourcepacks",
+        "mods",
+        "config",
+        "saves",
+        "logs"
+      ],
+      "game": [
+        "state",
+        "worlds",
+        "playWorld",
+        "cancelStart",
+        "stop",
+        "launch",
+        "join"
+      ],
+      "content": [
+        "list",
+        "page"
+      ],
+      "mods": [
+        "list",
+        "page",
+        "detail",
+        "versions",
+        "setEnabled",
+        "setPinned",
+        "trash",
+        "trashPage",
+        "restore",
+        "identify",
+        "installVersion",
+        "update",
+        "reveal"
+      ],
+      "rules": "Use the parameters and grants of the original ctx method plus instances.read. Only scope.open changes selection. One effect per player action. World IDs and filenames must belong to this instance.",
+      "packs": [
+        "entries",
+        "select",
+        "undo",
+        "reset",
+        "export",
+        "cancelExport"
+      ]
+    },
+    "taskMetrics": {
+      "guide": "#launcher/tasks",
+      "feature": "taskMetrics",
+      "permission": "tasks.read",
+      "observe": "tasks",
+      "list": "ctx.tasks.list",
+      "summary": "ctx.tasks.summary",
+      "progress": "fraction is 0–1 or null. Use downloaded text if unknown.",
+      "unit": [
+        "bytes",
+        "items",
+        null
+      ],
+      "fields": [
+        "done",
+        "total",
+        "speedBps",
+        "fraction",
+        "unit",
+        "downloaded"
+      ],
+      "aggregate": "total counts all visible tasks. active equals running. Sum downloadedBytes, totalBytes and speedBps over active byte tasks only. totalBytes is null when there are none or a total is unknown."
+    },
+    "packs": {
+      "feature": "packWorkflows",
+      "observe": "packs",
+      "permissionAny": [
+        "packs.import",
+        "packs.export"
+      ],
+      "import": {
+        "guide": "#packs/import",
+        "permission": "packs.import",
+        "actions": [
+          "ctx.packs.pick",
+          "ctx.packs.import",
+          "ctx.packs.discard"
+        ],
+        "read": "ctx.packs.preview",
+        "drop": "With packs.import and the importModpack route selected, a desktop drop prepares a preview. Observe packs. No automatic install or access to file paths. A second drop preserves pending work.",
+        "picker": [
+          ".mrpack",
+          ".zip"
+        ],
+        "formats": [
+          "mrpack",
+          "curseforge",
+          "multimc"
+        ],
+        "download": "ctx.install.modpack",
+        "downloadPermissions": [
+          "catalog.read",
+          "content.install"
+        ],
+        "fields": {
+          "name": "Optional trimmed single line of 1–64 characters without control or bidi control characters.",
+          "pinMods": true
+        },
+        "guard": "Check the same ready pack.id shown to the player. Only ready supplies pack. Cancelling preserves original files and existing instances.",
+        "states": [
+          "idle",
+          "picking",
+          "downloading",
+          "ready",
+          "importing",
+          "completed",
+          "cancelled",
+          "failed"
+        ]
+      },
+      "export": {
+        "guide": "#packs/export",
+        "permissions": [
+          "instances.read",
+          "packs.export"
+        ],
+        "actions": [
+          "ctx.packs.export",
+          "ctx.packs.cancelExport"
+        ],
+        "read": "ctx.packs.entries",
+        "temporaryEdits": [
+          "ctx.packs.select",
+          "ctx.packs.undo",
+          "ctx.packs.reset"
+        ],
+        "scoped": "ctx.instances.at(id).packs",
+        "formats": [
+          "modrinth",
+          "curseforge",
+          "prism",
+          "files"
+        ],
+        "folder": "Omit or pass null for root. Otherwise pass a directory ID from this instance.",
+        "offset": [
+          0,
+          65535
+        ],
+        "limit": [
+          1,
+          128
+        ],
+        "defaultLimit": 64,
+        "selection": "1–256 distinct item IDs in order. Parent selection replaces all descendants. Render mixed ahead of checked. Undo one edit or reset.",
+        "states": [
+          "idle",
+          "saving",
+          "completed",
+          "cancelled",
+          "failed"
+        ],
+        "report": [
+          "files",
+          "references",
+          "bundledMods",
+          "skipped"
+        ]
+      },
+      "lifetime": "Drop handles on page exit or replacement. The host owns all picker and save paths, file contents and provider identifiers used for matching. No files.export permission needed."
+    },
+    "scroll": {
+      "feature": "sceneScroll",
+      "guide": "#layout/scroll",
+      "eventGuide": "#layout/settled",
+      "methods": [
+        "scene.scroll"
+      ],
+      "permission": "ui.scene",
+      "types": [
+        "LuminaScroll",
+        "LuminaScrollOptions",
+        "LuminaScrollEvent"
+      ],
+      "events": [
+        "scroll",
+        "scroll:<id>"
+      ],
+      "action": false,
+      "limits": {
+        "perScene": 8,
+        "children": [
+          1,
+          128
+        ],
+        "sceneLayers": 192,
+        "minViewport": [
+          24,
+          20
+        ],
+        "maxContent": [
+          8192,
+          16384
+        ],
+        "rootOrigin": {
+          "x": [
+            -1920,
+            1920
+          ],
+          "y": [
+            -1200,
+            1200
+          ]
+        }
+      },
+      "forbiddenChildren": [
+        "scroll",
+        "popover",
+        "rail"
+      ],
+      "defaults": {
+        "contentWidth": "viewport.width",
+        "startX": 0,
+        "startY": 0,
+        "notify": false,
+        "alt": ""
+      },
+      "notify": {
+        "settleMs": 150,
+        "units": "scene",
+        "payload": [
+          "id",
+          "x",
+          "y",
+          "maxX",
+          "maxY"
+        ],
+        "userOnly": true,
+        "guaranteed": false
+      },
+      "behavior": "Keep children contiguous at nonnegative local positions inside the content. A stable region ID retains offsets on redraw. Each changed start value repositions that axis. Shift + wheel scrolls horizontally."
+    }
+  },
+  "features": {
+    "read": "ctx.app.features",
+    "names": [
+      "nativeAppearance",
+      "sceneBackdrop",
+      "hostImages",
+      "instanceDetails",
+      "nativeActions",
+      "pageOverrides",
+      "wallpaperMotion",
+      "gamePreferences",
+      "modToggle",
+      "nativeShortcuts",
+      "instanceRail",
+      "sceneGestures",
+      "nativeViews",
+      "officialExtensions",
+      "modMetadata",
+      "nativeParts",
+      "spriteSheets",
+      "portableRail",
+      "pageProviders",
+      "scenePopovers",
+      "motionGraph",
+      "independentBindings",
+      "sceneCollections",
+      "customWindow",
+      "navigationItems",
+      "changeEvents",
+      "contentPages",
+      "modBatch",
+      "libraryMount",
+      "extensionEntries",
+      "sceneWallpaper",
+      "minecraftVersions",
+      "loaderVersions",
+      "gameInstall",
+      "contentInstall",
+      "catalogSources",
+      "catalogPages",
+      "pageSheets",
+      "catalogDetails",
+      "catalogArtwork",
+      "sceneDocuments",
+      "gameControl",
+      "worldLaunch",
+      "instanceOrder",
+      "localModDetails",
+      "modVersions",
+      "modActions",
+      "accountSlots",
+      "instanceProfiles",
+      "requestResults",
+      "documentSections",
+      "modIdentification",
+      "officialActions",
+      "settingsPatch",
+      "javaRuntimes",
+      "networkDiagnostics",
+      "memoryPlanning",
+      "catalogFilters",
+      "installedProjects",
+      "modPageMetadata",
+      "targetInstances",
+      "taskMetrics",
+      "modFileLocation",
+      "packWorkflows",
+      "nativeLayout",
+      "sceneScroll"
+    ],
+    "permissions": "ctx.has(permission)"
+  },
+  "contract": "reference/contract.json",
+  "schemaMotion": "sdk/motion.schema.json",
+  "assets": {
+    "count": 32,
+    "characters": 2097152,
+    "pixels": 4194304,
+    "width": 1920,
+    "height": 1200,
+    "wallpaperBytes": 4194304,
+    "wallpaperPixels": 8388608,
+    "packageBytes": 524288,
+    "mainBytes": 262144,
+    "stylesBytes": 98304
+  },
+  "serviceLimits": {
+    "modrinth": {
+      "packagePerMinute": 12,
+      "totalPerMinute": 30,
+      "sharedBy": [
+        "catalog network calls",
+        "ctx.catalog.open",
+        "ctx.net to api.modrinth.com"
+      ],
+      "retryAfterSeconds": {
+        "min": 1,
+        "max": 300,
+        "default": 60
+      },
+      "cache": "Hits and merged waits count toward the event call budget only."
+    },
+    "guide": "#budgets/quotas",
+    "perEvent": 12,
+    "rawPerEvent": {
+      "count": 4,
+      "methods": [
+        "ctx.net.get",
+        "ctx.net.post",
+        "ctx.servers.status"
+      ]
+    },
+    "providers": {
+      "separate": [
+        "Minecraft",
+        "Fabric",
+        "Quilt",
+        "Forge",
+        "NeoForge",
+        "Modrinth",
+        "CurseForge"
+      ],
+      "packagePerMinute": 12,
+      "totalPerMinute": 30,
+      "retryAfterSeconds": {
+        "min": 1,
+        "max": 300,
+        "default": 60
+      },
+      "cache": "Hits and coalesced waits count only toward the event budget."
     }
   }
 }

@@ -9,6 +9,7 @@
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./preview.css">
   <link rel="stylesheet" href="./native.css">
+  <link rel="stylesheet" href="./appearance-preview.css">
   <script src="./simulator.js" defer></script>
   <script type="module" src="./preview.mjs"></script>
 </head>
@@ -18,20 +19,38 @@
       <strong>Lumina</strong><span id="mode"></span></div>
     <strong id="appName"></strong>
     <nav>
+      <select id="previewKind" hidden><option value="extension"></option><option value="appearance"></option></select>
+      <select id="pageRoute" hidden></select>
+      <input id="localPng" type="file" accept="image/png,.png" hidden>
+      <button id="selectPng" hidden></button>
+      <button id="resetPng" hidden></button>
       <select id="language" aria-label="Language">
         <option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option>
       </select>
       <select id="theme" aria-label="Theme"><option value="light"></option><option value="dark"></option><option value="oled">OLED</option></select>
-      <select id="viewport" aria-label="Viewport"><option value="fit"></option><option value="desktop">1080 × 680</option><option value="small">820 × 480</option><option value="phone">360 × 640</option></select>
+      <select id="viewport" aria-label="Window size">
+        <option value="fit"></option>
+        <option value="small">820 × 480</option>
+        <option value="default" selected>900 × 560</option>
+        <option value="desktop">1080 × 680</option>
+        <option value="large">1400 × 900</option>
+      </select>
       <button id="refresh"></button><button id="restart"></button>
       <button id="expand" aria-pressed="false" aria-controls="playground"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
     </nav>
   </header>
   <main id="playground">
-    <div id="viewportShell">
-      <div id="native" hidden></div>
-      <iframe id="surface" title="Lumina" sandbox="allow-scripts" hidden></iframe>
-      <div id="diagnostic" role="alert" hidden></div>
+    <div id="viewportArea">
+      <div id="viewportShell">
+        <div id="shellBar" hidden>
+          <strong>Lumina</strong><span id="shellOwner"></span>
+          <span id="shellInfo"></span><span aria-hidden="true">—　 ×</span>
+        </div>
+        <div id="appearance" hidden></div>
+        <div id="native" hidden></div>
+        <iframe id="surface" title="Lumina" sandbox="allow-scripts" hidden></iframe>
+        <div id="diagnostic" role="alert" hidden></div>
+      </div>
     </div>
   </main>
   <footer class="tools">
@@ -42,13 +61,26 @@
   </footer>
   <section id="events" hidden>
     <header><strong id="logTitle"></strong><button id="closeLog"></button></header>
+    <section id="jobPanel" hidden aria-labelledby="jobTitle">
+      <strong id="jobTitle"></strong>
+      <div id="jobList"></div>
+    </section>
+    <section id="watchPanel" hidden aria-labelledby="watchLabel">
+      <strong id="watchLabel"></strong>
+      <div id="watchTopics"></div>
+      <small id="watchHelp"></small>
+    </section>
+    <section id="clipboardPanel" hidden>
+      <label id="clipboardTitle" for="clipboardText"></label>
+      <textarea id="clipboardText" dir="auto" readonly spellcheck="false"></textarea>
+    </section>
     <ol id="log"></ol>
   </section>
-  <dialog id="copyPanel" aria-labelledby="copyTitle" aria-describedby="copyHelp">
-    <strong id="copyTitle"></strong>
-    <textarea id="copyText" aria-labelledby="copyTitle" dir="auto" readonly spellcheck="false"></textarea>
-    <div id="copyHelp" role="status"></div>
-    <div class="copy-actions"><button id="closeCopy" autofocus></button><button id="saveText" hidden></button><button id="confirmCopy"></button></div>
+  <dialog id="exportPanel" aria-labelledby="exportTitle" aria-describedby="exportHelp">
+    <strong id="exportTitle"></strong>
+    <textarea id="exportText" aria-labelledby="exportTitle" dir="auto" readonly spellcheck="false"></textarea>
+    <div id="exportHelp" role="status"></div>
+    <div class="export-actions"><button id="closeExport" autofocus></button><button id="saveText"></button></div>
   </dialog>
 </body>
 </html>

@@ -45,9 +45,9 @@
       "ctx.net.post"
     ],
     "result": [
-      "创建客户端时不会联网或验证会话。每次社交调用最多发送一次 POST，与其他请求共用每次事件 4 次的额度。",
-      "建立用戶端時不會連網或驗證工作階段。每次社交呼叫最多送出一次 POST，與其他請求共用每次事件 4 次的額度。",
-      "Creating the client leaves the session unchecked and makes no network request. Each social method uses at most one POST from the shared limit of four requests per event."
+      "创建客户端不会联网。每次社交调用至多发送一次 POST，计入 4 次原始请求及 12 次总请求额度。",
+      "建立用戶端不會連線。每次社交呼叫最多送出一次 POST，計入 4 次原始要求及 12 次總要求額度。",
+      "Creating the client is offline. Each social call uses at most one POST, counting toward both the four raw requests and 12 overall calls per event."
     ]
   },
   {
@@ -505,9 +505,9 @@
     "permission": "network",
     "gesture": false,
     "description": [
-      "连接后用好友 ID 和服务允许的游戏服务器地址发送联机邀请。好友点击加入后，拥有 game.join 权限的扩展才能对清单中的地址调用 ctx.game.join，启动器还会请好友确认。",
-      "連線後用好友 ID 和服務允許的遊戲伺服器位址傳送連線邀請。好友按下加入後，具有 game.join 權限的擴充套件才能對資訊清單中的位址呼叫 ctx.game.join，啟動器還會請好友確認。",
-      "Invite a friend in the current session to a server allowed by the service. Joining requires a separate user action, game.join permission, a call to ctx.game.join with a listed address and confirmation in Lumina."
+      "连接后用好友 ID 和服务允许的地址发送联机邀请。接收方点击加入后，扩展用 game.join 将匹配清单的地址交给 ctx.game.join。",
+      "連線後用好友 ID 及服務允許的位址傳送連線邀請。接收方點選加入後，擴充功能用 game.join 將符合資訊清單的位址交給 ctx.game.join。",
+      "Send a game invitation with a friend ID and a server address allowed by the service. When the recipient clicks Join, an extension with game.join can call ctx.game.join for a declared address."
     ],
     "example": "await social.invite(\"pip\", \"play.example.com\")",
     "params": [

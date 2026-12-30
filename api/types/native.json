@@ -289,13 +289,504 @@
     ]
   },
   {
+    "name": "LuminaGestureTrigger",
+    "description": [
+      "手势区域的触发方式。单击和双击只能选一个。",
+      "手勢區域的觸發方式。點選和按兩下只能選一種。",
+      "Gesture zone trigger. Choose either click or double for the same zone."
+    ],
+    "syntax": "type LuminaGestureTrigger = \"click\" | \"double\" | \"context\" | \"wheel\" | \"drag\" | \"key\"",
+    "example": "\"drag\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaGesture",
+    "description": [
+      "手势区域发出的事件。可以更新视图和状态，不能执行需要 action 的命令。",
+      "手勢區域送出的事件。可更新檢視與狀態，不能執行需要 action 的指令。",
+      "Event from a gesture zone. Update the view and state without action privileges."
+    ],
+    "syntax": "interface LuminaGesture {\n  type: \"gesture\"\n  id: string\n  trigger: LuminaGestureTrigger\n  x: number\n  y: number\n  dx: number\n  dy: number\n  key: \"\" | \"Enter\" | \"Space\" | \"ArrowLeft\" | \"ArrowRight\" | \"ArrowUp\" | \"ArrowDown\"\n  value?: undefined\n}",
+    "example": "{ type: \"gesture\", id: \"map\", trigger: \"drag\", x: 0.72, y: 0.43, dx: 0.18, dy: -0.11, key: \"\" }",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"gesture\"",
+        "optional": false,
+        "description": [
+          "固定为 gesture。",
+          "固定為 gesture。",
+          "Always gesture."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "发出事件的手势区域 ID。",
+          "發出事件的手勢區域 ID。",
+          "ID of the emitting gesture zone."
+        ]
+      },
+      {
+        "name": "trigger",
+        "type": "LuminaGestureTrigger",
+        "optional": false,
+        "description": [
+          "当前区域已声明的一种手势。",
+          "目前區域已宣告的一種手勢。",
+          "One of the zone’s declared triggers."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "相对左侧的水平位置 0–1，键盘触发时为 0.5。",
+          "相對左側的水平位置 0–1，鍵盤觸發時為 0.5。",
+          "Horizontal fraction from the left, 0–1. Keyboard actions use 0.5."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "相对顶部的垂直位置 0–1，键盘触发时为 0.5。",
+          "相對頂部的垂直位置 0–1，鍵盤觸發時為 0.5。",
+          "Vertical fraction from the top, 0–1. Keyboard actions use 0.5."
+        ]
+      },
+      {
+        "name": "dx",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "横向拖动比例 −1 到 1，向右为正。滚轮为 −1、0 或 1，其他为 0。",
+          "水平拖曳比例 −1 到 1，向右為正。滾輪為 −1、0 或 1，其他為 0。",
+          "Drag fraction from −1 to 1, positive right. Wheel −1, 0 or 1. Otherwise 0."
+        ]
+      },
+      {
+        "name": "dy",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "纵向拖动比例 −1 到 1，向下为正。滚轮为 −1、0 或 1，其他为 0。",
+          "垂直拖曳比例 −1 到 1，向下為正。滾輪為 −1、0 或 1，其他為 0。",
+          "Drag fraction from −1 to 1, positive down. Wheel −1, 0 or 1. Otherwise 0."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "\"\" | \"Enter\" | \"Space\" | \"ArrowLeft\" | \"ArrowRight\" | \"ArrowUp\" | \"ArrowDown\"",
+        "optional": false,
+        "description": [
+          "仅聚焦时接收回车、空格和方向键。其他手势为空串。",
+          "僅聚焦時接收 Enter、空白鍵和方向鍵。其他手勢為空字串。",
+          "Enter, Space or arrows while focused. Empty for other triggers."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "手势事件没有控件值。",
+          "手勢事件沒有控制項值。",
+          "Gesture events have no control value."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPartTarget",
+    "description": [
+      "原生控件的身份，决定原生操作和快捷入口。",
+      "原生控制項的身分，決定原生操作和快捷入口。",
+      "The role that determines a native control’s actions and shortcuts."
+    ],
+    "syntax": "type LuminaPartTarget = keyof LuminaBindings | \"camera\"",
+    "example": "\"account\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPartContent",
+    "description": [
+      "自动布局、仅图标、仅文字或自绘内容。自绘时需要说明文字 alt。",
+      "自動配置、僅圖示、僅文字或自行繪製內容。自繪時需要說明文字 alt。",
+      "Automatic layout, icon, label or custom artwork. Custom content requires alt text."
+    ],
+    "syntax": "type LuminaPartContent = \"auto\" | \"icon\" | \"label\" | \"custom\"",
+    "example": "\"icon\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPartOptions",
+    "description": [
+      "scene.account 和 scene.part 的外观选项。仅 instance 目标另需传入 instanceId。",
+      "scene.account 與 scene.part 的外觀選項。只有 instance 目標另需傳入 instanceId。",
+      "Visual options for scene.account and scene.part. Only the instance target also takes a required instanceId."
+    ],
+    "syntax": "interface LuminaPartOptions {\n  content?: LuminaPartContent\n  alt?: string\n  enabled?: boolean\n  color?: string\n  size?: number\n  weight?: number\n  radius?: number\n  border?: number\n  stroke?: string\n  fill?: string\n  backdrop?: LuminaMaterialStyle\n  frames?: readonly LuminaFrame[]\n}",
+    "example": "{ content: \"icon\", alt: \"Account menu\", radius: 24, fill: \"#0F31472C\", backdrop: { kind: \"liquid\", range: 6 } }",
+    "fields": [
+      {
+        "name": "content",
+        "type": "LuminaPartContent",
+        "optional": true,
+        "description": [
+          "默认 auto。选 custom 时另画清晰可见的控件。",
+          "預設 auto。選 custom 時另畫清楚可見的控制項。",
+          "Defaults to auto. Draw the visible control separately for custom content."
+        ]
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "可访问名称，单行，最多 200 字符。自绘时必填且非空。",
+          "無障礙名稱，單行，最多 200 字元。自繪時必填且不可空白。",
+          "Single-line accessible name up to 200 characters. Required and nonblank for custom content."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "默认 true。设为 false 仅展示，不响应操作。",
+          "預設 true。設為 false 僅顯示，不回應操作。",
+          "Enabled by default. Set false for display only."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "文字颜色，使用 #RRGGBB 或 #RRGGBBAA。",
+          "文字色彩，使用 #RRGGBB 或 #RRGGBBAA。",
+          "Text color in #RRGGBB or #RRGGBBAA."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字号，8–128 个逻辑像素。",
+          "字型大小，8–128 個邏輯像素。",
+          "Font size in logical pixels, 8–128."
+        ]
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字重，整数 100–900。",
+          "字重，整數 100–900。",
+          "Integer font weight from 100 to 900."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "控件圆角 0–600 个逻辑像素。",
+          "控制項圓角 0–600 個邏輯像素。",
+          "Corner radius in logical pixels, 0–600."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "边框宽度 0–12 个逻辑像素。",
+          "邊框寬度 0–12 個邏輯像素。",
+          "Border width in logical pixels, 0–12."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "边框颜色，需要正的 border 宽度。",
+          "邊框色彩，需要正的 border 寬度。",
+          "Border color. Set a positive border width to show it."
+        ]
+      },
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "背景叠色。低透明度会遮挡下方材质。",
+          "背景疊色。不透明的填色會遮住下方材質。",
+          "Background fill. Opaque fills conceal the underlying material."
+        ]
+      },
+      {
+        "name": "backdrop",
+        "type": "LuminaMaterialStyle",
+        "optional": true,
+        "description": [
+          "原生材质，计入每页 24 层限制。",
+          "原生材質，計入每頁 24 層限制。",
+          "Host material within the shared 24-layer limit."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "readonly LuminaFrame[]",
+        "optional": true,
+        "description": [
+          "最多 64 个关键帧。原生控件不能旋转。",
+          "最多 64 個關鍵幀。原生控制項不可旋轉。",
+          "Up to 64 keyframes. Native controls may not rotate."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPopover",
+    "description": [
+      "宿主收到的面板大小、展开方向与时机。",
+      "啟動器收到的面板大小、展開方向與時機。",
+      "Resolved size, placement and timing for a host panel."
+    ],
+    "syntax": "interface LuminaPopover {\n  width: number\n  height: number\n  trigger: \"hover\" | \"click\" | \"context\"\n  placement: \"auto\" | \"top\" | \"bottom\" | \"left\" | \"right\" | \"inline\"\n  gap: number\n  openDelay: number\n  closeDelay: number\n}",
+    "example": "{\"width\":192,\"height\":64,\"trigger\":\"hover\",\"placement\":\"right\",\"gap\":6,\"openDelay\":160,\"closeDelay\":240}",
+    "fields": [
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "面板宽度 24–1024，不超过场景宽度。",
+          "面板寬度 24–1024，不超過場景寬度。",
+          "Panel width 24–1024, no wider than the scene."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "面板高度 20–800，不超过场景高度。",
+          "面板高度 20–800，不超過場景高度。",
+          "Panel height 20–800, no taller than the scene."
+        ]
+      },
+      {
+        "name": "trigger",
+        "type": "\"hover\" | \"click\" | \"context\"",
+        "optional": false,
+        "description": [
+          "默认 hover 悬停，click 点击切换，context 右键松开。",
+          "預設 hover 停留，click 點選切換，context 放開右鍵。",
+          "hover by default. click toggles the panel. context opens on right-button release."
+        ]
+      },
+      {
+        "name": "placement",
+        "type": "\"auto\" | \"top\" | \"bottom\" | \"left\" | \"right\" | \"inline\"",
+        "optional": false,
+        "description": [
+          "auto 优先下方。也可指定方向。inline 会推开同列下方内容，空间不足时改用浮层。",
+          "auto 優先下方。也可指定方向。inline 會推開同欄下方內容，空間不足時改用浮層。",
+          "auto prefers the bottom. Specify a side or use inline to shift the column below. Falls back to a floating panel if space runs out."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "触发区与面板间距 0–24，默认 6。",
+          "觸發區與面板間距 0–24，預設 6。",
+          "Space between anchor and panel, 0–24. Defaults to 6."
+        ]
+      },
+      {
+        "name": "openDelay",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "悬停开启延迟，整数 0–1500 毫秒，默认 160。",
+          "停留開啟延遲，整數 0–1500 毫秒，預設 160。",
+          "Hover open delay in whole milliseconds, 0–1500. Default 160."
+        ]
+      },
+      {
+        "name": "closeDelay",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "悬停移开后收起延迟，整数 0–2000 毫秒，默认 240。",
+          "移開游標後收合延遲，整數 0–2000 毫秒，預設 240。",
+          "Hover close delay in whole milliseconds, 0–2000. Default 240."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPopoverOptions",
+    "description": [
+      "传给 scene.popover。面板尺寸和内容写在这里，触发区的位置尺寸用方法参数。",
+      "傳入 scene.popover。面板尺寸和內容填在這裡，觸發區的位置尺寸以方法參數指定。",
+      "Options for scene.popover. Set panel size and content here. Use method arguments for the anchor rectangle."
+    ],
+    "syntax": "interface LuminaPopoverOptions {\n  alt: string\n  width: number\n  height: number\n  layers: LuminaLayers\n  trigger?: \"hover\" | \"click\" | \"context\"\n  placement?: \"auto\" | \"top\" | \"bottom\" | \"left\" | \"right\" | \"inline\"\n  gap?: number\n  openDelay?: number\n  closeDelay?: number\n  fill?: string\n  stroke?: string\n  border?: number\n  radius?: number\n}",
+    "example": "{alt:\"Tasks\",width:192,height:64,placement:\"right\",layers:[scene.button(\"jobs\",\"Tasks\",12,10,168,44)]}",
+    "fields": [
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "触发区无障碍名称，1–200 个字符，不可空白。",
+          "觸發區無障礙名稱，1–200 個字元，不可空白。",
+          "Accessible anchor name, 1–200 characters and nonblank."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "面板宽度 24–1024，不超过场景宽度。",
+          "面板寬度 24–1024，不超過場景寬度。",
+          "Panel width 24–1024, no wider than the scene."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "面板高度 20–800，不超过场景高度。",
+          "面板高度 20–800，不超過場景高度。",
+          "Panel height 20–800, no taller than the scene."
+        ]
+      },
+      {
+        "name": "layers",
+        "type": "LuminaLayers",
+        "optional": false,
+        "description": [
+          "1–32 层，坐标从面板左上角算，须完全在面板内。不支持嵌套浮层、滚动区或实例栏。",
+          "1–32 層，座標從面板左上角算，須完全在面板內。不支援巢狀浮層、捲動區或實例列。",
+          "1–32 child layers inside the panel. Coordinates start at its top left. No nested popovers, scroll regions or rails."
+        ]
+      },
+      {
+        "name": "trigger",
+        "type": "\"hover\" | \"click\" | \"context\"",
+        "optional": true,
+        "description": [
+          "默认 hover 悬停，click 点击切换，context 右键松开。",
+          "預設 hover 停留，click 點選切換，context 放開右鍵。",
+          "hover by default. click toggles the panel. context opens on right-button release."
+        ]
+      },
+      {
+        "name": "placement",
+        "type": "\"auto\" | \"top\" | \"bottom\" | \"left\" | \"right\" | \"inline\"",
+        "optional": true,
+        "description": [
+          "auto 优先下方。也可指定方向。inline 会推开同列下方内容，空间不足时改用浮层。",
+          "auto 優先下方。也可指定方向。inline 會推開同欄下方內容，空間不足時改用浮層。",
+          "auto prefers the bottom. Specify a side or use inline to shift the column below. Falls back to a floating panel if space runs out."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "触发区与面板间距 0–24，默认 6。",
+          "觸發區與面板間距 0–24，預設 6。",
+          "Space between anchor and panel, 0–24. Defaults to 6."
+        ]
+      },
+      {
+        "name": "openDelay",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "悬停开启延迟，整数 0–1500 毫秒，默认 160。",
+          "停留開啟延遲，整數 0–1500 毫秒，預設 160。",
+          "Hover open delay in whole milliseconds, 0–1500. Default 160."
+        ]
+      },
+      {
+        "name": "closeDelay",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "悬停移开后收起延迟，整数 0–2000 毫秒，默认 240。",
+          "移開游標後收合延遲，整數 0–2000 毫秒，預設 240。",
+          "Hover close delay in whole milliseconds, 0–2000. Default 240."
+        ]
+      },
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "面板底色，默认 #132436F5。",
+          "面板底色，預設 #132436F5。",
+          "Panel fill, default #132436F5."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "面板描边颜色，默认 #FFFFFF36。",
+          "面板框線色彩，預設 #FFFFFF36。",
+          "Panel outline, default #FFFFFF36."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "面板描边宽度 0–12，默认 1。",
+          "面板框線寬度 0–12，預設 1。",
+          "Panel outline width, 0–12. Default 1."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "面板圆角半径 0–600，默认 12。",
+          "面板圓角半徑 0–600，預設 12。",
+          "Panel corner radius, 0–600. Default 12."
+        ]
+      }
+    ]
+  },
+  {
     "name": "LuminaLayer",
     "description": [
       "scene 工厂生成的完整图层，包含位置、尺寸、外观和关键帧。标为可选的字段仅出现在对应种类的图层中，建议用工厂创建。",
       "scene 工廠產生的完整圖層，包含位置、尺寸、外觀與關鍵影格。標示選填的欄位只會出現在對應種類的圖層中，建議使用工廠建立。",
       "A complete layer from a scene factory, including geometry, styling and keyframes. Optional fields belong to specific layer kinds. Use the matching factory to populate them."
     ],
-    "syntax": "interface LuminaLayer extends Required<LuminaLayerStyle> {\n  kind: \"box\" | \"text\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"path\"\n  fit?: \"contain\" | \"cover\" | \"fill\"\n  alt?: string\n  position?: number\n  steps?: number\n  value?: string\n  checked?: boolean\n  x: number\n  y: number\n  width: number\n  height: number\n  text: string\n  id: string\n  enabled: boolean\n}",
+    "syntax": "interface LuminaLayer extends Required<LuminaLayerStyle> {\n  kind: \"box\" | \"text\" | \"document\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"art\" | \"path\" | \"instanceIcon\" | \"minecraftIcon\" | \"account\" | \"accountSlot\" | \"zone\" | \"part\" | \"popover\" | \"scroll\" | \"collection\"\n  collection?: LuminaCollectionData\n  popover?: LuminaPopover\n  scroll?: LuminaScroll\n  owner?: string\n  part?: LuminaPartTarget | \"rail\"\n  content?: LuminaPartContent | \"name\" | \"avatar\" | \"full\"\n  triggers?: LuminaGestureTrigger[]\n  backdrop?: LuminaMaterialStyle\n  fit?: \"contain\" | \"cover\" | \"fill\"\n  alt?: string\n  position?: number\n  steps?: number\n  value?: string\n  checked?: boolean\n  x: number\n  y: number\n  width: number\n  height: number\n  text: string\n  id: string\n  enabled: boolean\n}",
     "example": "scene.button(\"start\", \"Start\", 24, 36, 140, 44)",
     "fields": [
       {
@@ -390,12 +881,92 @@
       },
       {
         "name": "kind",
-        "type": "\"box\" | \"text\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"path\"",
+        "type": "\"box\" | \"text\" | \"document\" | \"button\" | \"input\" | \"toggle\" | \"slider\" | \"image\" | \"art\" | \"path\" | \"instanceIcon\" | \"minecraftIcon\" | \"account\" | \"accountSlot\" | \"zone\" | \"part\" | \"popover\" | \"scroll\" | \"collection\"",
         "optional": false,
         "description": [
-          "图层种类。scene.circle 生成圆角矩形 box，线段和多边形等生成 path。",
-          "圖層種類。scene.circle 產生圓角矩形 box，線段及多邊形等會產生 path。",
-          "Layer kind. The circle factory creates a rounded box. Lines and polygons produce a path."
+          "图层类型。启动器负责绘制账号、实例图标与原生控件。",
+          "圖層類型。啟動器負責繪製帳號、實例圖示與原生控制項。",
+          "Layer kind. Lumina draws accounts, instance icons and native controls."
+        ]
+      },
+      {
+        "name": "collection",
+        "type": "LuminaCollectionData",
+        "optional": true,
+        "description": [
+          "仅 collection 图层拥有的行数据。",
+          "僅 collection 圖層擁有的列資料。",
+          "List data on collection layers only."
+        ]
+      },
+      {
+        "name": "popover",
+        "type": "LuminaPopover",
+        "optional": true,
+        "description": [
+          "仅用于 popover 触发层。由 scene.popover 自动补全。",
+          "僅用於 popover 觸發層。由 scene.popover 自動補齊。",
+          "Present on the popover anchor. Filled by scene.popover."
+        ]
+      },
+      {
+        "name": "scroll",
+        "type": "LuminaScroll",
+        "optional": true,
+        "description": [
+          "滚动区的内容范围和定位请求。当前偏移由宿主维护。",
+          "捲動區的內容範圍與定位要求。目前位移由主程式維護。",
+          "Resolved content bounds and requested offsets. The host keeps the current scroll position."
+        ]
+      },
+      {
+        "name": "owner",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "浮层或滚动区的锚点 ID，由 SDK 填写。保留子层连续顺序。",
+          "浮層或捲動區的錨點 ID，由 SDK 填寫。保留子層連續順序。",
+          "ID of the popover or scroll anchor. Set by the SDK. Keep child layers contiguous."
+        ]
+      },
+      {
+        "name": "part",
+        "type": "LuminaPartTarget | \"rail\"",
+        "optional": true,
+        "description": [
+          "仅 part 图层使用。rail 只能由 scene.rail 创建。account 图层已保留账号身份。",
+          "僅限 part 圖層。rail 只能由 scene.rail 建立。account 圖層已保留帳號身分。",
+          "Role for a part layer. Only scene.rail creates a rail. An account layer already carries the account role."
+        ]
+      },
+      {
+        "name": "content",
+        "type": "LuminaPartContent | \"name\" | \"avatar\" | \"full\"",
+        "optional": true,
+        "description": [
+          "account 和 part 默认 auto。accountSlot 要指定 name、avatar 或 full。",
+          "account 與 part 預設 auto。accountSlot 須指定 name、avatar 或 full。",
+          "account and part default to auto. accountSlot requires name, avatar or full."
+        ]
+      },
+      {
+        "name": "triggers",
+        "type": "LuminaGestureTrigger[]",
+        "optional": true,
+        "description": [
+          "仅手势区域使用，至少一种且不重复。",
+          "僅手勢區域使用，至少一種且不重複。",
+          "Gesture zones only. Use one or more distinct triggers."
+        ]
+      },
+      {
+        "name": "backdrop",
+        "type": "LuminaMaterialStyle",
+        "optional": true,
+        "description": [
+          "用于矩形、按钮、账号和原生控件。每页合计最多 24 层。",
+          "用於矩形、按鈕、帳號與原生控制項。每頁合計最多 24 層。",
+          "For boxes, buttons, accounts and native parts. Shared maximum of 24 per scene."
         ]
       },
       {
@@ -413,9 +984,9 @@
         "type": "string",
         "optional": true,
         "description": [
-          "图片的单行替代文字，最多 200 个字符，默认空字符串。",
-          "圖片的單行替代文字，最多 200 個字元，預設空字串。",
-          "Single-line alternative text for images, up to 200 characters. Defaults to an empty string."
+          "图片、宿主控件或手势区域的替代文字。",
+          "圖片、宿主控制項或手勢區域的替代文字。",
+          "Alternative text for images, native controls or gesture zones."
         ]
       },
       {
@@ -463,9 +1034,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "图层左上角相对场景左边的水平坐标，−1920 至 1920 个场景单位。",
-          "圖層左上角相對場景左側的水平座標，−1920 至 1920 個場景單位。",
-          "Left edge relative to the scene’s left edge, −1920 to 1920 scene units."
+          "根层左边缘为 −1920 到 1920。滚动区内从内容左边算，整个图层需落在内容框内。",
+          "根層左緣為 −1920 到 1920。捲動區內從內容左緣算，整層需在內容框內。",
+          "Root left edge, −1920 to 1920. Within scroll content measure from its left and fit the entire layer inside."
         ]
       },
       {
@@ -473,9 +1044,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "图层左上角相对场景顶部的垂直坐标，−1200 至 1200 个场景单位。",
-          "圖層左上角相對場景頂部的垂直座標，−1200 至 1200 個場景單位。",
-          "Top edge relative to the scene’s top edge, −1200 to 1200 scene units."
+          "根层上边缘为 −1200 到 1200。滚动区内从内容顶部算，整个图层需落在内容框内。",
+          "根層上緣為 −1200 到 1200。捲動區內從內容頂端算，整層需在內容框內。",
+          "Root top edge, −1200 to 1200. Within scroll content measure from its top and fit the entire layer inside."
         ]
       },
       {
@@ -503,9 +1074,9 @@
         "type": "string",
         "optional": false,
         "description": [
-          "文字、控件标签或输入框提示，单行最多 200 个字符，控件须非空。图片用资源名，路径用绘制指令，矩形留空。",
-          "文字、控制項標籤或輸入框提示，單行最多 200 個字元，控制項須非空。圖片使用資源名稱，路徑使用繪製指令，矩形留空。",
-          "Text, control label or input placeholder, one line of up to 200 characters. Control labels must be nonblank. Images use an asset name, paths use drawing commands and boxes use an empty string."
+          "普通文字、控件和输入提示为单行。document 最多 32768 个 UTF-8 字节。image 用素材名，art 用图片句柄，path 用绘制指令。minecraftIcon 用内置键，accountSlot 用临时 ID。",
+          "一般文字、控制項及輸入提示為單行。document 最多 32768 個 UTF-8 位元組。image 用素材名稱，art 用圖片代碼，path 用繪製指令。minecraftIcon 用內建鍵，accountSlot 用暫時 ID。",
+          "Regular labels use one line. document takes up to 32768 UTF-8 bytes. image uses an asset name, art an image handle, path drawing commands, minecraftIcon a built-in key and accountSlot a temporary ID."
         ]
       },
       {
@@ -513,9 +1084,9 @@
         "type": "string",
         "optional": false,
         "description": [
-          "控件在场景内唯一的操作 ID，1–64 位，以英文字母开头，后续可含英文字母、数字和 _ . : -。其他图层为空字符串。禁用 constructor 和 prototype。",
-          "控制項在場景內唯一的操作 ID，1–64 位，以英文字母開頭，後續可含英文字母、數字和 _ . : -。其他圖層為空字串。禁用 constructor 和 prototype。",
-          "Unique control ID in this scene. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. Other layers use an empty string. The names constructor and prototype are reserved."
+          "脚本控件、面板触发区与手势区的唯一 ID，1–64 位英文字母、数字或 _ . : -，首位为英文字母。禁用 constructor 和 prototype。原生控件与展示层留空。",
+          "指令碼控制項、面板觸發區與手勢區的唯一 ID，1–64 位英文字母、數字或 _ . : -，首位為英文字母。禁用 constructor 與 prototype。原生控制項與展示層留空。",
+          "Unique ID for a script control, popover anchor or gesture zone. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. The names constructor and prototype are reserved. Leave native controls and decorative layers empty."
         ]
       },
       {
@@ -548,8 +1119,8 @@
       "ui.scene 的標題、畫布尺寸、背景與重播設定。畫布依相同的寬高比例縮放，置中放入視窗。",
       "Title, dimensions, background and replay settings for ui.scene. The canvas scales uniformly and stays centered in the window."
     ],
-    "syntax": "interface LuminaSceneOptions {\n  title?: string\n  width?: number\n  height?: number\n  background?: string\n  play?: string\n}",
-    "example": "({ title: \"Garden\", width: 640, height: 360, background: \"#F6F5F1\", play: \"intro\" })",
+    "syntax": "interface LuminaSceneOptions {\n  title?: string\n  width?: number\n  height?: number\n  background?: string\n  wallpaper?: boolean\n  play?: string\n  frame?: readonly LuminaWindowControl[]\n}",
+    "example": "({ title: \"Garden\", width: 900, height: 522, background: \"#173449\", wallpaper: true })",
     "fields": [
       {
         "name": "title",
@@ -592,6 +1163,16 @@
         ]
       },
       {
+        "name": "wallpaper",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "默认 false。设为 true 时由宿主绘制当前壁纸与动效。没有壁纸时显示 background，脚本无法读取图片。",
+          "預設 false。設為 true 時由宿主繪製目前桌布與動效。沒有桌布時顯示 background，指令碼無法讀取圖片。",
+          "Defaults to false. The host draws the current wallpaper and its motion when true. The background color is the fallback. Scripts cannot read the image."
+        ]
+      },
+      {
         "name": "play",
         "type": "string",
         "optional": true,
@@ -599,6 +1180,16 @@
           "重播标识，默认 main。使用 1–64 位英文字母、数字或 _ . : -，以英文字母开头。改变标识可从头播放。禁用 constructor 和 prototype。",
           "重播識別碼，預設 main。使用 1–64 位英文字母、數字或 _ . : -，以英文字母開頭。變更識別碼可從頭播放。禁用 constructor 和 prototype。",
           "Replay key, default main. Use 1–64 ASCII letters, digits or _ . : - starting with a letter. Change this key to restart playback. The names constructor and prototype are reserved."
+        ]
+      },
+      {
+        "name": "frame",
+        "type": "readonly LuminaWindowControl[]",
+        "optional": true,
+        "description": [
+          "仅自定义窗口必填，2–8 个不重叠的原生控制区。",
+          "僅自訂視窗必填，2–8 個不重疊的原生控制區。",
+          "Required only in custom windows, 2–8 non-overlapping native targets."
         ]
       }
     ]
@@ -610,7 +1201,7 @@
       "ui.scene 傳回頁面中的 scene 資料，已補齊預設值。啟用減少動態效果時，有動畫的圖層只保留最後姿態，時刻設為 0。",
       "The scene data on a page returned by ui.scene, with defaults filled in. Reduced motion keeps just the final pose of each animated layer at time zero."
     ],
-    "syntax": "interface LuminaSceneData extends Required<LuminaSceneOptions> {\n  layers: LuminaLayer[]\n}",
+    "syntax": "interface LuminaSceneData extends Required<Omit<LuminaSceneOptions, \"frame\">> {\n  layers: LuminaLayer[]\n  frame?: LuminaWindowControl[]\n}",
     "example": "ui.scene([scene.box(24, 24, 120, 48)], { title: \"Garden\" }).scene",
     "fields": [
       {
@@ -654,6 +1245,16 @@
         ]
       },
       {
+        "name": "wallpaper",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "默认 false。设为 true 时由宿主绘制当前壁纸与动效。没有壁纸时显示 background，脚本无法读取图片。",
+          "預設 false。設為 true 時由宿主繪製目前桌布與動效。沒有桌布時顯示 background，指令碼無法讀取圖片。",
+          "Defaults to false. The host draws the current wallpaper and its motion when true. The background color is the fallback. Scripts cannot read the image."
+        ]
+      },
+      {
         "name": "play",
         "type": "string",
         "optional": false,
@@ -672,15 +1273,25 @@
           "依繪製順序展開的 1–192 個圖層。整個場景最多 64 個輸入框、768 個關鍵影格及 2048 條路徑指令。",
           "Flattened array of 1–192 layers in drawing order. Each scene allows up to 64 inputs, 768 keyframes and 2048 path commands."
         ]
+      },
+      {
+        "name": "frame",
+        "type": "LuminaWindowControl[]",
+        "optional": true,
+        "description": [
+          "仅自定义窗口必填，2–8 个不重叠的原生控制区。",
+          "僅自訂視窗必填，2–8 個不重疊的原生控制區。",
+          "Required only in custom windows, 2–8 non-overlapping native targets."
+        ]
       }
     ]
   },
   {
     "name": "LuminaPoint",
     "description": [
-      "折线或多边形的一个绝对坐标 [x, y]。x 范围为 ±1920，y 范围为 ±1200。所有点的外接矩形最多宽 1920、高 1200 个场景单位。",
-      "折線或多邊形的一組絕對座標 [x, y]。x 範圍為 ±1920，y 範圍為 ±1200。所有點的外接矩形最多寬 1920、高 1200 個場景單位。",
-      "An absolute [x, y] point for a polyline or polygon. Use x within ±1920 and y within ±1200. The points must fit a bounding box of at most 1920 × 1200 scene units."
+      "折线或多边形上的点 [x, y]。x 为 −1920 到 8192，y 为 −1200 到 16384。包围框不超过 1920 × 1200，根层左上角仍限 ±1920、±1200。",
+      "折線或多邊形上的點 [x, y]。x 為 −1920 到 8192，y 為 −1200 到 16384。外框不超過 1920 × 1200，根層左上角仍限 ±1920、±1200。",
+      "Polyline or polygon point [x, y]. Use x from −1920 to 8192 and y from −1200 to 16384 within a 1920 × 1200 bounding box. Root origins stay within ±1920, ±1200."
     ],
     "syntax": "type LuminaPoint = readonly [number, number]",
     "example": "[48, 72]",
@@ -827,9 +1438,920 @@
         "type": "number",
         "optional": false,
         "description": [
-          "原始像素高度，1–1200 的整数。包内全部 PNG 合计最多 2097152 像素。",
-          "原始像素高度，1–1200 的整數。套件內所有 PNG 合計最多 2097152 像素。",
-          "Source height in pixels, an integer from 1 to 1200. The combined budget for all PNGs is 2,097,152 pixels."
+          "原图高度 1–1200 像素，assets/ 图片总计最多 4,194,304 像素。壁纸另计。",
+          "原圖高度 1–1200 像素，assets/ 圖片合計最多 4,194,304 像素。桌布另計。",
+          "Source height 1–1200 pixels. Images in assets/ share a 4,194,304-pixel budget. The wallpaper has its own limit."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCollectionChange",
+    "description": [
+      "选择、排序、激活或请求上下文操作。",
+      "選取、排序、啟用或要求快顯操作。",
+      "Selection, reorder, activation or a context request."
+    ],
+    "syntax": "type LuminaCollectionChange = \"select\" | \"reorder\" | \"activate\" | \"context\"",
+    "example": "\"reorder\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaCollectionEvent",
+    "description": [
+      "列表提交一次操作。所有类型均无 action 权限。",
+      "清單提交一次操作。所有類型均無 action 權限。",
+      "A committed list interaction. None of its variants grants action privileges."
+    ],
+    "syntax": "interface LuminaCollectionEvent {\n  readonly type: \"collection\"\n  readonly id: string\n  readonly change: LuminaCollectionChange\n  readonly item: string\n  readonly selected: readonly string[]\n  readonly order: readonly string[]\n  readonly value?: undefined\n}",
+    "example": "{ type: \"collection\", id: \"worlds\", change: \"reorder\", item: \"ice\", selected: [\"oak\"], order: [\"ice\", \"oak\"] }",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"collection\"",
+        "optional": false,
+        "description": [
+          "列表事件固定为 collection。",
+          "清單事件固定為 collection。",
+          "Always collection for this event."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "触发操作的列表 ID。",
+          "觸發操作的清單 ID。",
+          "ID of the collection that received the input."
+        ]
+      },
+      {
+        "name": "change",
+        "type": "LuminaCollectionChange",
+        "optional": false,
+        "description": [
+          "select、reorder、activate 或 context。",
+          "選取 select、排序 reorder、啟用 activate 或快顯 context。",
+          "One of select, reorder, activate or context."
+        ]
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "来源行 ID。空白处开始选择或全选时可为空串。",
+          "來源列 ID。從空白處開始選取或全選時可為空字串。",
+          "Source ID. May be empty for a blank start or Select all."
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "当前列表已选的可用行 ID。排序保留选择。",
+          "目前清單已選取的可用列 ID。排序保留選取狀態。",
+          "Selected enabled IDs in this list. Reordering preserves selection."
+        ]
+      },
+      {
+        "name": "order",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "仅排序时包含当前列表全部行的新顺序。其他操作返回空数组。",
+          "僅排序時包含目前清單所有列的新順序。其他操作回傳空陣列。",
+          "New sequence of all displayed IDs on reorder. Empty for other changes."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "此事件不使用控件值。",
+          "此事件不使用控制項值。",
+          "No control value is supplied."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCollectionItem",
+    "description": [
+      "列表或网格中的一项。ID 在排序、筛选后保持不变。",
+      "清單或網格中的一項。排序、篩選後保留 ID。",
+      "A list or grid entry. Keep its ID stable across sorting and filtering."
+    ],
+    "syntax": "interface LuminaCollectionItem {\n  id: string\n  label: string\n  detail?: string\n  badge?: string\n  disabled?: boolean\n  accent?: string\n}",
+    "example": "{ id: \"ice\", label: \"Ice\", detail: \"1.21.1\", badge: \"Fabric\", accent: \"#62AACF\" }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "列表内唯一的 1–96 字符。可含内部空格和斜线。",
+          "清單內唯一的 1–96 字元。可含內部空白和斜線。",
+          "Unique within this list, 1–96 characters. Internal spaces and slashes are allowed."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "单行标题，1–160 字符。",
+          "單行標題，1–160 字元。",
+          "Single-line title of 1–160 characters."
+        ]
+      },
+      {
+        "name": "detail",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "第二行说明，最多 160 字符。",
+          "第二列說明，最多 160 字元。",
+          "Secondary text, up to 160 characters."
+        ]
+      },
+      {
+        "name": "badge",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "短标签，最多 32 字符。",
+          "短標籤，最多 32 字元。",
+          "Short badge, up to 32 characters."
+        ]
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "禁用后不能选中或主动拖拽，默认 false。",
+          "停用後無法選取或主動拖曳，預設 false。",
+          "Prevents selection and dragging this row. Defaults to false."
+        ]
+      },
+      {
+        "name": "accent",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "当前项的强调色。",
+          "目前項目的強調色。",
+          "Accent color for this item."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCollectionOptions",
+    "description": [
+      "单列或网格布局、选择行为和移位动画。每次绘制传回当前选择。",
+      "單欄或網格配置、選取行為和位移動畫。每次繪製傳回目前選取狀態。",
+      "List or grid layout, selection and animated shifts. Pass current selection on each redraw."
+    ],
+    "syntax": "interface LuminaCollectionOptions extends Omit<LuminaLayerStyle, \"align\"> {\n  x: number\n  y: number\n  width: number\n  height: number\n  enabled?: boolean\n  rowHeight?: number\n  columns?: number\n  gap?: number\n  selection?: \"none\" | \"single\" | \"multiple\"\n  selected?: readonly string[]\n  reorder?: boolean\n  duration?: number\n}",
+    "example": "{ x: 24, y: 36, width: 380, height: 220, reorder: true, selected: [\"ice\"] }",
+    "fields": [
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "填充色，使用 #RRGGBB 或 #RRGGBBAA，最后两位表示不透明度。矩形默认白色，按钮默认 #235D53。",
+          "填色使用 #RRGGBB 或 #RRGGBBAA，最後兩位表示不透明度。矩形預設白色，按鈕預設 #235D53。",
+          "Fill as #RRGGBB or #RRGGBBAA, with opacity last. Boxes default to white and buttons to #235D53."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "圆角半径，0–600 个场景单位。矩形默认 0，按钮默认 10，圆形由 scene.circle 设定。",
+          "圓角半徑，0–600 個場景單位。矩形預設 0，按鈕預設 10，圓形由 scene.circle 設定。",
+          "Corner radius in scene units, 0–600. Defaults to 0 for boxes and 10 for buttons. The scene.circle helper sets it automatically."
+        ]
+      },
+      {
+        "name": "stroke",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "描边色，格式为 #RRGGBB 或 #RRGGBBAA。矩形默认透明。开关使用此色表示开启状态。",
+          "描邊顏色，格式為 #RRGGBB 或 #RRGGBBAA。矩形預設透明。開關以此色表示開啟狀態。",
+          "Outline color as #RRGGBB or #RRGGBBAA. Boxes default to transparent. Toggles use it for the active state."
+        ]
+      },
+      {
+        "name": "border",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "描边宽度，0–12 个场景单位。0 隐藏描边，矩形默认 0。",
+          "描邊寬度，0–12 個場景單位。0 會隱藏描邊，矩形預設 0。",
+          "Stroke width in scene units, 0–12. Zero hides the outline and is the default for boxes."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "文字颜色，格式为 #RRGGBB 或 #RRGGBBAA。普通文字默认 #1D2929，按钮文字默认白色。",
+          "文字顏色，格式為 #RRGGBB 或 #RRGGBBAA。一般文字預設 #1D2929，按鈕文字預設白色。",
+          "Text color as #RRGGBB or #RRGGBBAA. Defaults to #1D2929 for plain text and white for button labels."
+        ]
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字号，8–128 个场景单位，默认 16。随场景等比缩放。",
+          "字級，8–128 個場景單位，預設 16。會隨場景等比例縮放。",
+          "Font size in scene units, 8–128. Defaults to 16 and scales with the scene."
+        ]
+      },
+      {
+        "name": "weight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "字重，100–900 的整数。普通文字默认 400，按钮默认 600。",
+          "字重，100–900 的整數。一般文字預設 400，按鈕預設 600。",
+          "Integer font weight from 100 to 900. Defaults to 400 for text and 600 for buttons."
+        ]
+      },
+      {
+        "name": "frames",
+        "type": "readonly LuminaFrame[]",
+        "optional": true,
+        "description": [
+          "按时间递增的关键帧，默认空数组。每层最多 64 帧，整页合计最多 768 帧。",
+          "依時間遞增的關鍵影格，預設空陣列。每層最多 64 格，整頁合計最多 768 格。",
+          "Keyframes in increasing time order. Defaults to an empty array. Allow up to 64 per layer and 768 across a scene."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "左边缘的画布坐标。",
+          "左側邊緣的畫布座標。",
+          "Left edge in canvas units."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "上边缘的画布坐标。",
+          "上側邊緣的畫布座標。",
+          "Top edge in canvas units."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "区域的画布宽度。",
+          "區域的畫布寬度。",
+          "Region width in canvas units."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "区域的画布高度。",
+          "區域的畫布高度。",
+          "Region height in canvas units."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "默认允许交互，设为 false 禁用整个列表。",
+          "預設允許操作，設為 false 停用整個清單。",
+          "Set false to disable interaction across the entire list."
+        ]
+      },
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "行高 28–128，默认 48。",
+          "列高 28–128，預設 48。",
+          "Row height 28–128, default 48."
+        ]
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "列数 1–8，默认 1。",
+          "欄數 1–8，預設 1。",
+          "1–8 columns, default 1."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "项间距 0–24，默认 4。",
+          "項目間距 0–24，預設 4。",
+          "Gap 0–24, default 4."
+        ]
+      },
+      {
+        "name": "selection",
+        "type": "\"none\" | \"single\" | \"multiple\"",
+        "optional": true,
+        "description": [
+          "none 不允许选择，single 单选，默认 multiple 多选。",
+          "none 不允許選取，single 單選，預設 multiple 多選。",
+          "none for no selection, single for one or multiple by default."
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "当前列表内不重复且未禁用的 ID，默认空数组。",
+          "目前清單內不重複且未停用的 ID，預設空陣列。",
+          "Distinct enabled IDs in this list. Empty by default."
+        ]
+      },
+      {
+        "name": "reorder",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "显示拖拽把手，默认关闭。",
+          "顯示拖曳控點，預設關閉。",
+          "Show reorder grips. Off by default."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "移位动画 0–500 毫秒，默认 160。",
+          "位移動畫 0–500 毫秒，預設 160。",
+          "Shift duration 0–500 ms, default 160."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCollectionData",
+    "description": [
+      "宿主接收的完整列表数据，由 scene.collection 生成。",
+      "宿主收到的完整清單資料，由 scene.collection 產生。",
+      "Normalized list data returned by scene.collection."
+    ],
+    "syntax": "interface LuminaCollectionData extends Readonly<Required<Pick<LuminaCollectionOptions,\n  \"rowHeight\" | \"columns\" | \"gap\" | \"selection\" | \"selected\" | \"reorder\" | \"duration\">>> {\n  readonly items: readonly Readonly<LuminaCollectionItem>[]\n}",
+    "example": "scene.collection(\"worlds\", [{ id: \"ice\", label: \"Ice\" }], { x: 24, y: 36, width: 380, height: 220, reorder: true, selected: [\"ice\"] }).collection",
+    "fields": [
+      {
+        "name": "rowHeight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "行高 28–128，默认 48。",
+          "列高 28–128，預設 48。",
+          "Row height 28–128, default 48."
+        ]
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "列数 1–8，默认 1。",
+          "欄數 1–8，預設 1。",
+          "1–8 columns, default 1."
+        ]
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "项间距 0–24，默认 4。",
+          "項目間距 0–24，預設 4。",
+          "Gap 0–24, default 4."
+        ]
+      },
+      {
+        "name": "selection",
+        "type": "\"none\" | \"single\" | \"multiple\"",
+        "optional": false,
+        "description": [
+          "none 不允许选择，single 单选，默认 multiple 多选。",
+          "none 不允許選取，single 單選，預設 multiple 多選。",
+          "none for no selection, single for one or multiple by default."
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "当前列表内不重复且未禁用的 ID，默认空数组。",
+          "目前清單內不重複且未停用的 ID，預設空陣列。",
+          "Distinct enabled IDs in this list. Empty by default."
+        ]
+      },
+      {
+        "name": "reorder",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "显示拖拽把手，默认关闭。",
+          "顯示拖曳控點，預設關閉。",
+          "Show reorder grips. Off by default."
+        ]
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "移位动画 0–500 毫秒，默认 160。",
+          "位移動畫 0–500 毫秒，預設 160。",
+          "Shift duration 0–500 ms, default 160."
+        ]
+      },
+      {
+        "name": "items",
+        "type": "readonly Readonly<LuminaCollectionItem>[]",
+        "optional": false,
+        "description": [
+          "1–2048 行。每页所有列表合计最多 4096 行。",
+          "1–2048 列。每頁所有清單合計最多 4096 列。",
+          "1–2048 entries, up to 4096 across all lists per scene."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaWindowRole",
+    "description": [
+      "窗口关闭、拖移、可选最小化。",
+      "視窗關閉、拖移、選用的最小化。",
+      "Close and drag the window, with optional minimize."
+    ],
+    "syntax": "type LuminaWindowRole = \"close\" | \"minimize\" | \"move\"",
+    "example": "\"move\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaWindowGlyph",
+    "description": [
+      "系统符号、圆点或自绘外观。",
+      "系統符號、圓點或自繪外觀。",
+      "System symbol, small dot or your own artwork."
+    ],
+    "syntax": "type LuminaWindowGlyph = \"system\" | \"dot\" | \"none\"",
+    "example": "\"system\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaWindowControlOptions",
+    "description": [
+      "窗口按钮外观。交互由宿主直接处理。",
+      "視窗按鈕外觀。操作由宿主直接處理。",
+      "Style a window button. The host handles its interaction directly."
+    ],
+    "syntax": "interface LuminaWindowControlOptions {\n  radius?: number\n  fill?: string\n  color?: string\n  hover?: string\n  pressed?: string\n  glyph?: LuminaWindowGlyph\n}",
+    "example": "{ radius: 16, glyph: \"dot\", color: \"#FFF5F0\", hover: \"#AE4859\" }",
+    "fields": [
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "圆角半径 0–128。",
+          "圓角半徑 0–128。",
+          "Corner radius from 0 to 128."
+        ]
+      },
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "默认状态的填充色。",
+          "預設狀態的填色。",
+          "Background in the normal state."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "系统符号或圆点颜色。",
+          "系統符號或圓點色彩。",
+          "System symbol or dot color."
+        ]
+      },
+      {
+        "name": "hover",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "指针停留时的填充色。",
+          "游標停留時的填色。",
+          "Fill when hovered."
+        ]
+      },
+      {
+        "name": "pressed",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "按下按钮时的填充色。",
+          "按下按鈕時的填色。",
+          "Fill while pressed."
+        ]
+      },
+      {
+        "name": "glyph",
+        "type": "LuminaWindowGlyph",
+        "optional": true,
+        "description": [
+          "system 使用系统符号，dot 显示圆点，none 让下层图案透出。",
+          "system 使用系統符號，dot 顯示圓點，none 讓下層圖案透出。",
+          "system for symbols, dot for a dot, none to show artwork below."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaWindowControl",
+    "description": [
+      "自定义窗口中的宿主控件。放在 ui.scene 的 frame 数组内。",
+      "自訂視窗中的宿主控制項。放在 ui.scene 的 frame 陣列內。",
+      "A native window control. Include it in the frame array of ui.scene."
+    ],
+    "syntax": "interface LuminaWindowControl extends Required<LuminaWindowControlOptions> {\n  role: LuminaWindowRole\n  x: number\n  y: number\n  width: number\n  height: number\n}",
+    "example": "scene.windowControl(\"close\", 838, 14, 40, 40, { radius: 20 })",
+    "fields": [
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "圆角半径 0–128。",
+          "圓角半徑 0–128。",
+          "Corner radius from 0 to 128."
+        ]
+      },
+      {
+        "name": "fill",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "默认状态的填充色。",
+          "預設狀態的填色。",
+          "Background in the normal state."
+        ]
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "系统符号或圆点颜色。",
+          "系統符號或圓點色彩。",
+          "System symbol or dot color."
+        ]
+      },
+      {
+        "name": "hover",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "指针停留时的填充色。",
+          "游標停留時的填色。",
+          "Fill when hovered."
+        ]
+      },
+      {
+        "name": "pressed",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "按下按钮时的填充色。",
+          "按下按鈕時的填色。",
+          "Fill while pressed."
+        ]
+      },
+      {
+        "name": "glyph",
+        "type": "LuminaWindowGlyph",
+        "optional": false,
+        "description": [
+          "system 使用系统符号，dot 显示圆点，none 让下层图案透出。",
+          "system 使用系統符號，dot 顯示圓點，none 讓下層圖案透出。",
+          "system for symbols, dot for a dot, none to show artwork below."
+        ]
+      },
+      {
+        "name": "role",
+        "type": "LuminaWindowRole",
+        "optional": false,
+        "description": [
+          "close 恰好一个，move 至少一个，minimize 最多一个。",
+          "close 恰好一個，move 至少一個，minimize 最多一個。",
+          "One close, at least one move and at most one minimize."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "左边缘的画布坐标。",
+          "左側邊緣的畫布座標。",
+          "Left edge in canvas units."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "上边缘的画布坐标。",
+          "上側邊緣的畫布座標。",
+          "Top edge in canvas units."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "区域的画布宽度。",
+          "區域的畫布寬度。",
+          "Region width in canvas units."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "区域的画布高度。",
+          "區域的畫布高度。",
+          "Region height in canvas units."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaScroll",
+    "description": [
+      "滚动区的内容范围和定位请求。当前偏移由宿主维护。",
+      "捲動區的內容範圍與定位要求。目前位移由主程式維護。",
+      "Resolved content bounds and requested offsets. The host keeps the current scroll position."
+    ],
+    "syntax": "interface LuminaScroll {\n  contentWidth: number\n  contentHeight: number\n  startX: number\n  startY: number\n  notify: boolean\n}",
+    "example": "{ contentWidth: 280, contentHeight: 960, startX: 0, startY: 0, notify: false }",
+    "fields": [
+      {
+        "name": "contentWidth",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "内容宽度。默认与可见区同宽，可增加到 8192。",
+          "內容寬度預設與檢視區同寬，可增加到 8192。",
+          "Content width, from viewport width (default) through 8192."
+        ]
+      },
+      {
+        "name": "contentHeight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "内容高度。至少为可见区高度，最大 16384。",
+          "內容高度至少為檢視區高度，最大 16384。",
+          "Content height, from viewport height through 16384."
+        ]
+      },
+      {
+        "name": "startX",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "初始横向偏移，默认 0，最大为内容宽度减可见宽度。改值时重新定位。",
+          "初始水平位移預設 0，最大為內容寬度減去可見寬度。變更時重新定位。",
+          "Initial horizontal offset, 0 by default, up to content width minus viewport width. Change to reposition."
+        ]
+      },
+      {
+        "name": "startY",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "初始纵向偏移，默认 0，最大为内容高度减可见高度。改值时重新定位。",
+          "初始垂直位移預設 0，最大為內容高度減去可見高度。變更時重新定位。",
+          "Initial vertical offset, 0 by default, up to content height minus viewport height. Change to reposition."
+        ]
+      },
+      {
+        "name": "notify",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "默认关闭。开启后，用户停止滚动约 150 ms 时发送 scroll 事件。",
+          "預設關閉。開啟後，使用者停止捲動約 150 ms 時送出 scroll 事件。",
+          "Off by default. Emit scroll about 150 ms after the user stops scrolling."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaScrollOptions",
+    "description": [
+      "scene.scroll 的选项。标题和固定按钮放在滚动区外。",
+      "scene.scroll 的選項。標題與固定按鈕放在捲動區外。",
+      "Options for scene.scroll. Place fixed headings and buttons outside the region."
+    ],
+    "syntax": "interface LuminaScrollOptions {\n  layers: LuminaLayers\n  contentHeight: number\n  contentWidth?: number\n  startX?: number\n  startY?: number\n  alt?: string\n  notify?: boolean\n}",
+    "example": "{ contentHeight: 960, layers: [scene.text(\"News\", 0, 0, 240, 36)] }",
+    "fields": [
+      {
+        "name": "layers",
+        "type": "LuminaLayers",
+        "optional": false,
+        "description": [
+          "展开后 1–128 层，位于内容框内，使用非负局部坐标。不可放滚动区、浮层或实例栏。",
+          "展開後 1–128 層，需位於內容框內，使用非負區域座標。不可放捲動區、浮層或實例列。",
+          "1–128 flattened layers, with nonnegative local coordinates fully inside the content box. Excludes scroll regions, popovers and rails."
+        ]
+      },
+      {
+        "name": "contentHeight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "内容高度。至少为可见区高度，最大 16384。",
+          "內容高度至少為檢視區高度，最大 16384。",
+          "Content height, from viewport height through 16384."
+        ]
+      },
+      {
+        "name": "contentWidth",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "内容宽度。默认与可见区同宽，可增加到 8192。",
+          "內容寬度預設與檢視區同寬，可增加到 8192。",
+          "Content width, from viewport width (default) through 8192."
+        ]
+      },
+      {
+        "name": "startX",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "初始横向偏移，默认 0，最大为内容宽度减可见宽度。改值时重新定位。",
+          "初始水平位移預設 0，最大為內容寬度減去可見寬度。變更時重新定位。",
+          "Initial horizontal offset, 0 by default, up to content width minus viewport width. Change to reposition."
+        ]
+      },
+      {
+        "name": "startY",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "初始纵向偏移，默认 0，最大为内容高度减可见高度。改值时重新定位。",
+          "初始垂直位移預設 0，最大為內容高度減去可見高度。變更時重新定位。",
+          "Initial vertical offset, 0 by default, up to content height minus viewport height. Change to reposition."
+        ]
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "辅助说明，单行，最多 200 字符。",
+          "輔助說明，單行，最多 200 個字元。",
+          "Single-line accessible name, up to 200 characters."
+        ]
+      },
+      {
+        "name": "notify",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "默认关闭。开启后，用户停止滚动约 150 ms 时发送 scroll 事件。",
+          "預設關閉。開啟後，使用者停止捲動約 150 ms 時送出 scroll 事件。",
+          "Off by default. Emit scroll about 150 ms after the user stops scrolling."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaScrollEvent",
+    "description": [
+      "仅在开启 notify 后报告用户滚动停止时的位置。无操作权限。",
+      "僅在開啟 notify 後回報使用者停止捲動時的位置。沒有操作權限。",
+      "Position when user scrolling settles. Requires notify and grants no action privileges."
+    ],
+    "syntax": "interface LuminaScrollEvent {\n  readonly type: \"scroll\"\n  readonly id: string\n  readonly x: number\n  readonly y: number\n  readonly maxX: number\n  readonly maxY: number\n  readonly value?: undefined\n}",
+    "example": "{ type: \"scroll\", id: \"results\", x: 0, y: 590, maxX: 0, maxY: 600 }",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"scroll\"",
+        "optional": false,
+        "description": [
+          "固定为 scroll。",
+          "固定為 scroll。",
+          "Always scroll."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "滚动区的 ID。",
+          "捲動區的 ID。",
+          "ID of the scroll region."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "距内容左边的偏移，0 到 maxX，单位同场景。",
+          "相對內容左緣的位移，0 到 maxX，單位同場景。",
+          "Offset from the left in scene units, from 0 through maxX."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "距内容顶部的偏移，0 到 maxY，单位同场景。",
+          "相對內容頂端的位移，0 到 maxY，單位同場景。",
+          "Offset from the top in scene units, from 0 through maxY."
+        ]
+      },
+      {
+        "name": "maxX",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "最大横向偏移，不能横向滚动时为 0。",
+          "最大水平位移，無法水平捲動時為 0。",
+          "Maximum horizontal offset. Zero when content fits horizontally."
+        ]
+      },
+      {
+        "name": "maxY",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "最大纵向偏移，不能纵向滚动时为 0。",
+          "最大垂直位移，無法垂直捲動時為 0。",
+          "Maximum vertical offset. Zero when content fits vertically."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "此事件不携带控件值。",
+          "此事件不帶控制項值。",
+          "No control value for this event."
         ]
       }
     ]

@@ -261,6 +261,12 @@
   inset: 0;
   overflow: hidden;
 }
+.lumina-native .ln-wallpaper {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  pointer-events: none;
+}
 .lumina-native .ln-stage {
   position: absolute;
   top: 50%;
@@ -268,6 +274,16 @@
   overflow: hidden;
   transform-origin: center;
 }
+.lumina-native .ln-frame { z-index:5;pointer-events:none }
+.lumina-native .ln-window-control {
+  position:absolute; display:grid; place-items:center; border:0; padding:0; pointer-events:auto;
+  background:var(--ln-frame-fill,transparent); user-select:none;
+}
+.lumina-native .ln-window-control[data-role=move] {cursor:move}
+.lumina-native button.ln-window-control:hover { background:var(--ln-frame-hover) }
+.lumina-native button.ln-window-control:active { background:var(--ln-frame-pressed) }
+.lumina-native button.ln-window-control:focus-visible { outline:2px solid currentColor;outline-offset:-3px }
+.lumina-native .ln-window-dot { width:10px;height:10px;border-radius:50%;background:currentColor }
 .lumina-native .ln-layer {
   position: absolute;
   transform-origin: center;
@@ -285,6 +301,113 @@
   line-height: 1.25;
 }
 .lumina-native button.ln-layer, .lumina-native input.ln-layer { pointer-events: auto; }
+.lumina-native .ln-document {
+  display:block;pointer-events:auto;user-select:text;cursor:text;
+  white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;line-height:1.55;
+  overscroll-behavior:contain;scrollbar-width:thin;tab-size:4;
+}
+.lumina-native .ln-document:focus-visible {outline:2px solid var(--ln-accent);outline-offset:-2px}
+.lumina-native .ln-viewport {position:absolute;overflow:clip;isolation:isolate;pointer-events:auto}
+.lumina-native .ln-viewport:focus-visible {outline:2px solid var(--ln-accent);outline-offset:-2px}
+.lumina-native .ln-area {position:relative;overflow:clip}
+.lumina-native .ln-region-track {position:absolute;touch-action:none;cursor:default}
+.lumina-native .ln-region-track[data-axis=x] {left:0;bottom:0;height:10px}
+.lumina-native .ln-region-track[data-axis=y] {right:0;top:0;width:10px}
+.lumina-native .ln-region-thumb {
+  position:absolute;border-radius:6px;background:#152334;opacity:.46;
+  box-shadow:0 0 0 .5px #ffffff80;pointer-events:none;
+}
+.lumina-native [data-axis=x] .ln-region-thumb {bottom:3px;height:4px}
+.lumina-native [data-axis=y] .ln-region-thumb {right:3px;width:4px}
+.lumina-native .ln-region-track:hover .ln-region-thumb {opacity:.76}
+.lumina-native .ln-region-track:active .ln-region-thumb {opacity:.92}
+.lumina-native [data-axis=x]:is(:hover,:active) .ln-region-thumb {bottom:2px;height:6px}
+.lumina-native [data-axis=y]:is(:hover,:active) .ln-region-thumb {right:2px;width:6px}
+.lumina-native .ln-art {justify-content:center;background-image:linear-gradient(145deg,#989fa12c,#72838e18)}
+.lumina-native .ln-art::before {
+  content:"";width:34%;max-width:48px;aspect-ratio:1.2;background:currentColor;opacity:.34;
+  clip-path:polygon(0 95%,40% 20%,62% 60%,74% 42%,100% 95%);
+}
+.lumina-native button.ln-zone { touch-action:none; background:transparent; border:0; }
+.lumina-native button.ln-popover {background:transparent;border:0;box-shadow:none!important}
+.lumina-native .ln-panel {position:absolute;z-index:3;overflow:hidden;pointer-events:auto}
+.lumina-native .ln-collection {
+  display:block; overflow-x:hidden; overflow-y:auto;
+  scrollbar-width:thin; scrollbar-color:var(--ln-ring) transparent;
+  touch-action:none; overscroll-behavior:contain; overflow-anchor:none; user-select:none;
+}
+.lumina-native .ln-collection[aria-disabled=false] {pointer-events:auto}
+.lumina-native .ln-collection:focus-visible {outline:2px solid var(--ln-accent);outline-offset:-2px}
+.lumina-native .ln-list-table {position:relative;overflow:hidden;width:100%}
+.lumina-native .ln-list-row {
+  --ln-item:var(--ln-accent);
+  position:absolute; top:0; left:0; display:flex; align-items:center; gap:8px; padding-inline:12px 8px;
+  overflow:hidden; border-radius:7px; cursor:default;
+  background:color-mix(in srgb,currentColor 4%,transparent);
+  transition-property:transform; transition-timing-function:cubic-bezier(.23,.8,.24,1);
+}
+.lumina-native .ln-list-row:has(.ln-grip) {padding-right:0}
+.lumina-native .ln-list-row[aria-disabled=true] {opacity:.46}
+.lumina-native .ln-list-row[aria-disabled=false]:hover {background:color-mix(in srgb,currentColor 8%,transparent)}
+.lumina-native .ln-list-row[aria-selected=true] {background:color-mix(in srgb,var(--ln-item) 17%,transparent)}
+.lumina-native .ln-list-row:is(.ln-tinted,[aria-selected=true])::before {
+  content:""; position:absolute; left:3px; width:3px; height:56%; border-radius:2px; background:var(--ln-item);
+}
+.lumina-native .ln-collection:focus-visible .ln-focused {outline:1.5px solid var(--ln-item);outline-offset:-2px}
+.lumina-native .ln-list-row.ln-dragged {
+  background:color-mix(in srgb,var(--ln-item) 14%,var(--ln-surface)); color:var(--ln-fg);
+  box-shadow:0 5px 14px #0003; z-index:2; cursor:grabbing; opacity:.94;
+}
+.lumina-native .ln-list-copy {min-width:0;flex:1}
+.lumina-native :is(.ln-list-name,.ln-list-detail,.ln-list-badge) {
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.22;
+}
+.lumina-native .ln-list-detail {font-size:.79em;opacity:.72;font-weight:400}
+.lumina-native .ln-list-badge {
+  font-size:.78em; font-weight:500; border-radius:5px; padding:3px 6px; max-width:32%;
+  background:color-mix(in srgb,var(--ln-item) 13%,transparent)
+}
+.lumina-native .ln-list-check {
+  width:16px;height:16px;flex:none;border-radius:50%;background:var(--ln-item);color:var(--ln-accent-text);
+  text-align:center;font-size:12px;line-height:16px;font-weight:650;visibility:hidden;
+}
+.lumina-native [aria-selected=true] .ln-list-check {visibility:visible}
+.lumina-native .ln-grip {width:24px;height:100%;flex:none;cursor:grab;display:grid;place-items:center}
+.lumina-native .ln-grip::before {
+  content:"";width:10px;height:15px;opacity:.66;background:radial-gradient(circle,currentColor 1.2px,transparent 1.4px) 0 0/5px 5px;
+}
+.lumina-native .ln-narrow .ln-list-badge,.lumina-native .ln-tiny :is(.ln-list-detail,.ln-list-check) {display:none}
+.lumina-native .ln-tiny .ln-list-row {gap:1px;padding-left:7px}
+.lumina-native .ln-marquee {
+  position:absolute;pointer-events:none;z-index:3;border-radius:3px;
+  border:1px solid var(--ln-accent);background:color-mix(in srgb,var(--ln-accent) 12%, transparent);
+}
+.lumina-native .ln-rail-host {
+  --lg-accent:var(--ln-accent);--lg-ink:var(--ln-fg);--lg-muted:var(--ln-secondary);--lg-focus:var(--ln-accent);
+  position:absolute;inset:0;z-index:1;pointer-events:none;color:var(--ln-fg);font:inherit
+}
+.lumina-native .ln-rail-host .lg-rail {position:absolute;pointer-events:auto;z-index:2}
+.lumina-native .ln-rail-host .lg-rail:not(.lg-material) {background:var(--ln-surface);box-shadow:0 0 0 1px var(--ln-line),0 4px 22px #0E152824}
+.lumina-native .ln-rail-host .lg-shield {position:absolute;inset:0;z-index:1;pointer-events:auto;cursor:default}
+.lumina-native .lg-pick:not(.lg-material) {border-radius:9px;background:var(--ln-bg)}
+.lumina-native .lg-pick:not(.lg-material):hover {background:var(--ln-line)}
+.lumina-native .ln-part {justify-content:center}
+.lumina-native .ln-part .ln-caption {width:auto;padding-inline:8px}
+.lumina-native .ln-part .lg-icon + .ln-caption {text-align:start}
+.lumina-native button.ln-part:not(.lg-material):enabled:hover {filter:brightness(1.08)}
+.lumina-native button.ln-part:not(.lg-material):enabled:active {filter:brightness(.93)}
+.lumina-native .ln-part-menu {
+  position:absolute;z-index:2;padding:5px;width:min(222px,100%);max-height:100%;overflow:auto;
+  background:var(--ln-surface);color:var(--ln-fg);border:1px solid var(--ln-line);
+  border-radius:12px;box-shadow:0 10px 30px #08172530;
+}
+.lumina-native .ln-part-title {display:block;padding:8px 11px;color:var(--ln-secondary);overflow-wrap:anywhere}
+.lumina-native button.ln-part-choice {
+  display:block;text-align:start;width:100%;padding:8px 11px;border-radius:7px;border:0;
+  background:transparent;color:inherit;cursor:pointer;
+}
+.lumina-native button.ln-part-choice:is(:hover,:focus-visible) {background:var(--ln-line)}
+.lumina-native button.ln-part-choice:focus-visible {outline:2px solid var(--ln-accent);outline-offset:-2px}
 .lumina-native input.ln-layer { padding-inline: 8px; }
 .lumina-native input.ln-layer[type="range"] { margin: 0; appearance: auto; padding: 0; }
 .lumina-native input.ln-layer::placeholder { color: currentColor; opacity: .63; }

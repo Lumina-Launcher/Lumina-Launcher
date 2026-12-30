@@ -1,11 +1,14 @@
 import { lstat, readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { MAX_WALLPAPER } from './validate.mjs';
 
 // Never serve the project directory. Local simulation data has a dedicated read-only route.
 const assets = new Map([
   ['/', 'preview.html'],
   ...['mark.svg', 'preview.css', 'preview.mjs', 'examples.mjs', 'runtime.js', 'simulator.js', 'runner.js', 'social.js',
-    'scene.js', 'scene.d.ts', 'native.css', 'native.mjs', 'designs.js', 'surface.html', 'designs.d.ts', 'validate.mjs', 'lumina.d.ts', 'manifest.schema.json', 'LICENSE'].map(name => ['/' + name, name])
+    'scene.js', 'scene.d.ts', 'native.css', 'native.mjs', 'appearance.d.ts', 'appearance-preview.mjs', 'appearance-preview.css', 'popover-preview.mjs',
+    'motion.mjs', 'motion.d.mts', 'motion.d.ts', 'motion-preview.mjs', 'motion.schema.json', 'collection-preview.mjs', 'scroll-preview.mjs',
+    'designs.js', 'surface.html', 'designs.d.ts', 'contract.mjs', 'validate.mjs', 'lumina.d.ts', 'manifest.schema.json', 'LICENSE'].map(name => ['/' + name, name])
 ]);
 const mime = {
   html: 'text/html', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml', css: 'text/css', js: 'text/javascript', mjs: 'text/javascript', json: 'application/json'
@@ -16,20 +19,21 @@ const workerPolicy = "default-src 'none'; script-src 'unsafe-eval'; connect-src 
 // The standalone renderer has its own script hash in a CSP meta tag (also used by WebView2).
 const surfacePolicy = "frame-ancestors 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
 
-export function startPreview(loadPackage, loadFixtures) {
-  return serve(assets, loadPackage, loadFixtures);
+export function startPreview(loadPackage, loadFixtures, revision) {
+  return serve(assets, loadPackage, loadFixtures, revision);
 }
 
 // The offline book shares the same read-only loopback server. Routes below
 // are generated exclusively from the SDK, never from an HTTP path or project.
 export async function startBook(lang = 'en') {
-  const { examples, kitSources, exampleAssets } = await import('./examples.mjs');
+  const { examples, kitSources, exampleFiles } = await import('./examples.mjs');
   const { groups } = await import('./types.mjs');
   const routes = new Map([
     ['/api/', '../index.html'], ['/api/index.html', '../index.html'],
+    ['/api/art/ripples.png', '../art/ripples.png'],
     ['/assets/brand/lumina.png', '../../assets/brand/lumina.png']
   ]);
-  for (const file of ['book.mjs', 'book.css', 'guides.mjs', 'llms.txt',
+  for (const file of ['book.mjs', 'book.css', 'guides.mjs', 'motion-guide.mjs', 'llms.txt',
     'ai/index.json', 'ai/zh-CN.md', 'ai/zh-TW.md', 'ai/en.md']) routes.set('/api/' + file, '../' + file);
   for (const file of ['index.html','workbench.mjs','workbench.css','optics.mjs','png.mjs','project.mjs']) {
     routes.set('/api/tools/glass/' + file, '../tools/glass/' + file);
@@ -38,17 +42,16 @@ export async function startBook(lang = 'en') {
   for (const file of assets.values()) routes.set('/api/sdk/' + file, file);
   routes.set('/api/sdk/types.mjs', 'types.mjs');
   for (const name of groups) routes.set('/api/types/' + name + '.json', '../types/' + name + '.json');
-  for (const section of ['core', 'ui', 'design', 'services', 'social', ...Object.keys(kitSources).map(name => 'kit-' + name)]) {
+  for (const section of ['contract', 'core', 'ui', 'design', 'services', 'social', ...Object.keys(kitSources).map(name => 'kit-' + name)]) {
     const file = 'reference/' + section + '.json';
     routes.set('/api/' + file, '../' + file);
   }
-  for (const [id, libs] of Object.entries(examples)) {
+  for (const id of Object.keys(examples)) {
     for (const locale of ['zh-CN', 'zh-TW', 'en']) {
       const shot = 'art/' + id + '-' + locale + '.webp';
       routes.set('/api/' + shot, '../' + shot);
     }
-    const images = (exampleAssets[id] || []).map(key => 'assets/' + key + '.png');
-    for (const name of ['lumina.json', 'main.js', ...libs.map(key => 'lib/' + key + '.js'), ...images]) {
+    for (const name of exampleFiles(id)) {
       const file = 'examples/' + id + '/' + name;
       routes.set('/api/' + file, '../' + file);
     }
@@ -67,10 +70,11 @@ async function readAsset(name) {
     if (segment !== '..' && !(await lstat(new URL(directory.href.slice(0, -1)))).isDirectory()) return;
   }
   const meta = await lstat(file);
-  if (meta.isFile() && meta.nlink === 1 && meta.size <= 2 * 1024 * 1024) return readFile(file);
+  const max = name.endsWith('/wallpaper.png') ? MAX_WALLPAPER : 2 * 1024 * 1024;
+  if (meta.isFile() && meta.nlink === 1 && meta.size <= max) return readFile(file);
 }
 
-async function serve(routes, loadPackage, loadFixtures) {
+async function serve(routes, loadPackage, loadFixtures, revision) {
   let host;
   const server = createServer({ requestTimeout: 5000, headersTimeout: 5000 }, async (req, res) => {
     const route = loadPackage ? req.url : req.url.split('?', 1)[0];
@@ -99,8 +103,12 @@ async function serve(routes, loadPackage, loadFixtures) {
     if (loadPackage && (preview || route === '/project.lumina.json')) {
       if (preview && req.headers['x-lumina-preview'] !== '1') return send(403, 'Forbidden');
       try {
+        // Only preview polls use this hint. A package download always re-reads and validates every input.
+        const tag = preview && revision ? '"' + revision() + '"' : null;
+        if (tag && req.headers['if-none-match'] === tag) return send(304);
         const project = await loadPackage();
         const result = preview ? { project, fixtures: loadFixtures ? await loadFixtures(project) : null } : project;
+        if (tag) res.setHeader('ETag', tag);
         return send(200, JSON.stringify(result), mime.json);
       } catch (error) {
         return send(422, JSON.stringify({ error: error.message }), mime.json);

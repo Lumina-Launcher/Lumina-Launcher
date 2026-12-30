@@ -11,9 +11,11 @@ export function sampleBundle(name) {
   };
   const sources = list("lib/").filter(f => f.endsWith(".js")).map(f => file("lib/" + f));
   const images = list("assets/").map(f => [f.slice(0, -4), file("assets/" + f, "base64")]);
-  const main = [...sources, file("main.js")].join("\n;\n");
-  const assets = images.length ? Object.fromEntries(images) : undefined;
-  return validatePackage({ ...JSON.parse(file("lumina.json")), main, ...(assets && { assets }) });
+  const pkg = JSON.parse(file("lumina.json"));
+  if (existsSync(new URL("main.js", root))) pkg.main = [...sources, file("main.js")].join("\n;\n");
+  if (images.length) pkg.assets = Object.fromEntries(images);
+  if (pkg.appearance?.background?.source === "package") pkg.wallpaper = file("wallpaper.png", "base64");
+  return validatePackage(pkg);
 }
 
 export function dimensions(manifest) {

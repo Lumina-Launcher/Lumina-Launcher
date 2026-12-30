@@ -5,8 +5,16 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const rows = JSON.parse(read("../../types/services.json"));
 const names = [
-  "Instance", "ContentKind", "Content", "Material", "Status", "Peer", "Message", "Snapshot", "Social",
-  "ProjectType", "Side", "Project", "Compatibility", "Search", "Results", "File", "Task", "Theme", "Settings"
+  "Instance", "InstanceFolder", "Dialog", "ContentKind", "Content", "Mod", "ContentOptions", "ContentPage", "ModPage",
+  "GameState", "World", "Worlds", "ModVersionOptions", "LocalMod", "ModPageOptions", "InstalledMod",
+  "SettingsPatch", "JavaRuntime", "JavaProvider", "Memory",
+  "PackState", "PackPreview", "ExportOptions", "ExportFormat", "ExportEntry", "ExportReport", "ExportPage",
+  "AccountSlot", "InstanceProfile", "InstancePatch", "InstanceScope", "DocumentBlock",
+  "OfficialExtension", "Material", "Status", "Peer", "Message", "Snapshot", "Social",
+  "Source", "Channel", "Loader", "MinecraftOptions", "MinecraftVersion", "MinecraftPage", "LoaderOptions", "LoaderVersion",
+  "LoaderPage", "CreateOptions", "ContentInstall", "ModpackInstall", "ProjectType", "Side", "Project", "Compatibility",
+  "Search", "Results", "File", "FileOptions", "FilePage", "Task", "Theme", "Settings",
+  "ProjectRef", "GalleryItem", "ProjectDetail", "Dependency", "FileDetail", "StatusOptions", "FileStatus", "LinkOptions"
 ].map(name => "Lumina" + name);
 const source = read("../lumina.d.ts").replace(/\/\*\*[\s\S]*?\*\//g, "");
 const declarations = new Map();
@@ -19,15 +27,22 @@ for (const item of source.split(/\n(?=(?:interface|type|declare const) )/)) {
 // Keep players as one object field and include the filters inherited by LuminaSearch.
 function fieldsOf(name) {
   const syntax = declarations.get(name);
+  if (name === "LuminaSettingsPatch") {
+    const omitted = [...syntax.matchAll(/"(\w+)"/g)].map(match => match[1]);
+    const readonly = [...declarations.get("LuminaSettings").matchAll(/readonly (\w+):/g)].map(match => match[1]);
+    assert.deepEqual(omitted.sort(), readonly.sort());
+    return fieldsOf("LuminaSettings").filter(field => !omitted.includes(field.name))
+      .map(field => ({ ...field, optional: true }));
+  }
   if (syntax.startsWith("type ") || name === "LuminaSocial") return [];
   const base = / extends (\w+)/.exec(syntax)?.[1];
   const body = syntax.slice(syntax.indexOf("{") + 1, -1).trim();
   const lines = body.split(body.includes("\n") ? "\n" : ";").map(line => line.trim()).filter(Boolean);
   const fields = lines.map(line => {
-    const [, key, mark, type] = /^(\w+)(\??): (.+)$/.exec(line);
+    const [, key, mark, type] = /^(?:readonly )?(\w+)(\??): (.+)$/.exec(line);
     return { name: key, type, optional: mark === "?" };
   });
-  return base ? fieldsOf(base).concat(fields) : fields;
+  return base ? fieldsOf(base).filter(field => !fields.some(item => item.name === field.name)).concat(fields) : fields;
 }
 
 function localized(text, label) {

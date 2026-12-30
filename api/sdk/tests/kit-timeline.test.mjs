@@ -270,7 +270,7 @@ test("all twelve trilingual references link to existing methods and run independ
     cascade: [70, 0, 70], apply: [0, 1]
   };
   const names = new Set(readdirSync(new URL("../../reference/", import.meta.url))
-    .filter(name => name.endsWith(".json")).flatMap(name => JSON.parse(read("../../reference/" + name)).map(r => r.name)));
+    .filter(name => name.endsWith(".json") && name !== "contract.json").flatMap(name => JSON.parse(read("../../reference/" + name)).map(r => r.name)));
   const localized = labels => {
     assert.equal(labels.length, 3);
     assert.match(labels[0], /\p{Script=Han}/u);

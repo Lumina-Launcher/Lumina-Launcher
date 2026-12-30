@@ -8,7 +8,21 @@
 
 ## 简体中文
 
-**开发预览。** 无需安装启动器，打开百科就能试示例、查参数、生成清单。安装扩展需要支持 API 1 的 Lumina 桌面版。本仓库不提供启动器安装包。
+**正在开发中，接口和行为后续可能变动。** 无需安装启动器，打开百科就能试示例、查参数、生成清单。安装扩展需要支持 API 1 的 Lumina 桌面版。本仓库不提供启动器安装包。
+
+要保留布局、换背景和材质，在仓库根目录运行 `node api/sdk/cli.mjs new my-theme seaglass`。主题只需外观权限。只做快捷操作可用零权限的 `contributes.bindings`。玩家在管理器里分别应用。
+
+只隐藏相机、重排模组按钮或插入设置入口，用 `contributes.layout`。静态布局可零权限且无需脚本。已有脚本包可用 `contributes.tab` 控制主标签。
+
+要重排导航和窗口按钮，在 `ui.scene` 项目中声明 `contributes.window` 为 `custom`。要替换指定页面，参考 `horizon` 的 `contributes.pages`。首页也要明确声明，由玩家选择。
+
+用 `contributes.entries` 声明工具，再用 `ctx.navigation.openEntry` 把入口放在自定义按钮或菜单里。用 `lumina.mount` 让库在首个事件前注册监听器。场景设 `wallpaper: true` 可保留玩家壁纸。
+
+开发下载页看「下载与安装」。用 `ctx.versions` 查询游戏和加载器，`ctx.catalog` 读取资源版本，`ctx.install` 交给启动器核对并直接排队。「重做资源详情」展示独立布局与返回导航。
+
+「启动设置与诊断」包含 Java、内存和网络状态。「整合包导入与导出」展示怎样在自己的页面选包、预览和勾选导出内容。按实例 ID 操作用 `ctx.instances.at(id)`。
+
+「游戏、实例与本地模组」演示如何从存档启动、取消启动、拖动实例排序，以及给已安装的模组换版本或从回收站还原。
 
 下载完整仓库，使用 Node.js 22.13 或更高版本。在包含 `api` 文件夹的仓库根目录执行命令，无需安装依赖。
 
@@ -30,7 +44,21 @@ node api/sdk/cli.mjs pack my-tool
 
 ## 繁體中文
 
-**開發預覽。** 開啟百科就能試用範例、查詢參數及產生資訊清單。安裝擴充功能需要支援 API 1 的 Lumina 桌面版。此儲存庫未提供啟動器安裝檔。
+**正在開發中，介面與行為日後可能調整。** 開啟百科就能試用範例、查詢參數及產生資訊清單。安裝擴充功能需要支援 API 1 的 Lumina 桌面版。此儲存庫未提供啟動器安裝檔。
+
+要保留配置、更換背景與材質，在儲存庫根目錄執行 `node api/sdk/cli.mjs new my-theme seaglass`。佈景主題僅需外觀權限。只做快捷操作可用零權限的 `contributes.bindings`。玩家在管理員裡分別套用。
+
+只隱藏相機、重排模組按鈕或加入設定入口，使用 `contributes.layout`。靜態版面無須權限及指令碼。已有指令碼套件可用 `contributes.tab` 控制主分頁。
+
+要重排導覽與視窗按鈕，在 `ui.scene` 專案中宣告 `contributes.window` 為 `custom`。要替換指定頁面，參考 `horizon` 的 `contributes.pages`。首頁也要明確宣告，由玩家選擇。
+
+用 `contributes.entries` 宣告工具，再用 `ctx.navigation.openEntry` 把入口放在自訂按鈕或選單裡。用 `lumina.mount` 讓函式庫在第一個事件前註冊監聽器。場景設 `wallpaper: true` 可保留玩家桌布。
+
+開發下載頁請看「下載與安裝」。用 `ctx.versions` 查詢遊戲和載入器、`ctx.catalog` 讀取資源版本、`ctx.install` 交給啟動器核對後直接排入佇列。「重做資源詳細資料」示範獨立配置與返回導覽。
+
+「啟動設定與診斷」包含 Java、記憶體和網路狀態。「整合包匯入及匯出」示範如何在自訂頁面選取、預覽和勾選匯出內容。依實例 ID 操作使用 `ctx.instances.at(id)`。
+
+「遊戲、實例與本機模組」示範如何從存檔啟動、取消啟動、拖曳實例排序，以及為已安裝的模組切換版本或從資源回收筒還原。
 
 下載完整儲存庫，使用 Node.js 22.13 以上版本。在包含 `api` 資料夾的儲存庫根目錄執行指令，不需額外安裝相依套件。
 
@@ -52,7 +80,21 @@ node api/sdk/cli.mjs pack my-tool
 
 ## English
 
-**Developer preview.** Try examples, check parameters and build a manifest in the guide. Desktop installation requires a Lumina build with API 1 support. This repository does not include a launcher installer.
+**In development. APIs and behavior may change.** Try examples, check parameters and build a manifest in the guide. Desktop installation requires a Lumina build with API 1 support. This repository does not include a launcher installer.
+
+To keep the native layout and restyle its surfaces, run `node api/sdk/cli.mjs new my-theme seaglass`. Themes need only the appearance permission. Shortcut-only packages can use `contributes.bindings` with zero permissions. Players apply the two independently.
+
+Use `contributes.layout` to hide the camera, move Mods or add a Settings entry without a script or permissions. A scripted package can control its dedicated tab with `contributes.tab`.
+
+For custom navigation and window controls, set `contributes.window` to `custom` in a `ui.scene` project. For page replacements see `contributes.pages` in `horizon`. Include Home explicitly and let players choose it.
+
+Declare tools in `contributes.entries` and open them from your own buttons or menus with `ctx.navigation.openEntry`. Call `lumina.mount` for libraries that listen to the first event. Set `wallpaper: true` in scenes to keep the player’s wallpaper.
+
+See Downloads and installation for `ctx.versions`, `ctx.catalog` and `ctx.install`. The launcher verifies requests and queues jobs directly. Custom project details covers layout and back navigation.
+
+See Launch settings and diagnostics for Java, memory and network state. Modpack import and export covers in-page previews and export checklists. Target an instance by ID with `ctx.instances.at(id)`.
+
+Game, instances and local mods shows how to launch a world, cancel startup, drag to reorder instances, switch mod versions and restore a mod from the trash.
 
 Download the full repository. Use Node.js 22.13 or newer and run commands in the repository root, the directory containing `api`. No extra dependencies are required.
 
@@ -78,7 +120,8 @@ Install the generated `<id>.lumina.json` in your project folder. Read offline wi
 | --- | --- | --- | --- |
 | [hello](examples/hello/) | 传送门坐标换算 | 傳送門座標換算 | Portal coordinates |
 | [studio-native](examples/studio-native/) | 重做主界面 | 重做主介面 | Custom home screen |
-| [horizon](examples/horizon/) | 多页导航、任务和设置 | 多頁導覽、工作及設定 | Navigation, tasks and settings |
+| [horizon](examples/horizon/) | 按页接管、悬停操作、模组和设置 | 逐頁接管、停留操作、模組和設定 | Page overrides, hover actions, mods and settings |
+| [seaglass](examples/seaglass/) | 原生换肤、微光动画和快捷操作 | 原生換膚、微光動畫與快捷操作 | Native styling, glints and shortcuts |
 | [appearance](examples/appearance/) | 修改现有外观 | 變更現有外觀 | Restyle the launcher |
 | [motion-lab](examples/motion-lab/) | 入场编排，逐帧调整节奏并复制原生 JS | 入場編排，逐格調整節奏並複製原生 JS | Motion Desk, scrub transitions and copy native JS |
 | [orbit](examples/orbit/) | 方块星历，预览昼夜与月相并复制 `/time set` | 方塊星曆，預覽晝夜與月相並複製 `/time set` | Daylight, preview the sky and moon phase and copy `/time set` |
@@ -102,7 +145,12 @@ node api/sdk/cli.mjs types LuminaStatus.players --lang zh-CN --json
 | --- | --- |
 | [ai/index.json](ai/index.json) | Machine-readable index, examples and libraries |
 | [llms.txt](llms.txt) | Entry points for coding assistants |
+| [sdk/appearance.d.ts](sdk/appearance.d.ts) | Themes, page assignments, custom frames and shortcuts |
+| [sdk/scene.d.ts](sdk/scene.d.ts) | Native layers, collections, popovers and window controls |
+| [sdk/motion.d.ts](sdk/motion.d.ts) | Wallpaper motion graph data |
+| [sdk/motion.d.mts](sdk/motion.d.mts) | Node authoring helpers |
+| [reference/contract.json](reference/contract.json) | Machine-readable vocabulary and budgets |
 | [sdk/lumina.d.ts](sdk/lumina.d.ts) | Types for the host, native widgets and layers |
 | [sdk/manifest.schema.json](sdk/manifest.schema.json) | Source manifest schema |
 | [sdk/LICENSE](sdk/LICENSE) | SDK and API examples · MIT |
-| [examples/LICENSE](examples/LICENSE) | Templates and sample service · MIT |
+| [examples/LICENSE](examples/LICENSE) | Templates, preview artwork including ripples.png and sample service · MIT |

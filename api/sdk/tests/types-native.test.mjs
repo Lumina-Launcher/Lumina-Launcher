@@ -4,9 +4,9 @@ import { readFileSync } from "node:fs";
 
 // Keep these checks offline. Only the SDK and examples checked into this repository run here.
 const read = file => readFileSync(new URL(file, import.meta.url), "utf8");
-const rows = JSON.parse(read("../../types/native.json"));
+const rows = ["native", "appearance"].flatMap(group => JSON.parse(read("../../types/" + group + ".json")));
 const types = new Map(rows.map(row => [row.name, row]));
-const source = read("../scene.d.ts").replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+const source = ["scene", "appearance", "motion"].map(name => read("../" + name + ".d.ts")).join("\n").replace(/\/\*\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
 const declarations = new Map();
 for (const item of source.split(/\n(?=(?:interface|type|declare const) )/)) {
   const name = /^(?:interface|type) (Lumina\w+)/.exec(item.trim())?.[1];
@@ -15,22 +15,25 @@ for (const item of source.split(/\n(?=(?:interface|type|declare const) )/)) {
 const compact = text => text.replace(/[\s;]+/g, "");
 const sorted = fields => fields.slice().sort((a, b) => a.name.localeCompare(b.name));
 
-// This declaration file uses flat fields, two Required bases and one Pick subset.
+// Resolve static field subsets and required bases used by the native layer models.
 // Method signatures on LuminaScene are covered in the API method reference.
 function fieldsOf(name) {
   const text = declarations.get(name);
   if (name === "LuminaScene") return [];
-  const pick = /Pick<(\w+), (.+)>/.exec(text);
-  if (pick) {
-    const keys = new Set([...pick[2].matchAll(/"(\w+)"/g)].map(m => m[1]));
-    return fieldsOf(pick[1]).filter(field => keys.has(field.name));
-  }
-  if (text.startsWith("type ")) return [];
+  const subset = /\b(Pick|Omit)<(\w+),\s*([^>]+)>/.exec(text);
   const base = /extends Required<(\w+)>/.exec(text)?.[1];
-  const fields = base ? fieldsOf(base).map(field => ({ ...field, optional: false })) : [];
+  let fields = [];
+  if (subset) {
+    const keys = new Set([...subset[3].matchAll(/"(\w+)"/g)].map(m => m[1]));
+    fields = fieldsOf(subset[2]).filter(field => keys.has(field.name) === (subset[1] === "Pick"));
+  } else if (base) {
+    fields = fieldsOf(base);
+  }
+  if (text.includes("Required<")) fields = fields.map(field => ({ ...field, optional: false }));
+  if (text.startsWith("type ")) return fields;
   const body = text.slice(text.indexOf("{") + 1, text.lastIndexOf("}"));
   for (const line of body.split(/[;\n]/).map(s => s.trim()).filter(Boolean)) {
-    const match = /^(\w+)(\?)?: (.+)$/.exec(line);
+    const match = /^(?:readonly )?"?([\w.]+)"?(\?)?: (.+)$/.exec(line);
     assert.ok(match, name + "." + line);
     fields.push({ name: match[1], type: match[3], optional: !!match[2] });
   }
@@ -49,7 +52,7 @@ function localized(description, label) {
 }
 
 test("the native dictionary matches all scene declarations, inherited fields and optional flags", () => {
-  assert.equal(rows.length, 15);
+  assert.equal(rows.length, 57);
   assert.equal(types.size, rows.length);
   assert.deepEqual([...types.keys()].sort(), [...declarations.keys()].sort());
   for (const row of rows) {
@@ -70,7 +73,9 @@ const createLumina = new Function(read("../scene.js") + "\n" + read("../runtime.
 function host(locale = "en", reducedMotion = false, permission = true) {
   return createLumina({
     locale, reducedMotion, event: { type: "open" }, state: {}, storage: {}, form: { search: "Sky" },
-    extension: { name: "Garden", permissions: permission ? ["ui.scene"] : [] },
+    extension: { name: "Garden", permissions: permission ? ["ui.scene", "instances.read", "catalog.read", "accounts.show"] : [] },
+    accounts: [{ id: "acct-" + "a".repeat(32), current: true, reauth: false }],
+    instances: [{ id: "local", name: "Local" }],
     assets: { badge: { width: 64, height: 64 } }
   }, () => assert.fail("A type example must not issue requests"));
 }
@@ -134,21 +139,39 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
   });
 }
 
-test("all eight layer kinds expose only the documented common and kind-specific fields", () => {
+test("all native layer kinds expose only the documented common and kind-specific fields", () => {
   const { scene } = host();
   const layers = [
     scene.box(0, 0, 10, 12), scene.text("Example", 0, 0, 120, 30),
     scene.button("play", "Play", 0, 0, 120, 30), scene.input("search", "Name", 0, 0, 120, 30),
     scene.toggle("mute", "Mute", true, 0, 0, 120, 30), scene.slider("speed", "Speed", 0.751, 0, 0, 120, 30),
-    scene.image("badge", 0, 0, 32, 32), scene.line(0, 0, 40, 40)
+    scene.image("badge", 0, 0, 32, 32), scene.line(0, 0, 40, 40),
+    scene.art("art-" + "b".repeat(32), 8, 8, 40, 40), scene.document("info", "Text", 8, 60, 240, 70),
+    scene.instanceIcon("local", 4, 4, 32, 32), scene.account(4, 4, 120, 32),
+    scene.minecraftIcon("mc:grass", 4, 4, 32, 32), scene.accountSlot("acct-" + "a".repeat(32), "full", 4, 4, 120, 32),
+    scene.part("statusBar", 0, 0, 120, 32, { content: "label" }),
+    scene.zone("split", 8, 40, 100, 40, { triggers: ["drag"], alt: "Move" }),
+    ...scene.scroll("details", 20, 5, 300, 160, { contentHeight: 1800, notify: true,
+      layers: [scene.text("End", 8, 1720, 120, 35)] }),
+    scene.collection("library", [{ id: "first", label: "First" }], { x: 8, y: 16, width: 240, height: 80 }),
+    ...scene.popover("quick", 10, 10, 64, 40, { alt: "Tasks", width: 148, height: 60,
+      layers: [scene.button("jobs", "Tasks", 8, 8, 132, 44)] })
   ];
-  const conditional = { input: ["value"], toggle: ["checked"], slider: ["position", "steps"], image: ["alt", "fit"] };
+  const conditional = { input: ["value"], toggle: ["checked"], slider: ["position", "steps"], image: ["alt", "fit"],
+    art: ["alt", "fit"], instanceIcon: ["alt"], minecraftIcon: ["alt"], accountSlot: ["alt", "content"],
+    account: ["alt"], part: ["alt", "content", "part"], popover: ["alt", "popover"], zone: ["alt", "triggers"],
+    scroll: ["alt", "scroll"], collection: ["collection"] };
   const optional = types.get("LuminaLayer").fields.filter(f => f.optional).map(f => f.name);
   for (const layer of layers) {
     assertFields("LuminaLayer", layer);
-    assert.deepEqual(optional.filter(k => Object.hasOwn(layer, k)).sort(), conditional[layer.kind] ?? []);
+    assert.deepEqual(optional.filter(k => Object.hasOwn(layer, k)).sort(),
+      [...(conditional[layer.kind] ?? []), ...(layer.owner ? ["owner"] : [])].sort());
   }
   const [box, text, button, input, toggle, slider, image, line] = layers;
+  const glass = scene.box(0, 0, 40, 40, { backdrop: { kind: "liquid", blur: 2 } });
+  assertFields("LuminaLayer", glass);
+  assert.deepEqual(glass.backdrop, { kind: "liquid", blur: 2 });
+  assert.equal(glass.fill, "#00000000");
   assert.equal(box.fill, "#FFFFFF");
   assert.equal(box.border, 0);
   assert.equal(text.color, "#1D2929");
@@ -181,7 +204,7 @@ test("scene defaults, sampling, reduced motion, permissions and null behavior ma
   assert.equal(scene.at(frames, 500).dy, 8);
   const layer = scene.box(0, 0, 40, 40, { frames });
   assert.deepEqual(ui.scene([false, layer, undefined, null]).scene, {
-    title: "Garden", width: 900, height: 540, background: "#F6F5F1", play: "main", layers: [layer]
+    title: "Garden", width: 900, height: 540, background: "#F6F5F1", wallpaper: false, play: "main", layers: [layer]
   });
   const reduced = host("en", true);
   assert.deepEqual(reduced.ui.scene(layer).scene.layers[0].frames, [scene.frame(0, { dy: 8 })]);

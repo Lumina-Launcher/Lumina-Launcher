@@ -15,12 +15,19 @@ const button = s.button("go", "Play", 12, 4, 100, 42);
 const frame = s.frame(0);
 const fails = (run, code = "invalid_argument") => assert.throws(run, { code });
 
+test("using a host wallpaper keeps the fallback color and accepts only a boolean", () => {
+  const data = build([tile], { wallpaper: true, background: "#122334" });
+  assert.equal(data.wallpaper, true);
+  assert.equal(data.background, "#122334");
+  for (const wallpaper of [null, 0, "file", {}, []]) fails(() => build([tile], { wallpaper }));
+});
+
 test("canonical scene data has one flat, JSON-safe layer list and no extra fields", () => {
   const circle = s.circle(15, 10, 5, { stroke: "#012345", border: 1 });
   assert.deepEqual([circle.x, circle.y, circle.width, circle.height, circle.radius], [10, 5, 10, 10, 5]);
   const data = build([tile, [false, circle, [null, undefined, button]], s.text(0, 1, 2, 7, 8)]);
   assert.deepEqual(data, {
-    title: "Cove", width: 900, height: 540, background: "#F6F5F1", play: "main",
+    title: "Cove", width: 900, height: 540, background: "#F6F5F1", wallpaper: false, play: "main",
     layers: [tile, circle, button, s.text("0", 1, 2, 7, 8)]
   });
   assert.deepEqual(data, JSON.parse(JSON.stringify(data)));
@@ -193,8 +200,10 @@ test("Frostmere fits the viewport in all locales and themes, with finite snowfal
   assert.equal(pkg.refreshMs, undefined);
   for (const [locale, launch] of Object.entries({ en: "Play", "zh-CN": "启动游戏", "zh-TW": "啟動遊戲" })) {
     for (const theme of ["light", "dark", "oled"]) {
-      for (const [width, height] of [[320, 200], [360, 640], [1080, 680]]) {
-        const app = setup({ locale, theme, window: { width, height, scale: 1 } });
+      for (const [areaWidth, areaHeight] of [[820, 442], [900, 522], [1080, 642], [1400, 862]]) {
+        const app = setup({ locale, theme, window: { width: areaWidth, height: areaHeight, scale: 1 } });
+        // Frostmere limits the internal canvas to 1320 px and preserves the host's aspect ratio.
+        const width = Math.min(areaWidth, 1320), height = Math.round(areaHeight * width / areaWidth);
         const first = await app.draw();
         assert.equal(first.width, width);
         assert.equal(first.height, height);

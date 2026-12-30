@@ -2,11 +2,11 @@
   {
     "name": "LuminaInstance",
     "description": [
-      "ctx.instances 返回的实例概况。切换实例时使用 id，各字段反映本次事件的状态。",
-      "ctx.instances 傳回的實例概況。切換實例時請用 id，各欄位反映這次事件的狀態。",
-      "A snapshot from ctx.instances. Use id to select an instance and read its status again on later events."
+      "游戏实例摘要。仅 current() 在实例详情获授权后额外返回可选字段。",
+      "遊戲實例摘要。只有 current() 在實例詳細資料獲授權後額外傳回選用欄位。",
+      "Game instance summary. Only current() adds the optional fields with instances.details authorization."
     ],
-    "syntax": "interface LuminaInstance {\n  id: string\n  name: string\n  mcVersion: string\n  loader: string\n  running: boolean\n}",
+    "syntax": "interface LuminaInstance {\n  id: string\n  name: string\n  mcVersion: string\n  loader: string\n  running: boolean\n  lastPlayed?: string | null\n  notes?: string\n  homeMessage?: string\n  loaderVersion?: string | null\n}",
     "example": "({ id: \"harbour\", name: \"Harbour\", mcVersion: \"1.21.1\", loader: \"Fabric\", running: false })",
     "fields": [
       {
@@ -58,8 +58,70 @@
           "為 true 時，啟動器偵測到這個實例正在執行。",
           "True when the launcher sees this instance running."
         ]
+      },
+      {
+        "name": "lastPlayed",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "最近游玩的 UTC 时间（ISO 8601），从未游玩为 null。",
+          "最近遊玩的 UTC 時間（ISO 8601），從未遊玩為 null。",
+          "Last played time in ISO 8601 UTC or null if never played."
+        ]
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "用户备注，最多 2048 字符，默认空串。",
+          "使用者備註，最多 2048 字元，預設空字串。",
+          "User notes up to 2048 characters, empty by default."
+        ]
+      },
+      {
+        "name": "homeMessage",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "首页消息，最多 1024 字符，默认空串。",
+          "首頁訊息，最多 1024 字元，預設空字串。",
+          "Home message up to 1024 characters, empty by default."
+        ]
+      },
+      {
+        "name": "loaderVersion",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "加载器版本，最多 128 字符，原版为 null。",
+          "載入器版本，最多 128 字元，原版為 null。",
+          "Loader version up to 128 characters, null for vanilla."
+        ]
       }
     ]
+  },
+  {
+    "name": "LuminaInstanceFolder",
+    "description": [
+      "可请求打开的当前实例目录。使用名称，不传入路径。",
+      "可要求開啟的目前實例資料夾。使用名稱，不傳入路徑。",
+      "A known folder in the current instance. Use a name without a path."
+    ],
+    "syntax": "type LuminaInstanceFolder = \"root\" | \"screenshots\" | \"shaderpacks\" | \"resourcepacks\" | \"mods\" | \"config\" | \"saves\" | \"logs\"",
+    "example": "\"screenshots\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaDialog",
+    "description": [
+      "由启动器显示的预设弹窗或管理页。",
+      "由啟動器顯示的預設對話框或管理頁。",
+      "A predefined host dialog or management screen."
+    ],
+    "syntax": "type LuminaDialog = \"createInstance\" | \"importModpack\" | \"changeLoader\" | \"tasks\" | \"community\"",
+    "example": "\"tasks\"",
+    "fields": []
   },
   {
     "name": "LuminaContentKind",
@@ -75,9 +137,9 @@
   {
     "name": "LuminaContent",
     "description": [
-      "当前实例中的一个文件或目录。ctx.content.list 只提供清单信息。",
-      "目前實例中的一個檔案或目錄。ctx.content.list 只提供清單資訊。",
-      "One file or directory in the selected instance. ctx.content.list returns metadata only."
+      "取自当前实例的文件或目录摘要。可通过 ctx.content.page 分页读取。",
+      "來自目前實例的檔案或資料夾摘要。可透過 ctx.content.page 分頁讀取。",
+      "File or directory summary for the selected instance. Read in pages with ctx.content.page."
     ],
     "syntax": "interface LuminaContent { name: string; enabled: boolean; bytes: number | null }",
     "example": "({ name: \"Lantern-Trails.jar.disabled\", enabled: false, bytes: 60112 })",
@@ -110,6 +172,180 @@
           "文件大小，单位为字节。目录为 null，统计时可跳过。",
           "檔案大小，以位元組計。目錄為 null，加總時可略過。",
           "File size in bytes. Directories have null size and can be skipped when adding sizes."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMod",
+    "description": [
+      "当前实例模组。用 mods.page({ metadata: true }) 取得完整本地字段，其他读取可能省略。",
+      "目前實例模組。用 mods.page({ metadata: true }) 取得完整本機欄位，其他讀取可能省略。",
+      "Mod in the current instance. Use mods.page({ metadata: true }) for all local fields. Other reads may omit metadata."
+    ],
+    "syntax": "interface LuminaMod extends LuminaContent {\n  title?: string\n  version?: string\n  pinned?: boolean\n  updateAvailable?: boolean\n  project?: { source: LuminaSource, id: string, fileId: string | null } | null\n  icon?: string | null\n  modId?: string\n  updateVersion?: string | null\n  updateFileId?: string | null\n}",
+    "example": "{ name: \"Winds.jar\", enabled: true, bytes: 8040 }",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "文件名或目录名，保留 .disabled 后缀，不含完整路径。",
+          "檔名或目錄名稱，保留 .disabled 後綴，不含完整路徑。",
+          "File or directory name, including any .disabled suffix, without the full path."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "名称带 .disabled 后缀时为 false。为 true 也不能确认游戏已加载该项。",
+          "名稱帶有 .disabled 後綴時為 false。即使為 true，也無法確認遊戲已載入該項目。",
+          "False for a .disabled suffix. True does not guarantee that the game loaded this item."
+        ]
+      },
+      {
+        "name": "bytes",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "文件大小，单位为字节。目录为 null，统计时可跳过。",
+          "檔案大小，以位元組計。目錄為 null，加總時可略過。",
+          "File size in bytes. Directories have null size and can be skipped when adding sizes."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "缓存中的显示名，缺失时用 name。",
+          "快取中的顯示名稱，缺少時用 name。",
+          "Cached display name. Fall back to name."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "已缓存的模组版本。",
+          "已快取的模組版本。",
+          "Cached mod version."
+        ]
+      },
+      {
+        "name": "pinned",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "已缓存的版本锁定状态，缺失时为未知。",
+          "快取的版本鎖定狀態，缺少時為未知。",
+          "Cached version pin. A missing field means unknown."
+        ]
+      },
+      {
+        "name": "updateAvailable",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "已有缓存是否提示可更新。缺失时为未知。",
+          "現有快取是否提示可更新。缺少時為未知。",
+          "Whether a cached result indicates an update. Omission means unknown."
+        ]
+      },
+      {
+        "name": "project",
+        "type": "{ source: LuminaSource, id: string, fileId: string | null } | null",
+        "optional": true,
+        "description": [
+          "已识别来源、项目和可选文件 ID。没有可靠绑定时为 null。",
+          "已辨識來源、專案和可選檔案 ID。沒有可靠綁定時為 null。",
+          "Bound source, project and optional file ID. Null without a verified binding."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "可用时提供 scene.art 图标句柄，绘制另需 catalog.read。",
+          "可用時提供 scene.art 圖示代號，繪製另需 catalog.read。",
+          "Optional artwork handle for scene.art. Drawing requires catalog.read."
+        ]
+      },
+      {
+        "name": "modId",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "本地模组 ID。",
+          "本機模組 ID。",
+          "Local Mod ID."
+        ]
+      },
+      {
+        "name": "updateVersion",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "可靠缓存中的更新版本，无可用信息时为 null。",
+          "可靠快取中的更新版本，無可用資訊時為 null。",
+          "Verified cached update version or null."
+        ]
+      },
+      {
+        "name": "updateFileId",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "可靠缓存中的更新文件 ID，无可用信息时为 null。",
+          "可靠快取中的更新檔案 ID，無可用資訊時為 null。",
+          "Verified cached update file ID or null."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaOfficialExtension",
+    "description": [
+      "官方扩展摘要。不会列出社区扩展。",
+      "官方擴充功能摘要。不會列出社群擴充功能。",
+      "Official extension summary. Excludes community extensions."
+    ],
+    "syntax": "interface LuminaOfficialExtension {\n  id: \"blueprints\" | \"studio\" | \"light\" | \"trace\" | \"openrr\" | \"dlssrr\" | \"wardrobe\" | \"terrain\"\n  name: string\n  installed: boolean\n}",
+    "example": "{ id: \"wardrobe\", name: \"Wardrobe\", installed: true }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "\"blueprints\" | \"studio\" | \"light\" | \"trace\" | \"openrr\" | \"dlssrr\" | \"wardrobe\" | \"terrain\"",
+        "optional": false,
+        "description": [
+          "官方扩展的固定标识。",
+          "官方擴充功能的固定識別碼。",
+          "Stable official extension identifier."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "官方扩展的显示名称。",
+          "官方擴充功能的顯示名稱。",
+          "Display name of the official extension."
+        ]
+      },
+      {
+        "name": "installed",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "当前是否已经安装。",
+          "目前是否已經安裝。",
+          "Current installation status."
         ]
       }
     ]
@@ -490,21 +726,21 @@
   {
     "name": "LuminaProject",
     "description": [
-      "搜索和查询项目详情时返回的资料。用户点击时，可将 id 和 type 传给 ctx.catalog.open 打开项目详情。",
-      "搜尋或查詢專案詳情時傳回的資料。使用者按下按鈕時，可將 id 和 type 傳給 ctx.catalog.open 開啟專案詳情。",
-      "Project metadata from ctx.catalog.search or ctx.catalog.project. On a user action, pass id and type to ctx.catalog.open to show native details."
+      "保留 source、id、type，后续按同一来源查询项目与文件。",
+      "保留 source、id、type，後續依同一來源查詢專案與檔案。",
+      "Keep source, id and type to query the same provider for details and files."
     ],
-    "syntax": "interface LuminaProject {\n  source: \"modrinth\"\n  id: string\n  slug: string\n  type: LuminaProjectType\n  title: string\n  summary: string\n  author: string | null\n  downloads: number\n  categories: string[]\n  clientSide: LuminaSide\n  serverSide: LuminaSide\n  updatedAt: string | null\n}",
-    "example": "({ source: \"modrinth\", id: \"mapDemo\", slug: \"harbour-map\", type: \"mod\", title: \"Harbour Map\", summary: \"Mark docks and trails.\", author: \"Harbour Club\", downloads: 24318, categories: [\"utility\", \"adventure\"], clientSide: \"required\", serverSide: \"optional\", updatedAt: \"2026-03-15T12:00:00Z\" })",
+    "syntax": "interface LuminaProject {\n  source: LuminaSource\n  id: string\n  slug: string\n  type: LuminaProjectType\n  icon: string | null\n  title: string\n  summary: string\n  author: string | null\n  downloads: number\n  categories: string[]\n  clientSide: LuminaSide\n  serverSide: LuminaSide\n  updatedAt: string | null\n}",
+    "example": "({ icon: \"art-11111111111111111111111111111111\", source: \"modrinth\", id: \"mapDemo\", slug: \"harbour-map\", type: \"mod\", title: \"Harbour Map\", summary: \"Mark docks and trails.\", author: \"Harbour Club\", downloads: 24318, categories: [\"utility\", \"adventure\"], clientSide: \"required\", serverSide: \"optional\", updatedAt: \"2026-03-15T12:00:00Z\" })",
     "fields": [
       {
         "name": "source",
-        "type": "\"modrinth\"",
+        "type": "LuminaSource",
         "optional": false,
         "description": [
-          "项目来源，当前固定为 modrinth。",
-          "專案來源，目前固定為 modrinth。",
-          "Project source. Currently always modrinth."
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
         ]
       },
       {
@@ -522,9 +758,9 @@
         "type": "string",
         "optional": false,
         "description": [
-          "便于阅读的项目短名，也可用于查询项目。",
-          "便於閱讀的專案短名，也可用來查詢專案。",
-          "Human-readable project identifier that also works for lookups."
+          "便于阅读的项目短名。仅 Modrinth 支持按短名查询。",
+          "便於閱讀的專案短名。僅 Modrinth 支援依短名查詢。",
+          "Readable short name. Only Modrinth accepts this as a query identifier."
         ]
       },
       {
@@ -535,6 +771,16 @@
           "资源类别。打开项目时传入此值可保留正确的类别。",
           "資源類別。開啟專案時傳入這個值可保留正確的類別。",
           "Resource type. Pass this when opening the project to select the right category."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "图标绘制句柄。非空时传给 scene.art。脚本不读取像素或网址。",
+          "圖示繪製代碼。非空時傳給 scene.art。指令碼無法讀取像素或網址。",
+          "Image handle for scene.art when present. Scripts do not receive the URL or pixels."
         ]
       },
       {
@@ -626,7 +872,7 @@
       "搜尋專案與列出版本共用的相容性篩選條件。省略的欄位不參與篩選，同時設定兩項時必須全部符合。",
       "Compatibility filters shared by project searches and version listings. Omit either filter to leave it unrestricted. When both are set, both must match."
     ],
-    "syntax": "interface LuminaCompatibility { gameVersion?: string; loader?: string }",
+    "syntax": "interface LuminaCompatibility { gameVersion?: string; loader?: string; source?: LuminaSource }",
     "example": "({ gameVersion: \"1.21.1\", loader: \"fabric\" })",
     "fields": [
       {
@@ -648,6 +894,16 @@
           "載入器識別碼，例如 fabric。長 1–32 個字元，以小寫英文字母或數字開頭，也可含底線和連字號。",
           "Loader ID such as fabric. Use 1–32 lowercase ASCII letters or digits, with underscores and hyphens allowed after the first character."
         ]
+      },
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
       }
     ]
   },
@@ -658,7 +914,7 @@
       "ctx.catalog.search 的第二個參數。關鍵字另外傳入第一個參數，篩選、排序與分頁都放在這裡。",
       "Second argument to ctx.catalog.search. Pass the search text separately as the first argument and put filters, sorting and pagination here."
     ],
-    "syntax": "interface LuminaSearch extends LuminaCompatibility {\n  type?: LuminaProjectType\n  categories?: string[]\n  sort?: \"relevance\" | \"downloads\" | \"follows\" | \"newest\" | \"updated\"\n  offset?: number\n  limit?: number\n}",
+    "syntax": "interface LuminaSearch extends LuminaCompatibility {\n  type?: LuminaProjectType\n  categories?: string[]\n  gameVersions?: readonly string[]\n  loaders?: readonly string[]\n  sort?: \"relevance\" | \"downloads\" | \"follows\" | \"newest\" | \"updated\"\n  offset?: number\n  limit?: number\n}",
     "example": "({ type: \"mod\", gameVersion: \"1.21.1\", loader: \"fabric\", categories: [\"utility\"], sort: \"downloads\", offset: 0, limit: 10 })",
     "fields": [
       {
@@ -682,6 +938,16 @@
         ]
       },
       {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
         "name": "type",
         "type": "LuminaProjectType",
         "optional": true,
@@ -702,6 +968,26 @@
         ]
       },
       {
+        "name": "gameVersions",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "任选 1–12 个游戏版本，不能与 gameVersion 同传。不同组之间同时匹配。",
+          "任選 1–12 個遊戲版本，不可與 gameVersion 同傳。不同組之間同時符合。",
+          "Match any of 1–12 versions. Omit gameVersion. Other filter groups must also match."
+        ]
+      },
+      {
+        "name": "loaders",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "任选 1–8 个加载器，不能与 loader 同传。去重前计数。",
+          "任選 1–8 個載入器，不可與 loader 同傳。去重前計數。",
+          "Match any of 1–8 loaders, counted before deduplication. Omit loader."
+        ]
+      },
+      {
         "name": "sort",
         "type": "\"relevance\" | \"downloads\" | \"follows\" | \"newest\" | \"updated\"",
         "optional": true,
@@ -716,9 +1002,9 @@
         "type": "number",
         "optional": true,
         "description": [
-          "跳过的项目数，整数 0–10000，默认为 0。更换条件后从 0 开始。",
-          "略過的專案數，整數 0–10000，預設為 0。更換條件後從 0 開始。",
-          "Number of projects to skip. Use an integer from 0 to 10000, default 0. Reset it when filters change."
+          "从 0 开始，最多 10000。CurseForge 额外要求 offset + limit ≤ 10000。",
+          "從 0 開始，最多 10000。CurseForge 另要求 offset + limit ≤ 10000。",
+          "Start at 0. Maximum 10000. For CurseForge, offset + limit must also be at most 10000."
         ]
       },
       {
@@ -788,13 +1074,23 @@
   {
     "name": "LuminaFile",
     "description": [
-      "ctx.catalog.files 返回的单个发布版本，最多列出 32 个匹配版本。下载和安装由启动器的项目详情页处理。",
-      "ctx.catalog.files 傳回的單一發佈版本，最多列出 32 個相符版本。下載與安裝由啟動器的專案詳情頁處理。",
-      "One published version from ctx.catalog.files, which lists up to 32 matching versions. The launcher’s project page handles downloads and installation."
+      "目录中的一个可选文件。安装时将 id 传给 fileId，同时保留 source 和 projectId。",
+      "目錄中的一個可選檔案。安裝時將 id 傳給 fileId，同時保留 source 與 projectId。",
+      "One selectable catalog file. For installation pass id as fileId along with source and projectId."
     ],
-    "syntax": "interface LuminaFile {\n  id: string\n  projectId: string\n  name: string\n  version: string\n  releaseType: \"release\" | \"beta\" | \"alpha\"\n  loaders: string[]\n  gameVersions: string[]\n  bytes: number\n  downloads: number | null\n  publishedAt: string | null\n}",
-    "example": "({ id: \"mapDemo-2\", projectId: \"mapDemo\", name: \"Harbour Map · 1.21.1\", version: \"1.1.0\", releaseType: \"release\", loaders: [\"fabric\"], gameVersions: [\"1.21.1\"], bytes: 617280, downloads: 12159, publishedAt: \"2026-03-15T12:00:00Z\" })",
+    "syntax": "interface LuminaFile {\n  source: LuminaSource\n  id: string\n  projectId: string\n  name: string\n  version: string\n  releaseType: \"release\" | \"beta\" | \"alpha\"\n  loaders: string[]\n  gameVersions: string[]\n  bytes: number\n  downloads: number | null\n  publishedAt: string | null\n}",
+    "example": "({ source: \"modrinth\", id: \"mapDemo-2\", projectId: \"mapDemo\", name: \"Harbour Map · 1.21.1\", version: \"1.1.0\", releaseType: \"release\", loaders: [\"fabric\"], gameVersions: [\"1.21.1\"], bytes: 617280, downloads: 12159, publishedAt: \"2026-03-15T12:00:00Z\" })",
     "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": false,
+        "description": [
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
+        ]
+      },
       {
         "name": "id",
         "type": "string",
@@ -900,12 +1196,12 @@
   {
     "name": "LuminaTask",
     "description": [
-      "ctx.tasks 提供的启动器任务快照。列表最多包含 128 项，请在下一次事件中重新读取进度。",
-      "ctx.tasks 提供的啟動器工作快照。清單最多包含 128 項，請在下一次事件中重新讀取進度。",
-      "One task from the launcher’s snapshot of up to 128 entries. Read ctx.tasks again on a later event for updated progress."
+      "任务快照。按 unit 解释数值，未知时可用已格式化文本。",
+      "工作快照。依 unit 解讀數值，未知時可用已格式化的文字。",
+      "Task snapshot. Interpret numbers with unit. Use formatted text when a metric is unknown."
     ],
-    "syntax": "interface LuminaTask {\n  id: string\n  title: string\n  status: \"running\" | \"completed\" | \"failed\"\n  percent: number | null\n  speed: string\n  size: string\n}",
-    "example": "({ id: \"packs\", title: \"Harbour textures\", status: \"running\", percent: 62, speed: \"4.8 MiB/s\", size: \"120 MiB\" })",
+    "syntax": "interface LuminaTask {\n  id: string\n  title: string\n  status: \"running\" | \"completed\" | \"failed\"\n  percent: number | null\n  speed: string\n  size: string\n  downloaded: string\n  done: number | null\n  total: number | null\n  speedBps: number | null\n  unit: \"bytes\" | \"items\" | null\n  fraction: number | null\n}",
+    "example": "({ id: \"packs\", title: \"Harbour textures\", status: \"running\", percent: 62, speed: \"4.8 MiB/s\", size: \"120 MiB\", downloaded: \"74.4 MiB\", done: 78014054, total: 125829120, speedBps: 5033165, unit: \"bytes\", fraction: 0.62 })",
     "fields": [
       {
         "name": "id",
@@ -942,9 +1238,9 @@
         "type": "number | null",
         "optional": false,
         "description": [
-          "进度百分比，范围为 0–100，进度未知时为 null。传给 ui.progress 前先除以 100。",
-          "進度百分比，範圍為 0–100，進度未知時為 null。傳給 ui.progress 前先除以 100。",
-          "Progress from 0 to 100 percent, or null when indeterminate. Divide a known value by 100 for ui.progress."
+          "百分比 0–100，未知时为 null。进度条可直接用 fraction。",
+          "百分比 0–100，未知時為 null。進度列可直接用 fraction。",
+          "Percent from 0 to 100 or null. Use fraction for progress bars."
         ]
       },
       {
@@ -966,6 +1262,66 @@
           "已含單位的大小或傳輸量文字，可能為空。",
           "Formatted size or transferred amount, including units. May be empty."
         ]
+      },
+      {
+        "name": "downloaded",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已下载量的显示文本，总量未知时也可展示。",
+          "已下載量的顯示文字，總量未知時也可顯示。",
+          "Formatted amount downloaded, also useful when total size is unknown."
+        ]
+      },
+      {
+        "name": "done",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "已完成的字节数或项数。未知时为 null。",
+          "已完成的位元組數或項數。未知時為 null。",
+          "Bytes or items completed, or null if unknown."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "总字节数或总项数。未知时为 null。",
+          "總位元組數或總項數。未知時為 null。",
+          "Total bytes or items, or null when unknown."
+        ]
+      },
+      {
+        "name": "speedBps",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "每秒传输字节数，未知时为 null。",
+          "每秒傳輸位元組數，未知時為 null。",
+          "Bytes per second, or null when unknown."
+        ]
+      },
+      {
+        "name": "unit",
+        "type": "\"bytes\" | \"items\" | null",
+        "optional": false,
+        "description": [
+          "done 和 total 的单位。bytes 为字节，items 为项数，null 为未知。",
+          "done 與 total 的單位。bytes 為位元組，items 為項數，null 為未知。",
+          "Unit for done and total, either bytes, items or null."
+        ]
+      },
+      {
+        "name": "fraction",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "进度比例 0–1，未知时为 null。",
+          "進度比例 0–1，未知時為 null。",
+          "Progress from 0 to 1 or null if unknown."
+        ]
       }
     ]
   },
@@ -983,12 +1339,12 @@
   {
     "name": "LuminaSettings",
     "description": [
-      "ctx.settings.get() 返回启动器的偏好副本。更改偏好需要调用相应的设置方法并由用户确认。",
-      "ctx.settings.get() 會傳回啟動器偏好設定的副本。變更偏好需呼叫對應的設定方法，並由使用者確認。",
-      "Copy of launcher preferences returned by ctx.settings.get(). To change a preference, call its setter and let the user confirm."
+      "启动器偏好与只读状态。修改偏好时仅提交可写字段。",
+      "啟動器偏好與唯讀狀態。修改偏好時只送出可寫欄位。",
+      "Launcher preferences and read-only status. Submit only writable fields when saving."
     ],
-    "syntax": "interface LuminaSettings {\n  theme: LuminaTheme | \"system\"\n  locale: \"zh-CN\" | \"en-US\" | \"system\"\n  adaptive: boolean\n  rememberSize: boolean\n  minimizeToTray: boolean\n}",
-    "example": "({ theme: \"system\", locale: \"system\", adaptive: true, rememberSize: true, minimizeToTray: false })",
+    "syntax": "interface LuminaSettings {\n  theme: LuminaTheme | \"system\"\n  locale: \"zh-CN\" | \"en-US\" | \"system\"\n  adaptive: boolean\n  rememberSize: boolean\n  minimizeToTray: boolean\n  fullscreen: boolean\n  windowWidth: number\n  windowHeight: number\n  menuBlur: number\n  panoramaPercent: number\n  distortionPercent: number\n  fovEffectPercent: number\n  damageTiltPercent: number\n  fov: number\n  hideLightning: boolean\n  wallpaperFps: 0 | 12 | 15 | 24 | 30 | 45 | 60\n  instanceRailCentered: boolean\n  accessibilityEnabled: boolean\n  gameSystemLanguage: boolean\n  monochromeLogo: boolean\n  disableNarratorHotkey: boolean\n  showSplash: boolean\n  skipOnboarding: boolean\n  toggleSprint: boolean\n  toggleSneak: boolean\n  mouseSide: 0 | 1 | 2\n  verboseLogs: boolean\n  defaultIsolation: \"all\" | \"modded\" | \"snapshot\" | \"modded_snapshot\" | \"off\"\n  gameWindowTitle: string\n  visibility: \"keep\" | \"hide_reopen\" | \"hide_close\" | \"minimize\"\n  priority: \"high\" | \"normal\" | \"low\"\n  maxMemoryMb: number\n  optimizeMemory: boolean\n  encryptedDns: boolean\n  backgroundHealthMonitor: boolean\n  downloadStrategy: \"auto\" | \"official\" | \"bmclapi\"\n  readonly proxyMode: \"system\" | \"direct\" | \"custom\"\n  readonly curseforgeAvailable: boolean\n  readonly java: { busy: boolean, scanning: boolean, cancelling: boolean, major: number | null, percent: number | null }\n  readonly network: { checking: boolean, probing: boolean, reportReady: boolean, routeCount: number | null, rateMiBs: number | null, outcome: \"idle\" | \"ok\" | \"partial\" | \"failed\" }\n}",
+    "example": "{ theme: \"system\", locale: \"system\", adaptive: true, rememberSize: true, minimizeToTray: false, fullscreen: false, windowWidth: 854, windowHeight: 480, menuBlur: 5, panoramaPercent: 100, distortionPercent: 100, fovEffectPercent: 100, damageTiltPercent: 100, fov: 70, hideLightning: false, wallpaperFps: 30, instanceRailCentered: false, accessibilityEnabled: true, gameSystemLanguage: true, monochromeLogo: true, disableNarratorHotkey: true, showSplash: false, skipOnboarding: true, toggleSprint: false, toggleSneak: false, mouseSide: 0, verboseLogs: false, defaultIsolation: \"all\", gameWindowTitle: \"\", visibility: \"keep\", priority: \"normal\", maxMemoryMb: 0, optimizeMemory: false, encryptedDns: false, backgroundHealthMonitor: false, downloadStrategy: \"auto\", proxyMode: \"system\", curseforgeAvailable: false, java: { busy: false, scanning: false, cancelling: false, major: null, percent: null }, network: { checking: false, probing: false, reportReady: false, routeCount: null, rateMiBs: null, outcome: \"idle\" } }",
     "fields": [
       {
         "name": "theme",
@@ -1038,6 +1394,3867 @@
           "为 true 时，在支持托盘的环境中最小化或关闭窗口会将启动器收至系统托盘。",
           "為 true 時，在支援系統匣的環境中，最小化或關閉視窗會將啟動器收至系統匣。",
           "True when minimizing or closing the window sends the launcher to the system tray on supported systems."
+        ]
+      },
+      {
+        "name": "fullscreen",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "全屏游戏。true 开启，false 关闭。",
+          "全螢幕遊戲。true 開啟，false 關閉。",
+          "Fullscreen play. Use true to enable or false to disable."
+        ]
+      },
+      {
+        "name": "windowWidth",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏窗口宽度，整数 320–16384。",
+          "遊戲視窗寬度，整數 320–16384。",
+          "Game window width, an integer from 320 to 16384."
+        ]
+      },
+      {
+        "name": "windowHeight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏窗口高度，整数 240–16384。",
+          "遊戲視窗高度，整數 240–16384。",
+          "Game window height, an integer from 240 to 16384."
+        ]
+      },
+      {
+        "name": "menuBlur",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏菜单模糊，整数 0–10。",
+          "遊戲選單模糊，整數 0–10。",
+          "Game menu blur, an integer from 0 to 10."
+        ]
+      },
+      {
+        "name": "panoramaPercent",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "全景图速度，0–100，步长 10。",
+          "全景圖速度，0–100，每次 10。",
+          "Panorama speed from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "distortionPercent",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "画面扭曲强度，0–100，步长 10。",
+          "畫面扭曲強度，0–100，每次 10。",
+          "Distortion strength from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "fovEffectPercent",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "视野变化强度，0–100，步长 10。",
+          "視野變化強度，0–100，每次 10。",
+          "Field-of-view effect strength from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "damageTiltPercent",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "受伤画面倾斜强度，0–100，步长 10。",
+          "受傷畫面傾斜強度，0–100，每次 10。",
+          "Damage tilt from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "fov",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏视野，整数 30–110。66–74 自动对齐到 70。",
+          "遊戲視野，整數 30–110。66–74 自動對齊到 70。",
+          "Field of view from 30 to 110, integer. Values 66–74 snap to 70."
+        ]
+      },
+      {
+        "name": "hideLightning",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "隐藏闪电闪光。true 隐藏，false 显示。",
+          "隱藏閃電閃光。true 隱藏，false 顯示。",
+          "Hide lightning flashes with true or show them with false."
+        ]
+      },
+      {
+        "name": "wallpaperFps",
+        "type": "0 | 12 | 15 | 24 | 30 | 45 | 60",
+        "optional": false,
+        "description": [
+          "动态壁纸上限。0 静止，或 12、15、24、30、45、60 FPS，默认 30。",
+          "動態桌布上限。0 靜止，或 12、15、24、30、45、60 FPS，預設 30。",
+          "Wallpaper cap. Use 0 for still or 12, 15, 24, 30, 45 or 60 FPS. Default 30."
+        ]
+      },
+      {
+        "name": "instanceRailCentered",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "实例栏是否居中。",
+          "實例列是否置中。",
+          "Center the instance rail."
+        ]
+      },
+      {
+        "name": "accessibilityEnabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "启用新实例首次启动时的辅助预设。关闭时仍可保存预设。",
+          "啟用新實例首次啟動時的輔助預設。關閉時仍可儲存預設。",
+          "Apply accessibility presets on first launch. Presets can be saved while off."
+        ]
+      },
+      {
+        "name": "gameSystemLanguage",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "游戏初始语言跟随系统，不返回系统语言。",
+          "遊戲初始語言跟隨系統，不會傳回系統語言。",
+          "Match the initial game language to the system without exposing the system locale."
+        ]
+      },
+      {
+        "name": "monochromeLogo",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "游戏加载时使用深色标志背景。",
+          "遊戲載入時使用深色標誌背景。",
+          "Use a dark logo background during game loading."
+        ]
+      },
+      {
+        "name": "disableNarratorHotkey",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "禁用游戏中的旁白快捷键。",
+          "停用遊戲中的朗讀程式快速鍵。",
+          "Disable the in-game narrator shortcut."
+        ]
+      },
+      {
+        "name": "showSplash",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "设为 true 显示游戏主菜单的闪烁标语。",
+          "設為 true 顯示遊戲主選單的閃爍標語。",
+          "Set true to show splash text on the game menu."
+        ]
+      },
+      {
+        "name": "skipOnboarding",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "跳过游戏首次启动的辅助功能引导。",
+          "略過遊戲首次啟動的輔助使用導覽。",
+          "Skip the game’s first-run accessibility prompt."
+        ]
+      },
+      {
+        "name": "toggleSprint",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "切换疾跑模式，true 为切换，false 为按住。",
+          "切換疾跑模式，true 為切換，false 為按住。",
+          "Use toggle sprint when true or hold to sprint when false."
+        ]
+      },
+      {
+        "name": "toggleSneak",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "切换潜行模式，true 为切换，false 为按住。",
+          "切換潛行模式，true 為切換，false 為按住。",
+          "Use toggle sneak when true or hold to sneak when false."
+        ]
+      },
+      {
+        "name": "mouseSide",
+        "type": "0 | 1 | 2",
+        "optional": false,
+        "description": [
+          "切换视角。0 为 F5，1 为鼠标 4，2 为鼠标 5。无侧键时回到 F5。",
+          "切換視角。0 為 F5，1 為滑鼠 4，2 為滑鼠 5。無側鍵時改用 F5。",
+          "Perspective key. 0 for F5, 1 for mouse 4 or 2 for mouse 5. Falls back to F5 without side buttons."
+        ]
+      },
+      {
+        "name": "verboseLogs",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "原生详细日志偏好，不控制所有提示。",
+          "原生詳細記錄偏好，不控制所有提示。",
+          "Native verbose logging preference. This does not control all notifications."
+        ]
+      },
+      {
+        "name": "defaultIsolation",
+        "type": "\"all\" | \"modded\" | \"snapshot\" | \"modded_snapshot\" | \"off\"",
+        "optional": false,
+        "description": [
+          "设置游戏目录的默认隔离规则。 all 全部，modded 仅模组版，snapshot 仅快照，modded_snapshot 两者，off 不隔离。 只保存隔离偏好，不自动迁移或合并已有目录。",
+          "設定遊戲目錄的預設隔離規則。 all 全部，modded 僅模組版，snapshot 僅快照，modded_snapshot 兩者，off 不隔離。 只儲存隔離偏好，不會自動移轉或合併既有目錄。",
+          "Set the default isolation policy for game directories. Use all, modded, snapshot, modded_snapshot for either group, or off for no isolation. Saves the isolation preference without migrating or merging existing folders."
+        ]
+      },
+      {
+        "name": "gameWindowTitle",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "设置游戏窗口的自定义标题。 单行最多 128 个字符。禁控制和双向文本控制字符。空串清除自定义标题。",
+          "設定遊戲視窗的自訂標題。 單行最多 128 個字元。禁控制及雙向文字控制字元。空字串清除自訂標題。",
+          "Set the game window title. Use one line up to 128 characters without control or bidi control characters. Pass an empty string to clear it."
+        ]
+      },
+      {
+        "name": "visibility",
+        "type": "\"keep\" | \"hide_reopen\" | \"hide_close\" | \"minimize\"",
+        "optional": false,
+        "description": [
+          "设置游戏启动后启动器窗口的行为。 keep 保持显示，hide_reopen 隐藏后重开，hide_close 隐藏后关闭，minimize 最小化。",
+          "設定遊戲啟動後啟動器視窗的行為。 keep 保持顯示，hide_reopen 隱藏後重開，hide_close 隱藏後關閉，minimize 最小化。",
+          "Choose how the launcher window behaves after game launch. Choose keep, hide_reopen, hide_close or minimize."
+        ]
+      },
+      {
+        "name": "priority",
+        "type": "\"high\" | \"normal\" | \"low\"",
+        "optional": false,
+        "description": [
+          "设置游戏进程的默认优先级。 high、normal 或 low。",
+          "設定遊戲處理程序的預設優先順序。 high、normal 或 low。",
+          "Choose the default priority for the game process. Choose high, normal or low."
+        ]
+      },
+      {
+        "name": "maxMemoryMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "更改默认内存上限，实例可单独覆盖。 0 自动。固定值为 512–32768 MiB 内的 256 的倍数。",
+          "變更預設記憶體上限，實例可單獨覆寫。 0 自動。固定值為 512–32768 MiB 內 256 的倍數。",
+          "Set the global memory limit. Instances may override it. Use 0 for automatic allocation or a multiple of 256 from 512 to 32768 MiB."
+        ]
+      },
+      {
+        "name": "optimizeMemory",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "更改游戏内存优化开关。 true 启用优化。",
+          "變更遊戲記憶體最佳化開關。 true 啟用最佳化。",
+          "Toggle game memory optimization. Use true to enable optimization."
+        ]
+      },
+      {
+        "name": "encryptedDns",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "更改启动器的加密 DNS 开关。 true 启用加密 DNS。",
+          "變更啟動器的加密 DNS 開關。 true 啟用加密 DNS。",
+          "Toggle encrypted DNS for the launcher. Use true to enable encrypted DNS."
+        ]
+      },
+      {
+        "name": "backgroundHealthMonitor",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "更改后台网络健康监测开关。 true 开启后台监测。",
+          "變更背景網路健康監測開關。 true 開啟背景監測。",
+          "Toggle background network health checks. Use true to enable background checks."
+        ]
+      },
+      {
+        "name": "downloadStrategy",
+        "type": "\"auto\" | \"official\" | \"bmclapi\"",
+        "optional": false,
+        "description": [
+          "切换启动器的下载策略。 auto 自动选择，official 官方源，bmclapi 镜像。",
+          "切換啟動器的下載策略。 auto 自動選擇，official 官方來源，bmclapi 鏡像。",
+          "Choose a download strategy for the launcher. Use auto for automatic selection, official for official sources or bmclapi for the mirror."
+        ]
+      },
+      {
+        "name": "proxyMode",
+        "type": "\"system\" | \"direct\" | \"custom\"",
+        "optional": false,
+        "description": [
+          "只读。系统代理、直连或自定义代理，不含地址及凭据。",
+          "唯讀。系統 Proxy、直連或自訂 Proxy，不含位址及憑證。",
+          "Read-only proxy mode without addresses or credentials."
+        ]
+      },
+      {
+        "name": "curseforgeAvailable",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "只读。当前是否可以通过启动器使用 CurseForge。",
+          "唯讀。目前能否透過啟動器使用 CurseForge。",
+          "Read-only availability of CurseForge through the launcher."
+        ]
+      },
+      {
+        "name": "java",
+        "type": "{ busy: boolean, scanning: boolean, cancelling: boolean, major: number | null, percent: number | null }",
+        "optional": false,
+        "description": [
+          "只读。安装忙碌、扫描中、取消中、主版本及进度百分比。未知值为 null。",
+          "唯讀。安裝忙碌、掃描中、取消中、主版本及進度百分比。未知值為 null。",
+          "Read-only busy, scanning and cancellation flags, major version and percent. Unknown numbers are null."
+        ]
+      },
+      {
+        "name": "network",
+        "type": "{ checking: boolean, probing: boolean, reportReady: boolean, routeCount: number | null, rateMiBs: number | null, outcome: \"idle\" | \"ok\" | \"partial\" | \"failed\" }",
+        "optional": false,
+        "description": [
+          "只读。诊断、测速和报告状态，线路数、MiB/s 与结果。未知数值为 null。",
+          "唯讀。診斷、測速與報告狀態，線路數、MiB/s 及結果。未知數值為 null。",
+          "Read-only diagnostics, route probe and report flags, route count, MiB/s and outcome. Unknown numbers are null."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaContentOptions",
+    "description": [
+      "当前实例目录的分页、文件名查询和状态筛选。",
+      "目前實例目錄的分頁、檔名查詢與狀態篩選。",
+      "Paging, filename filtering and enabled state for the current instance."
+    ],
+    "syntax": "interface LuminaContentOptions {\n  offset?: number\n  limit?: number\n  query?: string\n  enabled?: boolean\n}",
+    "example": "{ offset: 0, limit: 24, query: \"Lantern\", enabled: false }",
+    "fields": [
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "从第几项开始，0–16384 的整数，默认 0。",
+          "起始項目，0–16384 的整數，預設 0。",
+          "Zero-based offset, integer 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–256 项，默认 64。",
+          "每頁 1–256 項，預設 64。",
+          "Entries per page, 1–256, default 64."
+        ]
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "不区分大小写的文件名子串。去除两端空白后最多 80 个字符。",
+          "不分大小寫的檔名子字串。去除前後空白後最多 80 個字元。",
+          "Case-insensitive literal filename substring, up to 80 characters after trimming."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "只取启用或停用项。省略则两种都取。",
+          "只取啟用或停用項。省略時兩者皆取。",
+          "Match enabled or disabled entries. Omit for both."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaContentPage",
+    "description": [
+      "ctx.content.page 返回的文件清单页。",
+      "ctx.content.page 傳回的檔案清單頁。",
+      "One page of content from ctx.content.page."
+    ],
+    "syntax": "interface LuminaContentPage {\n  items: LuminaContent[]\n  total: number\n  offset: number\n  next: number | null\n  truncated: boolean\n}",
+    "example": "{ items: [{ name: \"Harbour\", enabled: true, bytes: null }], total: 1, offset: 0, next: null, truncated: false }",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaContent[]",
+        "optional": false,
+        "description": [
+          "本页的文件或目录，不含路径或文件内容。",
+          "此頁的檔案或資料夾，不含路徑或檔案內容。",
+          "Files or folders on this page without paths or file contents."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "已扫描范围内匹配的总数，不是本页条数。",
+          "已掃描範圍內符合的總數，與本頁筆數不同。",
+          "Total matches within the scan, independent of this page’s size."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "请求的起始位置。超出范围时原样返回，本页为空。",
+          "要求的起始位置。超出範圍時原樣傳回，此頁為空。",
+          "Requested offset, also returned unchanged for an empty out-of-range page."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下一页起始位置。当前范围已经读完时为 null。",
+          "下一頁起始位置。讀完目前範圍時為 null。",
+          "Offset for the next page, or null at the end of the scanned range."
+        ]
+      },
+      {
+        "name": "truncated",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "目录超过 16384 个条目时为 true。总数和分页仅覆盖已扫描部分。",
+          "目錄超過 16384 個項目時為 true。總數與分頁僅涵蓋已掃描部分。",
+          "True when the directory exceeded 16384 entries. Counts and pages cover the scanned subset only."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaModPage",
+    "description": [
+      "ctx.mods.page 返回的模组清单页，可能附带缓存信息。",
+      "ctx.mods.page 傳回的模組清單頁，可能包含快取資訊。",
+      "A page of mods with optional cached metadata from ctx.mods.page."
+    ],
+    "syntax": "interface LuminaModPage {\n  items: LuminaMod[]\n  total: number\n  offset: number\n  next: number | null\n  truncated: boolean\n}",
+    "example": "{ items: [{ name: \"Ice.jar\", enabled: true, bytes: 4096 }], total: 1, offset: 0, next: null, truncated: false }",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaMod[]",
+        "optional": false,
+        "description": [
+          "本页模组。缓存信息缺失时显示 name。",
+          "此頁模組。快取資訊缺少時顯示 name。",
+          "Current page of mods. Display name if cached metadata is missing."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "已扫描范围内匹配的总数，不是本页条数。",
+          "已掃描範圍內符合的總數，與本頁筆數不同。",
+          "Total matches within the scan, independent of this page’s size."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "请求的起始位置。超出范围时原样返回，本页为空。",
+          "要求的起始位置。超出範圍時原樣傳回，此頁為空。",
+          "Requested offset, also returned unchanged for an empty out-of-range page."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下一页起始位置。当前范围已经读完时为 null。",
+          "下一頁起始位置。讀完目前範圍時為 null。",
+          "Offset for the next page, or null at the end of the scanned range."
+        ]
+      },
+      {
+        "name": "truncated",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "目录超过 16384 个条目时为 true。总数和分页仅覆盖已扫描部分。",
+          "目錄超過 16384 個項目時為 true。總數與分頁僅涵蓋已掃描部分。",
+          "True when the directory exceeded 16384 entries. Counts and pages cover the scanned subset only."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSource",
+    "description": [
+      "资源目录提供方。只显示 sources() 已返回的来源。",
+      "資源目錄提供者。只顯示 sources() 已傳回的來源。",
+      "Catalog provider. Offer only providers returned by sources()."
+    ],
+    "syntax": "type LuminaSource = \"modrinth\" | \"curseforge\"",
+    "example": "\"modrinth\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaChannel",
+    "description": [
+      "发布类别。release 正式版、snapshot 快照、history 历史版、fools 愚人节版。",
+      "發行類別。release 正式版、snapshot 快照、history 歷史版、fools 愚人節版。",
+      "Release category. release, snapshot, history for old builds, fools for April Fools builds."
+    ],
+    "syntax": "type LuminaChannel = \"release\" | \"snapshot\" | \"history\" | \"fools\"",
+    "example": "\"release\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaLoader",
+    "description": [
+      "安装时使用的小写加载器系列名。",
+      "安裝時使用的小寫載入器系列名稱。",
+      "Lowercase loader family used for installation."
+    ],
+    "syntax": "type LuminaLoader = \"fabric\" | \"quilt\" | \"forge\" | \"neoforge\"",
+    "example": "\"fabric\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaMinecraftOptions",
+    "description": [
+      "筛选 Minecraft 版本。省略 channel 可列出所有类别。",
+      "篩選 Minecraft 版本。省略 channel 可列出所有類別。",
+      "Filter Minecraft versions. Omit channel for all categories."
+    ],
+    "syntax": "interface LuminaMinecraftOptions {\n  query?: string\n  channel?: LuminaChannel\n  offset?: number\n  limit?: number\n}",
+    "example": "{ channel: \"release\", query: \"1.21\", offset: 0, limit: 10 }",
+    "fields": [
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "可选的单行关键字，去除首尾空白后最多 80 个字符。按版本号匹配，不区分大小写。",
+          "選用的單行關鍵字，去除前後空白後最多 80 個字元。依版本號比對，不區分大小寫。",
+          "Optional single-line query. Up to 80 trimmed characters, matched case-insensitively against version strings."
+        ]
+      },
+      {
+        "name": "channel",
+        "type": "LuminaChannel",
+        "optional": true,
+        "description": [
+          "发布类别。release 正式版、snapshot 快照、history 历史版、fools 愚人节版。",
+          "發行類別。release 正式版、snapshot 快照、history 歷史版、fools 愚人節版。",
+          "Release category. release, snapshot, history for old builds, fools for April Fools builds."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过的条数，整数 0–16384，默认 0。",
+          "略過的筆數，整數 0–16384，預設 0。",
+          "Number of entries to skip, 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–128 项，默认 40。",
+          "每頁 1–128 項，預設 40。",
+          "Page size 1–128, default 40."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMinecraftVersion",
+    "description": [
+      "启动器版本清单中的一个 Minecraft 版本。",
+      "啟動器版本清單中的一個 Minecraft 版本。",
+      "One Minecraft version in the launcher manifest."
+    ],
+    "syntax": "interface LuminaMinecraftVersion {\n  id: string\n  channel: LuminaChannel\n  releasedAt: string\n}",
+    "example": "{ id: \"1.21.1\", channel: \"release\", releasedAt: \"2024-08-08T12:00:00Z\" }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "创建实例、查询加载器时使用的完整版本 ID。",
+          "建立實例、查詢載入器時使用的完整版本 ID。",
+          "Exact version ID for instance creation and loader lookups."
+        ]
+      },
+      {
+        "name": "channel",
+        "type": "LuminaChannel",
+        "optional": false,
+        "description": [
+          "发布类别。release 正式版、snapshot 快照、history 历史版、fools 愚人节版。",
+          "發行類別。release 正式版、snapshot 快照、history 歷史版、fools 愚人節版。",
+          "Release category. release, snapshot, history for old builds, fools for April Fools builds."
+        ]
+      },
+      {
+        "name": "releasedAt",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "原始发布时间，ISO 日期字符串。",
+          "原始發行時間，ISO 日期字串。",
+          "Original release time as an ISO date string."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMinecraftPage",
+    "description": [
+      "游戏版本的单页结果，按发布时间从新到旧排列。",
+      "遊戲版本的單頁結果，依發行時間由新到舊排列。",
+      "One page of game versions, newest release first."
+    ],
+    "syntax": "interface LuminaMinecraftPage {\n  items: LuminaMinecraftVersion[]\n  latest: { release: string, snapshot: string }\n  total: number\n  offset: number\n  next: number | null\n  stale: boolean\n}",
+    "example": "{ items: [{ id: \"1.21.1\", channel: \"release\", releasedAt: \"2024-08-08T12:00:00Z\" }], latest: { release: \"1.21.1\", snapshot: \"24w33a\" }, total: 1, offset: 0, next: null, stale: false }",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaMinecraftVersion[]",
+        "optional": false,
+        "description": [
+          "本页的 Minecraft 版本列表。",
+          "本頁的 Minecraft 版本清單。",
+          "Minecraft versions on this page."
+        ]
+      },
+      {
+        "name": "latest",
+        "type": "{ release: string, snapshot: string }",
+        "optional": false,
+        "description": [
+          "清单中最新正式版和快照的 ID。",
+          "清單中最新正式版與快照的 ID。",
+          "IDs of the newest release and snapshot in the manifest."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "符合条件的总数。",
+          "符合條件的總數。",
+          "Total matching entries."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本页的起始偏移量。",
+          "本頁的起始位移量。",
+          "Starting offset of this page."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下次请求原样传入 offset。为 null 时结束。",
+          "下次要求原樣傳入 offset。為 null 時結束。",
+          "Pass to offset on the next request. Stop at null."
+        ]
+      },
+      {
+        "name": "stale",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "缓存是否已过期。为 true 时明确标出数据来自旧缓存。",
+          "快取是否已過期。為 true 時清楚標示資料來自舊快取。",
+          "True when the host had to use stale cached data. Label it as such."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLoaderOptions",
+    "description": [
+      "筛选指定游戏与加载器组合的可选版本。",
+      "篩選指定遊戲與載入器組合的可用版本。",
+      "Filter available releases of a loader for the selected game."
+    ],
+    "syntax": "interface LuminaLoaderOptions {\n  query?: string\n  stable?: boolean\n  offset?: number\n  limit?: number\n}",
+    "example": "{ stable: true, limit: 12 }",
+    "fields": [
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "可选的单行关键字，去除首尾空白后最多 80 个字符。按版本号匹配，不区分大小写。",
+          "選用的單行關鍵字，去除前後空白後最多 80 個字元。依版本號比對，不區分大小寫。",
+          "Optional single-line query. Up to 80 trimmed characters, matched case-insensitively against version strings."
+        ]
+      },
+      {
+        "name": "stable",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "按稳定性筛选。省略时不过滤。",
+          "依穩定性篩選。省略時不篩選。",
+          "Filter by stability. Omit to show both."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过的条数，整数 0–16384，默认 0。",
+          "略過的筆數，整數 0–16384，預設 0。",
+          "Number of entries to skip, 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–128 项，默认 40。",
+          "每頁 1–128 項，預設 40。",
+          "Page size 1–128, default 40."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLoaderVersion",
+    "description": [
+      "与所选 Minecraft 版本匹配的加载器版本。",
+      "與所選 Minecraft 版本符合的載入器版本。",
+      "A loader release matching the selected Minecraft version."
+    ],
+    "syntax": "interface LuminaLoaderVersion {\n  version: string\n  stable: boolean\n}",
+    "example": "{ version: \"0.16.11\", stable: true }",
+    "fields": [
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "安装时直接使用的完整版本号。",
+          "安裝時直接使用的完整版本號。",
+          "Exact version string for installation."
+        ]
+      },
+      {
+        "name": "stable",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "该版本是否为稳定版。",
+          "該版本是否為穩定版。",
+          "Whether this release is stable."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLoaderPage",
+    "description": [
+      "加载器版本的分页结果。无匹配、确认不支持与网络失败应分别显示。",
+      "載入器版本的分頁結果。查無結果、確定不支援及連線失敗應分開顯示。",
+      "Loader results. Distinguish an empty filter, known incompatibility and a network error."
+    ],
+    "syntax": "interface LuminaLoaderPage {\n  items: LuminaLoaderVersion[]\n  total: number\n  offset: number\n  next: number | null\n  stale: boolean\n  unsupported: boolean\n}",
+    "example": "{ items: [{ version: \"0.16.11\", stable: true }], total: 1, offset: 0, next: null, stale: false, unsupported: false }",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaLoaderVersion[]",
+        "optional": false,
+        "description": [
+          "本页可选的加载器版本。",
+          "本頁可用的載入器版本。",
+          "Loader versions available on this page."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "符合条件的总数。",
+          "符合條件的總數。",
+          "Total matching entries."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本页的起始偏移量。",
+          "本頁的起始位移量。",
+          "Starting offset of this page."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下次请求原样传入 offset。为 null 时结束。",
+          "下次要求原樣傳入 offset。為 null 時結束。",
+          "Pass to offset on the next request. Stop at null."
+        ]
+      },
+      {
+        "name": "stale",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "缓存是否已过期。为 true 时明确标出数据来自旧缓存。",
+          "快取是否已過期。為 true 時清楚標示資料來自舊快取。",
+          "True when the host had to use stale cached data. Label it as such."
+        ]
+      },
+      {
+        "name": "unsupported",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "已确认所选加载器不支持该游戏版本。",
+          "已確認所選載入器不支援此遊戲版本。",
+          "True only when the selected loader is known to be unsupported for this game."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFileOptions",
+    "description": [
+      "按来源、兼容性与关键字筛选文件版本。",
+      "依來源、相容性及關鍵字篩選檔案版本。",
+      "Filter file versions by provider, compatibility and keyword."
+    ],
+    "syntax": "interface LuminaFileOptions extends LuminaCompatibility {\n  query?: string\n  offset?: number\n  limit?: number\n}",
+    "example": "{ source: \"modrinth\", gameVersion: \"1.21.1\", loader: \"fabric\", limit: 12 }",
+    "fields": [
+      {
+        "name": "gameVersion",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "Minecraft 版本，长 1–64 个字符。以英文字母或数字开头，还可用点、下划线、加号和连字符。",
+          "Minecraft 版本，長 1–64 個字元。以英文字母或數字開頭，也可含點、底線、加號和連字號。",
+          "Minecraft version of 1–64 characters. Start with an ASCII letter or digit. Dots, underscores, plus signs and hyphens may follow."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "加载器标识，如 fabric。长 1–32 个字符，以小写英文字母或数字开头，还可用下划线和连字符。",
+          "載入器識別碼，例如 fabric。長 1–32 個字元，以小寫英文字母或數字開頭，也可含底線和連字號。",
+          "Loader ID such as fabric. Use 1–32 lowercase ASCII letters or digits, with underscores and hyphens allowed after the first character."
+        ]
+      },
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "在文件名或版本号中匹配，最多 80 字符，忽略大小写。",
+          "在檔名或版本號中比對，最多 80 字元，不區分大小寫。",
+          "Case-insensitive name or version substring, up to 80 characters."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过的条数，整数 0–16384，默认 0。",
+          "略過的筆數，整數 0–16384，預設 0。",
+          "Number of entries to skip, 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–64 项，默认 20。",
+          "每頁 1–64 項，預設 20。",
+          "Page size 1–64, default 20."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFilePage",
+    "description": [
+      "单页项目文件。继续翻页请使用 next，不要按本页实际显示条数计算。",
+      "單頁專案檔案。繼續翻頁請使用 next，勿依本頁實際顯示筆數計算。",
+      "A page of project files. Advance using next even if some items were filtered out."
+    ],
+    "syntax": "interface LuminaFilePage {\n  items: LuminaFile[]\n  total: number\n  offset: number\n  next: number | null\n}",
+    "example": "{ items: [({ source: \"modrinth\", id: \"mapDemo-2\", projectId: \"mapDemo\", name: \"Harbour Map · 1.21.1\", version: \"1.1.0\", releaseType: \"release\", loaders: [\"fabric\"], gameVersions: [\"1.21.1\"], bytes: 617280, downloads: 12159, publishedAt: \"2026-03-15T12:00:00Z\" })], total: 1, offset: 0, next: null }",
+    "fields": [
+      {
+        "name": "items",
+        "type": "LuminaFile[]",
+        "optional": false,
+        "description": [
+          "本页可用文件。",
+          "本頁可用的檔案。",
+          "Available files on this page."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "符合条件的总数。",
+          "符合條件的總數。",
+          "Total matching entries."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本页的起始偏移量。",
+          "本頁的起始位移量。",
+          "Starting offset of this page."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下次请求原样传入 offset。为 null 时结束。",
+          "下次要求原樣傳入 offset。為 null 時結束。",
+          "Pass to offset on the next request. Stop at null."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaCreateOptions",
+    "description": [
+      "新建实例。创建原版时同时省略两个加载器字段，指定加载器时需两者齐全。",
+      "新增實例。建立原版時同時省略兩個載入器欄位，指定載入器時兩者皆須填寫。",
+      "Create a new instance. Omit both loader fields for vanilla. Supply both for a modded instance."
+    ],
+    "syntax": "interface LuminaCreateOptions {\n  name: string\n  mcVersion: string\n  loader?: LuminaLoader\n  loaderVersion?: string\n}",
+    "example": "{ name: \"Harbour Workshop\", mcVersion: \"1.21.1\", loader: \"fabric\", loaderVersion: \"0.16.11\" }",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "去除首尾空白后的单行名称，1–64 个字符。",
+          "去除前後空白後的單行名稱，1–64 個字元。",
+          "A single-line name of 1–64 trimmed characters."
+        ]
+      },
+      {
+        "name": "mcVersion",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "minecraft() 返回的完整游戏 ID。",
+          "minecraft() 傳回的完整遊戲 ID。",
+          "Exact game ID returned by minecraft()."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "LuminaLoader",
+        "optional": true,
+        "description": [
+          "选定的加载器系列。",
+          "所選載入器的系列。",
+          "Selected loader family."
+        ]
+      },
+      {
+        "name": "loaderVersion",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "对应游戏与加载器的 loaders() 结果中的版本号。",
+          "對應遊戲及載入器的 loaders() 結果中的版本號。",
+          "Version returned by loaders() for that game and loader."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaContentInstall",
+    "description": [
+      "在指定实例中安装一个目录文件。启动器重新检查兼容性。",
+      "在指定實例安裝一個目錄檔案。啟動器重新檢查相容性。",
+      "Install one catalog file into a selected instance. The launcher rechecks compatibility."
+    ],
+    "syntax": "interface LuminaContentInstall {\n  source?: LuminaSource\n  projectId: string\n  fileId: string\n  type: \"mod\" | \"resourcepack\" | \"shader\"\n  instanceId: string\n  dependencies?: boolean\n}",
+    "example": "{ source: \"modrinth\", projectId: \"mapDemo\", fileId: \"mapDemo-2\", type: \"mod\", instanceId: \"harbour\", dependencies: true }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
+        "name": "projectId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "来自同一文件记录的 projectId。请勿传项目名称、slug 或网址。",
+          "來自同一檔案記錄的 projectId。請勿傳專案名稱、slug 或網址。",
+          "The projectId from the same file record. Use an ID, never a name, slug or URL."
+        ]
+      },
+      {
+        "name": "fileId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选中文件的 id。保留来源和项目 ID。",
+          "所選檔案的 id。保留來源與專案 ID。",
+          "The chosen file’s id. Keep its source and project ID."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "\"mod\" | \"resourcepack\" | \"shader\"",
+        "optional": false,
+        "description": [
+          "项目类型。整合包另用 ctx.install.modpack。",
+          "專案類型。整合包另用 ctx.install.modpack。",
+          "Project type. Use ctx.install.modpack for modpacks."
+        ]
+      },
+      {
+        "name": "instanceId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "目标实例的准确 ID，来自 instances.current 或 list。",
+          "目標實例的正確 ID，來自 instances.current 或 list。",
+          "Exact instance ID from instances.current or list."
+        ]
+      },
+      {
+        "name": "dependencies",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "仅模组可传。默认 true，包含依赖。",
+          "只有模組可傳。預設 true，包含相依項。",
+          "Mods only. Include dependencies by default."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaModpackInstall",
+    "description": [
+      "下载指定整合包，无需指定目标实例。另有 packs.import 时可接手预览。",
+      "下載指定整合包，無須指定目標實例。另有 packs.import 時可接手預覽。",
+      "Download a modpack without a target instance. Use packs.import for a custom preview."
+    ],
+    "syntax": "interface LuminaModpackInstall {\n  source?: LuminaSource\n  projectId: string\n  fileId: string\n}",
+    "example": "{ source: \"modrinth\", projectId: \"islandDemo\", fileId: \"islandDemo-2\" }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
+        "name": "projectId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "来自同一文件记录的 projectId。请勿传项目名称、slug 或网址。",
+          "來自同一檔案記錄的 projectId。請勿傳專案名稱、slug 或網址。",
+          "The projectId from the same file record. Use an ID, never a name, slug or URL."
+        ]
+      },
+      {
+        "name": "fileId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "选中文件的 id。保留来源和项目 ID。",
+          "所選檔案的 id。保留來源與專案 ID。",
+          "The chosen file’s id. Keep its source and project ID."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaProjectRef",
+    "description": [
+      "打开项目时传给 contentDetail 的最少信息。其他页面读取 current() 返回 null。",
+      "開啟專案時傳給 contentDetail 的基本資訊。其他頁面呼叫 current() 會傳回 null。",
+      "Minimal context for contentDetail. current() returns null on other pages."
+    ],
+    "syntax": "interface LuminaProjectRef {\n  source: LuminaSource\n  id: string\n  type: LuminaProjectType\n}",
+    "example": "{ source: \"modrinth\", id: \"mapDemo\", type: \"mod\" }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": false,
+        "description": [
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "提供方的项目 ID。",
+          "提供者的專案 ID。",
+          "The provider’s project ID."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": false,
+        "description": [
+          "项目类别，用于打开相应的详情页。",
+          "專案類別，用於開啟對應的詳細資料頁。",
+          "Project category for opening the matching details view."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaGalleryItem",
+    "description": [
+      "项目图库的一项。没有图片时保留文字说明。",
+      "專案圖庫中的一項。沒有圖片時保留文字說明。",
+      "One gallery item. Keep the caption when artwork is missing."
+    ],
+    "syntax": "interface LuminaGalleryItem {\n  title: string\n  description: string\n  art: string | null\n}",
+    "example": "{ title: \"Harbour Map\", description: \"Dock markers\", art: \"art-11111111111111111111111111111111\" }",
+    "fields": [
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "图片标题，可为空。",
+          "圖片標題，可為空白。",
+          "Artwork title, possibly empty."
+        ]
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "图片说明，可为空。",
+          "圖片說明，可為空白。",
+          "Artwork description, possibly empty."
+        ]
+      },
+      {
+        "name": "art",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "图标绘制句柄。非空时传给 scene.art。脚本不读取像素或网址。",
+          "圖示繪製代碼。非空時傳給 scene.art。指令碼無法讀取像素或網址。",
+          "Image handle for scene.art when present. Scripts do not receive the URL or pixels."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaProjectDetail",
+    "description": [
+      "项目摘要、正文、许可与图库。可自行布局，正文按纯文本显示。",
+      "專案摘要、內文、授權及圖庫。可自行配置，內文以純文字顯示。",
+      "Project summary, body, license and gallery. Design the layout and display the body as plain text."
+    ],
+    "syntax": "interface LuminaProjectDetail extends LuminaProject {\n  body: string\n  blocks: LuminaDocumentBlock[]\n  license: string\n  gallery: LuminaGalleryItem[]\n  hasWiki: boolean\n}",
+    "example": "({ icon: \"art-11111111111111111111111111111111\", source: \"modrinth\", id: \"mapDemo\", slug: \"harbour-map\", type: \"mod\", title: \"Harbour Map\", summary: \"Mark docks and trails.\", author: \"Harbour Club\", downloads: 24318, categories: [\"utility\", \"adventure\"], clientSide: \"required\", serverSide: \"optional\", updatedAt: \"2026-03-15T12:00:00Z\", body: \"Dock markers\", blocks: [{ kind: \"heading\", start: 0, end: 12, level: 2 }], license: \"MIT\", gallery: [{ title: \"Harbour Map\", description: \"Dock markers\", art: \"art-11111111111111111111111111111111\" }], hasWiki: true })",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": false,
+        "description": [
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "项目 ID，适合传给 ctx.catalog.project、files 或 open。",
+          "專案 ID，可傳給 ctx.catalog.project、files 或 open。",
+          "Project ID accepted by ctx.catalog.project, files and open."
+        ]
+      },
+      {
+        "name": "slug",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "便于阅读的项目短名。仅 Modrinth 支持按短名查询。",
+          "便於閱讀的專案短名。僅 Modrinth 支援依短名查詢。",
+          "Readable short name. Only Modrinth accepts this as a query identifier."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": false,
+        "description": [
+          "资源类别。打开项目时传入此值可保留正确的类别。",
+          "資源類別。開啟專案時傳入這個值可保留正確的類別。",
+          "Resource type. Pass this when opening the project to select the right category."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "图标绘制句柄。非空时传给 scene.art。脚本不读取像素或网址。",
+          "圖示繪製代碼。非空時傳給 scene.art。指令碼無法讀取像素或網址。",
+          "Image handle for scene.art when present. Scripts do not receive the URL or pixels."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "显示标题，最多 120 个字符。没有可用标题时使用 slug。",
+          "顯示標題，最多 120 個字元。沒有可用標題時使用 slug。",
+          "Display title of up to 120 characters. Falls back to slug."
+        ]
+      },
+      {
+        "name": "summary",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "纯文本简介，最多 480 个字符，可能为空。",
+          "純文字簡介，最多 480 個字元，可能為空。",
+          "Plain-text summary of up to 480 characters. May be empty."
+        ]
+      },
+      {
+        "name": "author",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "作者显示名，最多 80 个字符。没有可用名称时为 null。",
+          "作者顯示名稱，最多 80 個字元。沒有可用名稱時為 null。",
+          "Author display name, up to 80 characters or null if unavailable."
+        ]
+      },
+      {
+        "name": "downloads",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "整个项目的累计下载次数。",
+          "整個專案的累計下載次數。",
+          "Total downloads across the project."
+        ]
+      },
+      {
+        "name": "categories",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "最多 32 个不重复的分类标识，可用于显示标签。",
+          "最多 32 個不重複的分類識別碼，可用來顯示標籤。",
+          "Up to 32 distinct category IDs suitable for display as tags."
+        ]
+      },
+      {
+        "name": "clientSide",
+        "type": "LuminaSide",
+        "optional": false,
+        "description": [
+          "客户端的安装要求。缺失或无法识别时为 null。",
+          "用戶端的安裝需求。缺少或無法辨識時為 null。",
+          "Client installation requirement, or null if missing or unrecognized."
+        ]
+      },
+      {
+        "name": "serverSide",
+        "type": "LuminaSide",
+        "optional": false,
+        "description": [
+          "服务端的安装要求。缺失或无法识别时为 null。",
+          "伺服器端的安裝需求。缺少或無法辨識時為 null。",
+          "Server installation requirement, or null if missing or unrecognized."
+        ]
+      },
+      {
+        "name": "updatedAt",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "项目最近更新时间，采用 RFC 3339 格式。缺失或无效时为 null。",
+          "專案上次更新時間，採 RFC 3339 格式。缺少或無效時為 null。",
+          "Last project update as an RFC 3339 timestamp, or null if missing or invalid."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已转换为纯文字的项目正文。",
+          "已轉為純文字的專案內文。",
+          "Project body converted to plain text."
+        ]
+      },
+      {
+        "name": "blocks",
+        "type": "LuminaDocumentBlock[]",
+        "optional": false,
+        "description": [
+          "最多 256 段。空数组时直接显示 body。",
+          "最多 256 段。陣列為空時直接顯示 body。",
+          "At most 256 sections. Render body directly when the array is empty."
+        ]
+      },
+      {
+        "name": "license",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "项目提供的许可信息。",
+          "專案提供的授權資訊。",
+          "License information supplied by the project."
+        ]
+      },
+      {
+        "name": "gallery",
+        "type": "LuminaGalleryItem[]",
+        "optional": false,
+        "description": [
+          "项目提供的图片和说明。",
+          "專案提供的圖片及說明。",
+          "Project artwork and captions."
+        ]
+      },
+      {
+        "name": "hasWiki",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否可请求打开项目 Wiki。",
+          "是否能要求開啟專案 Wiki。",
+          "Whether a project wiki can be requested."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDependency",
+    "description": [
+      "特定文件的依赖关系。安装由宿主决定，展示时保留关系类型。",
+      "指定檔案的相依關係。安裝由宿主決定，顯示時保留關係類型。",
+      "A relationship for one file. Display its kind and leave installation to the host."
+    ],
+    "syntax": "interface LuminaDependency {\n  source: LuminaSource\n  projectId: string\n  fileId: string | null\n  kind: \"required\" | \"optional\" | \"incompatible\" | \"embedded\"\n  title: string | null\n  icon: string | null\n}",
+    "example": "{ source: \"modrinth\", projectId: \"gardenDemo\", fileId: null, kind: \"required\", title: \"Garden Tools\", icon: null }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": false,
+        "description": [
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
+        ]
+      },
+      {
+        "name": "projectId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "提供方的项目 ID。",
+          "提供者的專案 ID。",
+          "The provider’s project ID."
+        ]
+      },
+      {
+        "name": "fileId",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "指定版本 ID。未固定时为 null。",
+          "指定的版本 ID。未指定時為 null。",
+          "Pinned file ID, or null when unspecified."
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "\"required\" | \"optional\" | \"incompatible\" | \"embedded\"",
+        "optional": false,
+        "description": [
+          "required 必需、optional 可选、incompatible 冲突、embedded 已内嵌。",
+          "required 必要、optional 選用、incompatible 衝突、embedded 已內嵌。",
+          "Relationship kind. Required, optional, incompatible or already embedded."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "可用时提供显示名。否则显示项目 ID。",
+          "可用時提供顯示名稱，否則顯示專案 ID。",
+          "Display name when available. Fall back to the project ID."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "图标绘制句柄。非空时传给 scene.art。脚本不读取像素或网址。",
+          "圖示繪製代碼。非空時傳給 scene.art。指令碼無法讀取像素或網址。",
+          "Image handle for scene.art when present. Scripts do not receive the URL or pixels."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFileDetail",
+    "description": [
+      "所选文件的完整元数据与依赖。文件名仅用于显示。",
+      "所選檔案的完整資料與相依項。檔名僅供顯示。",
+      "Selected file metadata and dependencies. The filename is for display."
+    ],
+    "syntax": "interface LuminaFileDetail extends LuminaFile {\n  filename: string\n  dependencies: LuminaDependency[]\n}",
+    "example": "({ source: \"modrinth\", id: \"mapDemo-2\", projectId: \"mapDemo\", name: \"Harbour Map · 1.21.1\", version: \"1.1.0\", releaseType: \"release\", loaders: [\"fabric\"], gameVersions: [\"1.21.1\"], bytes: 617280, downloads: 12159, publishedAt: \"2026-03-15T12:00:00Z\", filename: \"mapDemo-2.jar\", dependencies: [{ source: \"modrinth\", projectId: \"gardenDemo\", fileId: null, kind: \"required\", title: \"Garden Tools\", icon: null }] })",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": false,
+        "description": [
+          "对应的来源。继续查询或安装时原样传回。",
+          "所屬來源。後續查詢或安裝時原樣傳回。",
+          "Original provider. Pass it through to later queries or installation."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次发布的版本 ID，用于区分同一项目的不同版本。",
+          "這次發佈的版本 ID，用來區分同一專案的不同版本。",
+          "ID of this release. Use it to distinguish versions of the same project."
+        ]
+      },
+      {
+        "name": "projectId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "所属项目的 ID。即使用短名查询，这里仍返回项目 ID。",
+          "所屬專案的 ID。即使用短名查詢，這裡仍會傳回專案 ID。",
+          "Parent project ID, even when the query used a slug."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "版本显示名，最多 120 个字符。没有可用名称时使用版本 ID。",
+          "版本顯示名稱，最多 120 個字元。沒有可用名稱時使用版本 ID。",
+          "Release name of up to 120 characters. Falls back to the version ID."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "作者填写的版本号，最多 96 个字符。缺失时使用版本 ID，格式不一定符合语义化版本规范。",
+          "作者填寫的版本號，最多 96 個字元。缺少時使用版本 ID，格式不一定符合語意化版本規範。",
+          "Author’s version label of up to 96 characters, with the version ID as a fallback. It may not follow semantic versioning."
+        ]
+      },
+      {
+        "name": "releaseType",
+        "type": "\"release\" | \"beta\" | \"alpha\"",
+        "optional": false,
+        "description": [
+          "发布阶段，release 为正式版，beta 和 alpha 为测试版。",
+          "發佈階段，release 是正式版，beta 和 alpha 是測試版。",
+          "Release stage. release is stable, while beta and alpha indicate test builds."
+        ]
+      },
+      {
+        "name": "loaders",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "该版本适用的加载器标识，最多 16 个。",
+          "這個版本適用的載入器識別碼，最多 16 個。",
+          "Up to 16 loader IDs supported by this version."
+        ]
+      },
+      {
+        "name": "gameVersions",
+        "type": "string[]",
+        "optional": false,
+        "description": [
+          "兼容的 Minecraft 版本标识，最多 64 个。",
+          "相容的 Minecraft 版本識別碼，最多 64 個。",
+          "Up to 64 compatible Minecraft version IDs."
+        ]
+      },
+      {
+        "name": "bytes",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "主文件的大小，以字节计。未指定主文件时采用首个文件的大小。",
+          "主檔案的大小，以位元組計。未指定主檔案時採用第一個檔案的大小。",
+          "Primary file size in bytes. If no primary file is marked, the first file supplies the size."
+        ]
+      },
+      {
+        "name": "downloads",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "该版本的下载次数。来源未提供时为 null。",
+          "這個版本的下載次數。來源未提供時為 null。",
+          "Downloads of this version, or null when the source provides no count."
+        ]
+      },
+      {
+        "name": "publishedAt",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "版本发布时间，采用 RFC 3339 格式。缺失或无效时为 null。",
+          "版本發佈時間，採 RFC 3339 格式。缺少或無效時為 null。",
+          "Publication time as an RFC 3339 timestamp, or null if missing or invalid."
+        ]
+      },
+      {
+        "name": "filename",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "来源中的文件名，不含用户路径。",
+          "來源中的檔名，不含使用者路徑。",
+          "Provider filename without a user path."
+        ]
+      },
+      {
+        "name": "dependencies",
+        "type": "LuminaDependency[]",
+        "optional": false,
+        "description": [
+          "该版本的依赖与冲突列表。",
+          "此版本的相依及衝突清單。",
+          "Dependencies and conflicts for this version."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaStatusOptions",
+    "description": [
+      "检查目标实例中的资源文件。整合包沿用导入流程。",
+      "檢查目標實例中的資源檔案。整合包沿用匯入流程。",
+      "Check a file for the target instance. Modpacks use the import flow."
+    ],
+    "syntax": "interface LuminaStatusOptions {\n  source?: LuminaSource\n  type: \"mod\" | \"resourcepack\" | \"shader\"\n  instanceId: string\n}",
+    "example": "{ source: \"modrinth\", type: \"mod\", instanceId: \"harbour\" }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "\"mod\" | \"resourcepack\" | \"shader\"",
+        "optional": false,
+        "description": [
+          "仅 mod、shader 或 resourcepack。",
+          "僅限 mod、shader 或 resourcepack。",
+          "Use mod, shader or resourcepack only."
+        ]
+      },
+      {
+        "name": "instanceId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "经授权的目标实例 ID。",
+          "已授權的目標實例 ID。",
+          "ID of the authorized target instance."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaFileStatus",
+    "description": [
+      "当前目标的安装状态快照。提交时，宿主仍会重新核对。",
+      "目前目標的安裝狀態快照。提交時宿主仍會再次確認。",
+      "Installation state for this target. The host checks again on submission."
+    ],
+    "syntax": "interface LuminaFileStatus {\n  compatible: boolean\n  installed: boolean\n  filename: string | null\n  busy: boolean\n  installedFileId: string | null\n  exact: boolean\n  enabled: boolean | null\n}",
+    "example": "{ compatible: true, installed: false, filename: null, busy: false, installedFileId: null, exact: false, enabled: null }",
+    "fields": [
+      {
+        "name": "compatible",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "文件与目标的游戏版本及所需加载器是否匹配。",
+          "檔案與目標的遊戲版本及所需載入器是否相符。",
+          "Whether the file matches the game and any required loader."
+        ]
+      },
+      {
+        "name": "installed",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "发现同一项目或文件名被占用。是否相同文件另查 exact。",
+          "找到相同專案或檔名被占用。是否相同檔案另查 exact。",
+          "Same project detected or filename occupied. Check exact for identical files."
+        ]
+      },
+      {
+        "name": "filename",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "可用时显示的文件名，缺失为 null。",
+          "可用時顯示的檔案名稱，缺少時為 null。",
+          "Display filename when available, otherwise null."
+        ]
+      },
+      {
+        "name": "busy",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "目标忙碌时应禁用安装操作。",
+          "目標忙碌時應停用安裝操作。",
+          "Disable installation while the target is busy."
+        ]
+      },
+      {
+        "name": "installedFileId",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "同源绑定中已知的本地文件 ID，否则为 null。",
+          "相同來源綁定中已知的本機檔案 ID，否則為 null。",
+          "Known file ID from the same provider binding, otherwise null."
+        ]
+      },
+      {
+        "name": "exact",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "已核实文件 ID 一致或内容校验一致。仅同名时为 false。",
+          "已核實檔案 ID 一致或內容驗證一致。僅同名時為 false。",
+          "Verified matching file ID or content hash. A filename match alone returns false."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean | null",
+        "optional": false,
+        "description": [
+          "本地文件是否启用。没有文件时为 null。",
+          "本機檔案是否啟用。沒有檔案時為 null。",
+          "Whether the local file is enabled. Null if absent."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLinkOptions",
+    "description": [
+      "打开由宿主核实的项目链接。脚本不提供网址。",
+      "開啟由宿主確認的專案連結。指令碼不提供網址。",
+      "Open a host-verified project link. Scripts supply no URL."
+    ],
+    "syntax": "interface LuminaLinkOptions {\n  source?: LuminaSource\n  type?: LuminaProjectType\n  fileId?: string\n}",
+    "example": "{ source: \"modrinth\", type: \"mod\", fileId: \"mapDemo-2\" }",
+    "fields": [
+      {
+        "name": "source",
+        "type": "LuminaSource",
+        "optional": true,
+        "description": [
+          "资源来源。可用值从 ctx.catalog.sources() 获取，省略时使用 modrinth。",
+          "資源來源。從 ctx.catalog.sources() 取得可用值，省略時使用 modrinth。",
+          "Resource provider. Choose from ctx.catalog.sources(). Defaults to modrinth."
+        ]
+      },
+      {
+        "name": "type",
+        "type": "LuminaProjectType",
+        "optional": true,
+        "description": [
+          "选定的项目类型，默认 mod。",
+          "選定的專案類型，預設 mod。",
+          "Selected project type, default mod."
+        ]
+      },
+      {
+        "name": "fileId",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "仅 changelog 必填。project 与 wiki 须省略。",
+          "只有 changelog 必填。project 及 wiki 須省略。",
+          "Required for changelog. Omit for project and wiki."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaGameState",
+    "description": [
+      "当前实例的游戏状态。idle 空闲，starting 启动中，running 游戏中，cancelling 取消中。未选择实例时 state() 返回 null。",
+      "目前實例的遊戲狀態。idle 閒置，starting 啟動中，running 遊戲中，cancelling 取消中。未選實例時 state() 傳回 null。",
+      "Current game phase. Choose the matching action for idle, starting or running. Wait during cancelling. Without a current instance state() returns null."
+    ],
+    "syntax": "type LuminaGameState = \"idle\" | \"starting\" | \"running\" | \"cancelling\"",
+    "example": "\"idle\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaWorld",
+    "description": [
+      "当前实例的一个存档。仅用本次列表返回的 ID 发起启动。",
+      "目前實例中的一個存檔。啟動時僅使用這次清單傳回的 ID。",
+      "A world for the current instance. Use a fresh ID from worlds() for quick play."
+    ],
+    "syntax": "interface LuminaWorld {\n  id: string\n  name: string\n}",
+    "example": "{ id: \"world-11111111111111111111111111111111\", name: \"Harbour\" }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "由宿主生成的临时标识。存档变化后重新读取，不自行拼接或持久保存。",
+          "由宿主產生的暫時識別碼。存檔變動後請重新讀取，不可自行拼接或永久儲存。",
+          "Temporary host ID. Refresh after changes. Never construct or persist it."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "用于界面显示的存档名称。",
+          "顯示於介面的存檔名稱。",
+          "World name for display."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaWorlds",
+    "description": [
+      "当前实例的存档列表和快捷启动支持状态。",
+      "目前實例的存檔清單及快速啟動支援狀態。",
+      "Current worlds and quick-play support for the selected instance."
+    ],
+    "syntax": "interface LuminaWorlds {\n  supported: boolean\n  items: LuminaWorld[]\n}",
+    "example": "{ supported: true, items: [{ id: \"world-11111111111111111111111111111111\", name: \"Harbour\" }] }",
+    "fields": [
+      {
+        "name": "supported",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "当前游戏是否支持直接进入选定存档。为 false 时仍可提供普通启动。",
+          "目前遊戲是否支援直接進入所選存檔。為 false 時仍可提供一般啟動。",
+          "Whether direct world launch is supported. Offer regular launch when false."
+        ]
+      },
+      {
+        "name": "items",
+        "type": "LuminaWorld[]",
+        "optional": false,
+        "description": [
+          "原生顺序排列的存档，最多 256 项，不含文件路径。",
+          "依原生順序列出的存檔，最多 256 筆，不含檔案路徑。",
+          "Up to 256 worlds in native order without filesystem paths."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaModVersionOptions",
+    "description": [
+      "筛选已安装模组的兼容版本。来源、游戏和加载器由宿主确定。",
+      "篩選已安裝模組的相容版本。來源、遊戲及載入器由宿主決定。",
+      "Filter compatible files for an installed mod. The host chooses the provider, game and loader."
+    ],
+    "syntax": "interface LuminaModVersionOptions {\n  query?: string\n  offset?: number\n  limit?: number\n}",
+    "example": "{ query: \"1.1\", offset: 0, limit: 12 }",
+    "fields": [
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "按文件名或版本号搜索，去除首尾空白后最多 80 字符。",
+          "依檔名或版本號搜尋，去除前後空白後最多 80 個字元。",
+          "Search name or version with up to 80 trimmed characters."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过的记录数，0–16384，默认 0。",
+          "略過的記錄數，0–16384，預設 0。",
+          "Entries to skip, 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–64 条，默认 20。",
+          "每頁 1–64 筆，預設 20。",
+          "Page size 1–64, default 20."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLocalMod",
+    "description": [
+      "当前实例中的一个模组。按本地文件名操作，保留 .disabled 后缀。来源与版本记录可能不完整。",
+      "目前實例中的一個模組。依本機檔名操作，保留 .disabled 副檔名。來源與版本記錄可能不完整。",
+      "An installed mod. Address it using the exact filename, preserving .disabled. Provider or file metadata may be missing."
+    ],
+    "syntax": "interface LuminaLocalMod extends LuminaMod {\n  title: string\n  version: string\n  authors: string\n  description: string\n  modId: string\n  pinned: boolean\n  updateAvailable: boolean\n  updateVersion: string | null\n  updateFileId: string | null\n  project: { source: LuminaSource, id: string, fileId: string | null } | null\n  icon: string | null\n}",
+    "example": "{ name: \"Harbour-Map.jar\", enabled: true, bytes: 617280, title: \"Harbour Map\", version: \"1.0.0\", authors: \"Harbour Club\", description: \"Dock markers\", modId: \"harbourMap\", pinned: false, updateAvailable: true, updateVersion: \"1.1.0\", updateFileId: \"mapDemo-2\", project: { source: \"modrinth\", id: \"mapDemo\", fileId: null }, icon: null }",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "文件名或目录名，保留 .disabled 后缀，不含完整路径。",
+          "檔名或目錄名稱，保留 .disabled 後綴，不含完整路徑。",
+          "File or directory name, including any .disabled suffix, without the full path."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "名称带 .disabled 后缀时为 false。为 true 也不能确认游戏已加载该项。",
+          "名稱帶有 .disabled 後綴時為 false。即使為 true，也無法確認遊戲已載入該項目。",
+          "False for a .disabled suffix. True does not guarantee that the game loaded this item."
+        ]
+      },
+      {
+        "name": "bytes",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "文件大小，单位为字节。目录为 null，统计时可跳过。",
+          "檔案大小，以位元組計。目錄為 null，加總時可略過。",
+          "File size in bytes. Directories have null size and can be skipped when adding sizes."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "模组标题，仅用于显示。",
+          "模組標題，僅供顯示。",
+          "Mod title for display."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已安装模组的版本文字。",
+          "已安裝模組的版本文字。",
+          "Installed version label."
+        ]
+      },
+      {
+        "name": "authors",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本地元数据中的作者文字。",
+          "本機資料中的作者文字。",
+          "Author text from local metadata."
+        ]
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本地元数据中的说明，按普通文本处理。",
+          "本機資料中的說明，視為純文字。",
+          "Description from local metadata. Render as plain text."
+        ]
+      },
+      {
+        "name": "modId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本地模组 ID。",
+          "本機模組 ID。",
+          "Local Mod ID."
+        ]
+      },
+      {
+        "name": "pinned",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "版本是否锁定。锁定后更新或切换版本前须先解锁。",
+          "版本是否鎖定。鎖定後更新或切換版本前須先解鎖。",
+          "A pinned version must be unpinned before an update or version switch."
+        ]
+      },
+      {
+        "name": "updateAvailable",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "当前已有更新计划。宿主执行前会再次核对。",
+          "目前已有更新計畫。宿主執行前會再次核對。",
+          "Whether an update is known. The host verifies it again before applying."
+        ]
+      },
+      {
+        "name": "updateVersion",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "可靠缓存中的更新版本，无可用信息时为 null。",
+          "可靠快取中的更新版本，無可用資訊時為 null。",
+          "Verified cached update version or null."
+        ]
+      },
+      {
+        "name": "updateFileId",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "可靠缓存中的更新文件 ID，无可用信息时为 null。",
+          "可靠快取中的更新檔案 ID，無可用資訊時為 null。",
+          "Verified cached update file ID or null."
+        ]
+      },
+      {
+        "name": "project",
+        "type": "{ source: LuminaSource, id: string, fileId: string | null } | null",
+        "optional": false,
+        "description": [
+          "已识别来源、项目和可选文件 ID。没有可靠绑定时为 null。",
+          "已辨識來源、專案和可選檔案 ID。沒有可靠綁定時為 null。",
+          "Bound source, project and optional file ID. Null without a verified binding."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "可用时提供 scene.art 图标句柄，绘制另需 catalog.read。",
+          "可用時提供 scene.art 圖示代號，繪製另需 catalog.read。",
+          "Optional artwork handle for scene.art. Drawing requires catalog.read."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaAccountSlot",
+    "description": [
+      "当前会话的账号位置，仅供选择和宿主绘制。",
+      "目前工作階段的帳號位置，僅供選取及主程式繪製。",
+      "A session-local account slot for selection and host rendering."
+    ],
+    "syntax": "interface LuminaAccountSlot {\n  id: string\n  current: boolean\n  reauth: boolean\n}",
+    "example": "{ id: \"acct-11111111111111111111111111111111\", current: true, reauth: false }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "临时 ID，保持原样。不能当成用户名或长期账号标识。",
+          "暫時 ID，請保留原值。不可當成使用者名稱或永久帳號識別碼。",
+          "Opaque temporary ID. Never treat it as a username or persistent identity."
+        ]
+      },
+      {
+        "name": "current",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否为当前账号。该项不提供切换操作。",
+          "是否為目前帳號。此項不提供切換操作。",
+          "True for the active account. Disable switching to the current slot."
+        ]
+      },
+      {
+        "name": "reauth",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "需要重新登录。引导玩家进入启动器的登录流程。",
+          "需要重新登入。引導玩家進入啟動器的登入流程。",
+          "Sign-in is required again. Offer the native account flow."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaInstanceProfile",
+    "description": [
+      "当前实例的安全配置摘要，含继承后的有效偏好。",
+      "目前實例的安全設定摘要，包含繼承後的有效偏好。",
+      "Selected instance settings and statistics, including effective inherited preferences."
+    ],
+    "syntax": "interface LuminaInstanceProfile {\n  id: string\n  name: string\n  mcVersion: string\n  loader: string\n  icon: string | null\n  favorite: boolean\n  notes: string\n  homeMessage: string\n  createdAt: string\n  lastPlayed: string | null\n  playtimeSeconds: number\n  minMemoryMb: number\n  maxMemoryMb: number\n  lockMemory: boolean\n  gc: \"auto\" | \"g1\" | \"zgc\" | \"shenandoah\" | \"parallel\" | \"serial\"\n  windowWidth: number\n  windowHeight: number\n  fullscreen: boolean\n  priority: \"low\" | \"normal\" | \"high\"\n  isolated: boolean\n  autoJava: boolean\n  hasServer: boolean\n}",
+    "example": "{ id: \"harbour\", name: \"Harbour\", mcVersion: \"1.21.1\", loader: \"Fabric\", icon: \"mc:grass\", favorite: true, notes: \"\", homeMessage: \"\", createdAt: \"2026-03-01T12:00:00Z\", lastPlayed: null, playtimeSeconds: 0, minMemoryMb: 512, maxMemoryMb: 4096, lockMemory: false, gc: \"auto\", windowWidth: 854, windowHeight: 480, fullscreen: false, priority: \"normal\", isolated: true, autoJava: true, hasServer: false }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前实例标识。提交前检查是否仍选中。",
+          "目前的實例識別碼。送出前確認仍選取此實例。",
+          "ID of the selected instance. Verify it again before submitting."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "实例名称。写入时去除两端空白后 1–64 个字符，单行。",
+          "實例名稱。寫入時去除兩端空白後為 1–64 個字元，單行。",
+          "Instance name. Write 1–64 characters on a single line after trimming."
+        ]
+      },
+      {
+        "name": "mcVersion",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "游戏版本。此处只读。",
+          "遊戲版本。此處唯讀。",
+          "Read-only game version."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "加载器名称。此处只读。",
+          "載入器名稱。此處唯讀。",
+          "Read-only loader name."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "内置图标键。没有匹配的内置图标时为 null。",
+          "內建圖示鍵。沒有相符的內建圖示時為 null。",
+          "Built-in icon key, or null when no built-in icon matches."
+        ]
+      },
+      {
+        "name": "favorite",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否收藏该实例。",
+          "是否將實例加入最愛。",
+          "Whether the instance is a favorite."
+        ]
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "实例备注。写入上限 1024 个字符，允许换行。",
+          "實例備註。寫入上限 1024 個字元，允許換行。",
+          "Instance notes. Write up to 1,024 characters with line breaks."
+        ]
+      },
+      {
+        "name": "homeMessage",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "首页消息。写入上限 128 个字符，单行。",
+          "首頁訊息。寫入上限 128 個字元，單行。",
+          "Home message. Write up to 128 characters on one line."
+        ]
+      },
+      {
+        "name": "createdAt",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "创建日期，ISO 8601 UTC。",
+          "建立日期，ISO 8601 UTC。",
+          "Creation timestamp in ISO 8601 UTC."
+        ]
+      },
+      {
+        "name": "lastPlayed",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "上次游玩时间，ISO 8601 UTC。无记录时为 null。",
+          "上次遊玩時間，ISO 8601 UTC。沒有記錄時為 null。",
+          "Last played timestamp in ISO 8601 UTC, or null with no record."
+        ]
+      },
+      {
+        "name": "playtimeSeconds",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "累计游玩秒数。",
+          "累計遊玩秒數。",
+          "Total play time in seconds."
+        ]
+      },
+      {
+        "name": "minMemoryMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "最小内存。写入范围 512–32768 MiB，步长 256，不能超过有效上限。",
+          "最小記憶體。寫入範圍 512–32768 MiB，每次增加 256，不得超過有效上限。",
+          "Minimum memory. Write 512–32768 MiB in steps of 256, at most the effective maximum."
+        ]
+      },
+      {
+        "name": "maxMemoryMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "最大内存。自动分配时返回当前建议值。",
+          "最大記憶體。自動配置時傳回目前建議值。",
+          "Maximum memory in MiB. Automatic allocation reports the current recommendation."
+        ]
+      },
+      {
+        "name": "lockMemory",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否锁定内存配置。",
+          "是否鎖定記憶體設定。",
+          "Whether the memory settings are locked."
+        ]
+      },
+      {
+        "name": "gc",
+        "type": "\"auto\" | \"g1\" | \"zgc\" | \"shenandoah\" | \"parallel\" | \"serial\"",
+        "optional": false,
+        "description": [
+          "垃圾回收器选择。auto 交给启动器决定。",
+          "記憶體回收器選擇。auto 交由啟動器決定。",
+          "Garbage collector. auto delegates the choice to the launcher."
+        ]
+      },
+      {
+        "name": "windowWidth",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏窗口宽度。写入范围 320–16384 像素。",
+          "遊戲視窗寬度。寫入範圍 320–16384 像素。",
+          "Game window width. Write 320–16384 pixels."
+        ]
+      },
+      {
+        "name": "windowHeight",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏窗口高度。写入范围 240–16384 像素。",
+          "遊戲視窗高度。寫入範圍 240–16384 像素。",
+          "Game window height. Write 240–16384 pixels."
+        ]
+      },
+      {
+        "name": "fullscreen",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否全屏启动游戏。",
+          "是否以全螢幕啟動遊戲。",
+          "Whether to start the game in fullscreen mode."
+        ]
+      },
+      {
+        "name": "priority",
+        "type": "\"low\" | \"normal\" | \"high\"",
+        "optional": false,
+        "description": [
+          "游戏进程优先级。",
+          "遊戲程序優先順序。",
+          "Game process priority."
+        ]
+      },
+      {
+        "name": "isolated",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否启用实例隔离。 只保存隔离偏好，不自动迁移或合并已有目录。",
+          "是否啟用實例隔離。 只儲存隔離偏好，不會自動移轉或合併既有目錄。",
+          "Whether instance isolation is enabled. Saves the isolation preference without migrating or merging existing folders."
+        ]
+      },
+      {
+        "name": "autoJava",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否自动选择 Java。",
+          "是否自動選擇 Java。",
+          "Whether Java is selected automatically."
+        ]
+      },
+      {
+        "name": "hasServer",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否设置了服务器。只返回布尔值。",
+          "是否設定伺服器。只傳回布林值。",
+          "Whether a server was configured. The address stays private."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaInstancePatch",
+    "description": [
+      "只传已改动的字段，至少一项。保留其余原生设置。",
+      "只傳入已變更的欄位，至少一項。其餘原生設定保持不變。",
+      "Supply only changed fields, at least one. Other native settings are preserved."
+    ],
+    "syntax": "interface LuminaInstancePatch {\n  name?: string\n  icon?: string\n  favorite?: boolean\n  notes?: string\n  homeMessage?: string\n  minMemoryMb?: number\n  maxMemoryMb?: number\n  lockMemory?: boolean\n  gc?: \"auto\" | \"g1\" | \"zgc\" | \"shenandoah\" | \"parallel\" | \"serial\"\n  windowWidth?: number\n  windowHeight?: number\n  fullscreen?: boolean\n  priority?: \"low\" | \"normal\" | \"high\"\n  isolated?: boolean\n}",
+    "example": "{ windowWidth: 1280, windowHeight: 720, fullscreen: false }",
+    "fields": [
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "实例名称。写入时去除两端空白后 1–64 个字符，单行。",
+          "實例名稱。寫入時去除兩端空白後為 1–64 個字元，單行。",
+          "Instance name. Write 1–64 characters on a single line after trimming."
+        ]
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "使用 instances.icons() 返回的内置图标键，不能传 null。",
+          "請使用 instances.icons() 傳回的內建圖示鍵，不可傳入 null。",
+          "A built-in key returned by instances.icons(). Null is invalid."
+        ]
+      },
+      {
+        "name": "favorite",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "是否收藏该实例。",
+          "是否將實例加入最愛。",
+          "Whether the instance is a favorite."
+        ]
+      },
+      {
+        "name": "notes",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "实例备注。写入上限 1024 个字符，允许换行。",
+          "實例備註。寫入上限 1024 個字元，允許換行。",
+          "Instance notes. Write up to 1,024 characters with line breaks."
+        ]
+      },
+      {
+        "name": "homeMessage",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "首页消息。写入上限 128 个字符，单行。",
+          "首頁訊息。寫入上限 128 個字元，單行。",
+          "Home message. Write up to 128 characters on one line."
+        ]
+      },
+      {
+        "name": "minMemoryMb",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "最小内存。写入范围 512–32768 MiB，步长 256，不能超过有效上限。",
+          "最小記憶體。寫入範圍 512–32768 MiB，每次增加 256，不得超過有效上限。",
+          "Minimum memory. Write 512–32768 MiB in steps of 256, at most the effective maximum."
+        ]
+      },
+      {
+        "name": "maxMemoryMb",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "最大内存。写入范围 512–32768 MiB，步长 256，不能低于有效下限。",
+          "最大記憶體。寫入範圍 512–32768 MiB，每次增加 256，不得低於有效下限。",
+          "Maximum memory. Write 512–32768 MiB in steps of 256, at least the effective minimum."
+        ]
+      },
+      {
+        "name": "lockMemory",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "是否锁定内存配置。",
+          "是否鎖定記憶體設定。",
+          "Whether the memory settings are locked."
+        ]
+      },
+      {
+        "name": "gc",
+        "type": "\"auto\" | \"g1\" | \"zgc\" | \"shenandoah\" | \"parallel\" | \"serial\"",
+        "optional": true,
+        "description": [
+          "垃圾回收器选择。auto 交给启动器决定。",
+          "記憶體回收器選擇。auto 交由啟動器決定。",
+          "Garbage collector. auto delegates the choice to the launcher."
+        ]
+      },
+      {
+        "name": "windowWidth",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏窗口宽度。写入范围 320–16384 像素。",
+          "遊戲視窗寬度。寫入範圍 320–16384 像素。",
+          "Game window width. Write 320–16384 pixels."
+        ]
+      },
+      {
+        "name": "windowHeight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏窗口高度。写入范围 240–16384 像素。",
+          "遊戲視窗高度。寫入範圍 240–16384 像素。",
+          "Game window height. Write 240–16384 pixels."
+        ]
+      },
+      {
+        "name": "fullscreen",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "是否全屏启动游戏。",
+          "是否以全螢幕啟動遊戲。",
+          "Whether to start the game in fullscreen mode."
+        ]
+      },
+      {
+        "name": "priority",
+        "type": "\"low\" | \"normal\" | \"high\"",
+        "optional": true,
+        "description": [
+          "游戏进程优先级。",
+          "遊戲程序優先順序。",
+          "Game process priority."
+        ]
+      },
+      {
+        "name": "isolated",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "只修改当前实例的游戏目录隔离设置。 只保存隔离偏好，不自动迁移或合并已有目录。",
+          "只修改目前實例的遊戲目錄隔離設定。 只儲存隔離偏好，不會自動移轉或合併既有目錄。",
+          "Change directory isolation for this instance only. Saves the isolation preference without migrating or merging existing folders."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaDocumentBlock",
+    "description": [
+      "项目正文中的一段纯文字，用 body.slice(start,end) 取出。",
+      "專案內文中的一段純文字，用 body.slice(start,end) 擷取。",
+      "A section of the project's plain text. Extract it with body.slice(start,end)."
+    ],
+    "syntax": "interface LuminaDocumentBlock {\n  kind: \"heading\" | \"paragraph\" | \"list\" | \"quote\" | \"code\" | \"rule\"\n  start: number\n  end: number\n  level?: number\n}",
+    "example": "{ kind: \"heading\", start: 0, end: 12, level: 2 }",
+    "fields": [
+      {
+        "name": "kind",
+        "type": "\"heading\" | \"paragraph\" | \"list\" | \"quote\" | \"code\" | \"rule\"",
+        "optional": false,
+        "description": [
+          "标题、段落、列表、引文、代码或分隔线。分隔线范围为空。",
+          "標題、段落、清單、引文、程式碼或分隔線。分隔線範圍為空。",
+          "Heading, paragraph, list, quote, code or horizontal rule. A rule has an empty range."
+        ]
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "UTF-16 起始偏移量，包含此位置。",
+          "UTF-16 起始位移，包含此位置。",
+          "Inclusive start offset in UTF-16 code units."
+        ]
+      },
+      {
+        "name": "end",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "UTF-16 结束偏移量，不包含此位置。",
+          "UTF-16 結束位移，不包含此位置。",
+          "Exclusive end offset in UTF-16 code units."
+        ]
+      },
+      {
+        "name": "level",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "标题层级为 1–6，列表深度为 1–8。",
+          "標題階層為 1–6，清單深度為 1–8。",
+          "Heading level 1–6 or list depth 1–8."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaSettingsPatch",
+    "description": [
+      "一次提交的偏好变更。至少一项，任一无效值会使整组失败。",
+      "一次送出的偏好變更。至少一項，任一無效值會使整組失敗。",
+      "Submit at least one writable preference. Any invalid value rejects the whole patch."
+    ],
+    "syntax": "type LuminaSettingsPatch = Partial<Omit<LuminaSettings, \"proxyMode\" | \"curseforgeAvailable\" | \"java\" | \"network\">>",
+    "example": "{ windowWidth: 1280, windowHeight: 720, fullscreen: false }",
+    "fields": [
+      {
+        "name": "theme",
+        "type": "LuminaTheme | \"system\"",
+        "optional": true,
+        "description": [
+          "主题偏好。system 表示跟随系统，当前实际配色见 ctx.theme。",
+          "佈景主題偏好。system 表示跟隨系統，目前實際配色請看 ctx.theme。",
+          "Theme preference. system follows the operating system. Read ctx.theme for the active palette."
+        ]
+      },
+      {
+        "name": "locale",
+        "type": "\"zh-CN\" | \"en-US\" | \"system\"",
+        "optional": true,
+        "description": [
+          "启动器语言偏好，可选简体中文、英语或跟随系统。扩展当前语言请读 ctx.locale。",
+          "啟動器語言偏好，可選簡體中文、英文或跟隨系統。擴充功能目前的語言請讀取 ctx.locale。",
+          "Launcher language preference for Simplified Chinese, English or the system language. Read ctx.locale for the extension language."
+        ]
+      },
+      {
+        "name": "adaptive",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "为 true 时，启动器会根据屏幕条件调整界面。",
+          "為 true 時，啟動器會依螢幕條件調整介面。",
+          "True when the launcher adjusts the interface to fit the display."
+        ]
+      },
+      {
+        "name": "rememberSize",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "为 true 时，启动器会记住窗口大小，供下次启动时使用。",
+          "為 true 時，啟動器會記住視窗大小，供下次啟動時使用。",
+          "True when the launcher remembers its window size for the next start."
+        ]
+      },
+      {
+        "name": "minimizeToTray",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "为 true 时，在支持托盘的环境中最小化或关闭窗口会将启动器收至系统托盘。",
+          "為 true 時，在支援系統匣的環境中，最小化或關閉視窗會將啟動器收至系統匣。",
+          "True when minimizing or closing the window sends the launcher to the system tray on supported systems."
+        ]
+      },
+      {
+        "name": "fullscreen",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "全屏游戏。true 开启，false 关闭。",
+          "全螢幕遊戲。true 開啟，false 關閉。",
+          "Fullscreen play. Use true to enable or false to disable."
+        ]
+      },
+      {
+        "name": "windowWidth",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏窗口宽度，整数 320–16384。",
+          "遊戲視窗寬度，整數 320–16384。",
+          "Game window width, an integer from 320 to 16384."
+        ]
+      },
+      {
+        "name": "windowHeight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏窗口高度，整数 240–16384。",
+          "遊戲視窗高度，整數 240–16384。",
+          "Game window height, an integer from 240 to 16384."
+        ]
+      },
+      {
+        "name": "menuBlur",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏菜单模糊，整数 0–10。",
+          "遊戲選單模糊，整數 0–10。",
+          "Game menu blur, an integer from 0 to 10."
+        ]
+      },
+      {
+        "name": "panoramaPercent",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "全景图速度，0–100，步长 10。",
+          "全景圖速度，0–100，每次 10。",
+          "Panorama speed from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "distortionPercent",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "画面扭曲强度，0–100，步长 10。",
+          "畫面扭曲強度，0–100，每次 10。",
+          "Distortion strength from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "fovEffectPercent",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "视野变化强度，0–100，步长 10。",
+          "視野變化強度，0–100，每次 10。",
+          "Field-of-view effect strength from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "damageTiltPercent",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "受伤画面倾斜强度，0–100，步长 10。",
+          "受傷畫面傾斜強度，0–100，每次 10。",
+          "Damage tilt from 0 to 100 in steps of 10."
+        ]
+      },
+      {
+        "name": "fov",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "游戏视野，整数 30–110。66–74 自动对齐到 70。",
+          "遊戲視野，整數 30–110。66–74 自動對齊到 70。",
+          "Field of view from 30 to 110, integer. Values 66–74 snap to 70."
+        ]
+      },
+      {
+        "name": "hideLightning",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "隐藏闪电闪光。true 隐藏，false 显示。",
+          "隱藏閃電閃光。true 隱藏，false 顯示。",
+          "Hide lightning flashes with true or show them with false."
+        ]
+      },
+      {
+        "name": "wallpaperFps",
+        "type": "0 | 12 | 15 | 24 | 30 | 45 | 60",
+        "optional": true,
+        "description": [
+          "动态壁纸上限。0 静止，或 12、15、24、30、45、60 FPS，默认 30。",
+          "動態桌布上限。0 靜止，或 12、15、24、30、45、60 FPS，預設 30。",
+          "Wallpaper cap. Use 0 for still or 12, 15, 24, 30, 45 or 60 FPS. Default 30."
+        ]
+      },
+      {
+        "name": "instanceRailCentered",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "实例栏是否居中。",
+          "實例列是否置中。",
+          "Center the instance rail."
+        ]
+      },
+      {
+        "name": "accessibilityEnabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "启用新实例首次启动时的辅助预设。关闭时仍可保存预设。",
+          "啟用新實例首次啟動時的輔助預設。關閉時仍可儲存預設。",
+          "Apply accessibility presets on first launch. Presets can be saved while off."
+        ]
+      },
+      {
+        "name": "gameSystemLanguage",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "游戏初始语言跟随系统，不返回系统语言。",
+          "遊戲初始語言跟隨系統，不會傳回系統語言。",
+          "Match the initial game language to the system without exposing the system locale."
+        ]
+      },
+      {
+        "name": "monochromeLogo",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "游戏加载时使用深色标志背景。",
+          "遊戲載入時使用深色標誌背景。",
+          "Use a dark logo background during game loading."
+        ]
+      },
+      {
+        "name": "disableNarratorHotkey",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "禁用游戏中的旁白快捷键。",
+          "停用遊戲中的朗讀程式快速鍵。",
+          "Disable the in-game narrator shortcut."
+        ]
+      },
+      {
+        "name": "showSplash",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "设为 true 显示游戏主菜单的闪烁标语。",
+          "設為 true 顯示遊戲主選單的閃爍標語。",
+          "Set true to show splash text on the game menu."
+        ]
+      },
+      {
+        "name": "skipOnboarding",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "跳过游戏首次启动的辅助功能引导。",
+          "略過遊戲首次啟動的輔助使用導覽。",
+          "Skip the game’s first-run accessibility prompt."
+        ]
+      },
+      {
+        "name": "toggleSprint",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "切换疾跑模式，true 为切换，false 为按住。",
+          "切換疾跑模式，true 為切換，false 為按住。",
+          "Use toggle sprint when true or hold to sprint when false."
+        ]
+      },
+      {
+        "name": "toggleSneak",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "切换潜行模式，true 为切换，false 为按住。",
+          "切換潛行模式，true 為切換，false 為按住。",
+          "Use toggle sneak when true or hold to sneak when false."
+        ]
+      },
+      {
+        "name": "mouseSide",
+        "type": "0 | 1 | 2",
+        "optional": true,
+        "description": [
+          "切换视角。0 为 F5，1 为鼠标 4，2 为鼠标 5。无侧键时回到 F5。",
+          "切換視角。0 為 F5，1 為滑鼠 4，2 為滑鼠 5。無側鍵時改用 F5。",
+          "Perspective key. 0 for F5, 1 for mouse 4 or 2 for mouse 5. Falls back to F5 without side buttons."
+        ]
+      },
+      {
+        "name": "verboseLogs",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "原生详细日志偏好，不控制所有提示。",
+          "原生詳細記錄偏好，不控制所有提示。",
+          "Native verbose logging preference. This does not control all notifications."
+        ]
+      },
+      {
+        "name": "defaultIsolation",
+        "type": "\"all\" | \"modded\" | \"snapshot\" | \"modded_snapshot\" | \"off\"",
+        "optional": true,
+        "description": [
+          "设置游戏目录的默认隔离规则。 all 全部，modded 仅模组版，snapshot 仅快照，modded_snapshot 两者，off 不隔离。 只保存隔离偏好，不自动迁移或合并已有目录。",
+          "設定遊戲目錄的預設隔離規則。 all 全部，modded 僅模組版，snapshot 僅快照，modded_snapshot 兩者，off 不隔離。 只儲存隔離偏好，不會自動移轉或合併既有目錄。",
+          "Set the default isolation policy for game directories. Use all, modded, snapshot, modded_snapshot for either group, or off for no isolation. Saves the isolation preference without migrating or merging existing folders."
+        ]
+      },
+      {
+        "name": "gameWindowTitle",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "设置游戏窗口的自定义标题。 单行最多 128 个字符。禁控制和双向文本控制字符。空串清除自定义标题。",
+          "設定遊戲視窗的自訂標題。 單行最多 128 個字元。禁控制及雙向文字控制字元。空字串清除自訂標題。",
+          "Set the game window title. Use one line up to 128 characters without control or bidi control characters. Pass an empty string to clear it."
+        ]
+      },
+      {
+        "name": "visibility",
+        "type": "\"keep\" | \"hide_reopen\" | \"hide_close\" | \"minimize\"",
+        "optional": true,
+        "description": [
+          "设置游戏启动后启动器窗口的行为。 keep 保持显示，hide_reopen 隐藏后重开，hide_close 隐藏后关闭，minimize 最小化。",
+          "設定遊戲啟動後啟動器視窗的行為。 keep 保持顯示，hide_reopen 隱藏後重開，hide_close 隱藏後關閉，minimize 最小化。",
+          "Choose how the launcher window behaves after game launch. Choose keep, hide_reopen, hide_close or minimize."
+        ]
+      },
+      {
+        "name": "priority",
+        "type": "\"high\" | \"normal\" | \"low\"",
+        "optional": true,
+        "description": [
+          "设置游戏进程的默认优先级。 high、normal 或 low。",
+          "設定遊戲處理程序的預設優先順序。 high、normal 或 low。",
+          "Choose the default priority for the game process. Choose high, normal or low."
+        ]
+      },
+      {
+        "name": "maxMemoryMb",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "更改默认内存上限，实例可单独覆盖。 0 自动。固定值为 512–32768 MiB 内的 256 的倍数。",
+          "變更預設記憶體上限，實例可單獨覆寫。 0 自動。固定值為 512–32768 MiB 內 256 的倍數。",
+          "Set the global memory limit. Instances may override it. Use 0 for automatic allocation or a multiple of 256 from 512 to 32768 MiB."
+        ]
+      },
+      {
+        "name": "optimizeMemory",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "更改游戏内存优化开关。 true 启用优化。",
+          "變更遊戲記憶體最佳化開關。 true 啟用最佳化。",
+          "Toggle game memory optimization. Use true to enable optimization."
+        ]
+      },
+      {
+        "name": "encryptedDns",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "更改启动器的加密 DNS 开关。 true 启用加密 DNS。",
+          "變更啟動器的加密 DNS 開關。 true 啟用加密 DNS。",
+          "Toggle encrypted DNS for the launcher. Use true to enable encrypted DNS."
+        ]
+      },
+      {
+        "name": "backgroundHealthMonitor",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "更改后台网络健康监测开关。 true 开启后台监测。",
+          "變更背景網路健康監測開關。 true 開啟背景監測。",
+          "Toggle background network health checks. Use true to enable background checks."
+        ]
+      },
+      {
+        "name": "downloadStrategy",
+        "type": "\"auto\" | \"official\" | \"bmclapi\"",
+        "optional": true,
+        "description": [
+          "切换启动器的下载策略。 auto 自动选择，official 官方源，bmclapi 镜像。",
+          "切換啟動器的下載策略。 auto 自動選擇，official 官方來源，bmclapi 鏡像。",
+          "Choose a download strategy for the launcher. Use auto for automatic selection, official for official sources or bmclapi for the mirror."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaJavaRuntime",
+    "description": [
+      "启动器发现的 Java 运行时，不含本机路径。",
+      "啟動器找到的 Java 執行環境，不含本機路徑。",
+      "A Java runtime discovered by the launcher without its local path."
+    ],
+    "syntax": "interface LuminaJavaRuntime {\n  id: string\n  major: number\n  version: string\n  brand: string\n  bits: 32 | 64\n  jre: boolean\n}",
+    "example": "{ id: \"java-0000000000000001\", major: 17, version: \"17.0.11\", brand: \"Eclipse Temurin\", bits: 64, jre: false }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次启动器进程内有效的 Java ID。",
+          "本次啟動器執行期間有效的 Java ID。",
+          "Opaque Java ID for this launcher process."
+        ]
+      },
+      {
+        "name": "major",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "Java 主版本号。",
+          "Java 主版本號。",
+          "Java major version."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "检测到的完整版本号。",
+          "偵測到的完整版本號。",
+          "Detected version string."
+        ]
+      },
+      {
+        "name": "brand",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "运行时品牌。",
+          "執行環境品牌。",
+          "Detected runtime brand."
+        ]
+      },
+      {
+        "name": "bits",
+        "type": "32 | 64",
+        "optional": false,
+        "description": [
+          "运行时为 32 或 64 位。",
+          "執行環境為 32 或 64 位元。",
+          "Runtime bitness, 32 or 64."
+        ]
+      },
+      {
+        "name": "jre",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否识别为 JRE。",
+          "是否辨識為 JRE。",
+          "Whether this runtime was identified as a JRE."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaJavaProvider",
+    "description": [
+      "指定 Java 主版本的可用安装选项。",
+      "指定 Java 主版本的可用安裝選項。",
+      "Installation option for the requested Java major version."
+    ],
+    "syntax": "interface LuminaJavaProvider {\n  vendor: \"Mojang\" | \"Eclipse Temurin\" | \"Azul Zulu\"\n  recommended: boolean\n  installed: boolean\n}",
+    "example": "{ vendor: \"Mojang\", recommended: true, installed: false }",
+    "fields": [
+      {
+        "name": "vendor",
+        "type": "\"Mojang\" | \"Eclipse Temurin\" | \"Azul Zulu\"",
+        "optional": false,
+        "description": [
+          "安装时原样传入的厂商名。",
+          "安裝時原樣傳入的廠商名稱。",
+          "Pass this vendor unchanged when installing."
+        ]
+      },
+      {
+        "name": "recommended",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否为推荐选项。",
+          "是否為建議選項。",
+          "Whether this choice is recommended."
+        ]
+      },
+      {
+        "name": "installed",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "该选项是否已经安装。",
+          "此選項是否已經安裝。",
+          "Whether this choice is already installed."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMemory",
+    "description": [
+      "当前实例的内存和运行环境估算。数值以 MiB 为单位。",
+      "目前實例的記憶體及執行環境估計值。記憶體單位為 MiB。",
+      "Current instance runtime and memory estimates. Memory sizes are in MiB."
+    ],
+    "syntax": "interface LuminaMemory {\n  totalMb: number\n  availableMb: number\n  mb: number\n  recommendedMb: number\n  automatic: boolean\n  overridden: boolean\n  mods: number\n  lod: boolean\n  requiredJava: number\n  javaId: string | null\n  cores: number\n}",
+    "example": "{ totalMb: 16384, availableMb: 8192, mb: 4096, recommendedMb: 4096, automatic: true, overridden: false, mods: 4, lod: false, requiredJava: 21, javaId: null, cores: 8 }",
+    "fields": [
+      {
+        "name": "totalMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "系统物理内存总量。",
+          "系統實體記憶體總量。",
+          "Total physical memory."
+        ]
+      },
+      {
+        "name": "availableMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "当前可用物理内存。",
+          "目前可用實體記憶體。",
+          "Currently available physical memory."
+        ]
+      },
+      {
+        "name": "mb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "当前有效内存上限。自动模式下采用推荐值，实际启动可能进一步受限。",
+          "目前有效記憶體上限。自動模式下採用建議值，實際啟動可能進一步受限。",
+          "Effective limit. Automatic mode uses the recommendation. Launch may apply further constraints."
+        ]
+      },
+      {
+        "name": "recommendedMb",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "启动器计算的建议上限。",
+          "啟動器計算的建議上限。",
+          "Limit recommended by the launcher."
+        ]
+      },
+      {
+        "name": "automatic",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "最终采用自动分配。",
+          "最終採用自動分配。",
+          "Whether the effective limit is automatic."
+        ]
+      },
+      {
+        "name": "overridden",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "实例有独立内存设置，包括强制自动。",
+          "實例有獨立記憶體設定，包含強制自動。",
+          "Whether this instance overrides the global choice, including explicit automatic mode."
+        ]
+      },
+      {
+        "name": "mods",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "估算时计入的模组数。",
+          "估算時計入的模組數。",
+          "Number of Mods considered for sizing."
+        ]
+      },
+      {
+        "name": "lod",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "估算时是否检测到远景模组。",
+          "估算時是否偵測到遠景模組。",
+          "Whether a level-of-detail Mod was detected for sizing."
+        ]
+      },
+      {
+        "name": "requiredJava",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "游戏所需的 Java 主版本。",
+          "遊戲所需的 Java 主版本。",
+          "Java major version required by the game."
+        ]
+      },
+      {
+        "name": "javaId",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "手动指定且仍在扫描列表中的 Java ID，否则为 null。",
+          "手動指定且仍在掃描清單中的 Java ID，否則為 null。",
+          "ID of a manually bound runtime still present in the scan list, otherwise null."
+        ]
+      },
+      {
+        "name": "cores",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "用于估算的处理器核心数。",
+          "用於估算的處理器核心數。",
+          "Processor core count used for the estimate."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaModPageOptions",
+    "description": [
+      "当前实例模组分页选项。仅 mods.page 支持 metadata。",
+      "目前實例模組分頁選項。僅 mods.page 支援 metadata。",
+      "Page settings for the current instance. Only mods.page accepts metadata."
+    ],
+    "syntax": "interface LuminaModPageOptions extends LuminaContentOptions {\n  metadata?: boolean\n}",
+    "example": "{ metadata: true, limit: 24, query: \"map\" }",
+    "fields": [
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "从第几项开始，0–16384 的整数，默认 0。",
+          "起始項目，0–16384 的整數，預設 0。",
+          "Zero-based offset, integer 0–16384, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "默认 64，轻量模式 1–256，完整元数据模式 1–64。",
+          "預設 64，輕量模式 1–256，完整中繼資料模式 1–64。",
+          "Default 64. Range 1–256 in lightweight mode and 1–64 for metadata."
+        ]
+      },
+      {
+        "name": "query",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "不区分大小写的文件名子串。去除两端空白后最多 80 个字符。",
+          "不分大小寫的檔名子字串。去除前後空白後最多 80 個字元。",
+          "Case-insensitive literal filename substring, up to 80 characters after trimming."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "只取启用或停用项。省略则两种都取。",
+          "只取啟用或停用項。省略時兩者皆取。",
+          "Match enabled or disabled entries. Omit for both."
+        ]
+      },
+      {
+        "name": "metadata",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "true 读取本地元数据，另需 instances.read，最多 64 项，支持名称、别名、作者和模组 ID 筛选。",
+          "true 讀取本機中繼資料，另需 instances.read，最多 64 項，支援名稱、別名、作者及模組 ID 篩選。",
+          "Use true to include local metadata. Requires instances.read and limits the page to 64. Also filters by title, alias, author and Mod ID."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaInstalledMod",
+    "description": [
+      "按来源和项目 ID 识别的本地模组。",
+      "依來源及專案 ID 辨識的本機模組。",
+      "Local Mod identified by provider and project ID."
+    ],
+    "syntax": "interface LuminaInstalledMod {\n  filename: string\n  enabled: boolean\n  fileId: string | null\n}",
+    "example": "{ filename: \"Harbour-Map.jar\", enabled: true, fileId: null }",
+    "fields": [
+      {
+        "name": "filename",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "完整本地文件名，保留 .disabled 后缀。",
+          "完整本機檔名，保留 .disabled 後綴。",
+          "Exact local filename, including a .disabled suffix."
+        ]
+      },
+      {
+        "name": "enabled",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "模组当前是否启用。",
+          "模組目前是否啟用。",
+          "Whether the Mod is currently enabled."
+        ]
+      },
+      {
+        "name": "fileId",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "来源返回的已装文件 ID，未知时为 null。",
+          "來源回傳的已安裝檔案 ID，未知時為 null。",
+          "Provider file ID of the installed version, or null when unknown."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaInstanceScope",
+    "description": [
+      "按稳定 ID 定位的单个实例。仅 open 会同时切换选择。",
+      "依穩定 ID 定位的單一實例。只有 open 會同時切換選取項。",
+      "A single instance addressed by stable ID. Only open also changes the selected instance."
+    ],
+    "syntax": "interface LuminaInstanceScope {\n  readonly id: string\n  readonly info: () => LuminaInstance\n  readonly profile: LuminaContext[\"instances\"][\"profile\"]\n  readonly memory: LuminaContext[\"instances\"][\"memory\"]\n  readonly configure: LuminaContext[\"instances\"][\"configure\"]\n  readonly duplicate: LuminaContext[\"instances\"][\"duplicate\"]\n  readonly setJava: LuminaContext[\"instances\"][\"setJava\"]\n  readonly setMemoryMode: LuminaContext[\"instances\"][\"setMemoryMode\"]\n  readonly openFolder: LuminaContext[\"instances\"][\"openFolder\"]\n  readonly open: (section: \"overview\" | \"instanceSettings\" | \"mods\" | \"modSearch\" | \"export\" | \"changeLoader\") => void\n  readonly game: LuminaContext[\"game\"]\n  readonly content: LuminaContext[\"content\"]\n  readonly mods: Omit<LuminaContext[\"mods\"], \"current\" | \"open\" | \"openVersions\">\n  readonly packs: Omit<LuminaContext[\"packs\"], \"pick\" | \"import\" | \"preview\" | \"discard\">\n}",
+    "example": "ctx.instances.at(ctx.instances.list()[0].id)",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "实例的稳定 ID。不要按名称或列表位置匹配。",
+          "實例的穩定 ID。不要依名稱或清單位置比對。",
+          "Stable instance ID. Avoid names and row indices."
+        ]
+      },
+      {
+        "name": "info",
+        "type": "() => LuminaInstance",
+        "optional": false,
+        "description": [
+          "返回目标实例的基础信息副本。",
+          "回傳目標實例的基本資訊複本。",
+          "Get a copy of the target instance summary."
+        ]
+      },
+      {
+        "name": "profile",
+        "type": "LuminaContext[\"instances\"][\"profile\"]",
+        "optional": false,
+        "description": [
+          "读取目标实例的有效配置。",
+          "讀取目標實例的有效設定。",
+          "Read the effective target settings."
+        ]
+      },
+      {
+        "name": "memory",
+        "type": "LuminaContext[\"instances\"][\"memory\"]",
+        "optional": false,
+        "description": [
+          "读取目标实例的内存建议和 Java 要求。",
+          "讀取目標實例的記憶體建議及 Java 需求。",
+          "Read memory recommendations and Java requirements."
+        ]
+      },
+      {
+        "name": "configure",
+        "type": "LuminaContext[\"instances\"][\"configure\"]",
+        "optional": false,
+        "description": [
+          "更新目标实例的指定字段。",
+          "更新目標實例的指定欄位。",
+          "Change specified fields of this instance."
+        ]
+      },
+      {
+        "name": "duplicate",
+        "type": "LuminaContext[\"instances\"][\"duplicate\"]",
+        "optional": false,
+        "description": [
+          "按给定名称复制目标实例，保持选择。",
+          "依指定名稱複製目標實例，維持選取項。",
+          "Duplicate this instance without changing selection."
+        ]
+      },
+      {
+        "name": "setJava",
+        "type": "LuminaContext[\"instances\"][\"setJava\"]",
+        "optional": false,
+        "description": [
+          "按运行时 ID 切换 Java。null 恢复自动。",
+          "依執行環境 ID 切換 Java。null 還原自動。",
+          "Choose Java by runtime ID or pass null for automatic selection."
+        ]
+      },
+      {
+        "name": "setMemoryMode",
+        "type": "LuminaContext[\"instances\"][\"setMemoryMode\"]",
+        "optional": false,
+        "description": [
+          "强制自动分配或恢复继承。",
+          "強制自動分配或還原繼承。",
+          "Force automatic sizing or inherit the global setting."
+        ]
+      },
+      {
+        "name": "openFolder",
+        "type": "LuminaContext[\"instances\"][\"openFolder\"]",
+        "optional": false,
+        "description": [
+          "打开目标实例的指定目录。",
+          "開啟目標實例的指定資料夾。",
+          "Open an allowed folder for this instance."
+        ]
+      },
+      {
+        "name": "open",
+        "type": "(section: \"overview\" | \"instanceSettings\" | \"mods\" | \"modSearch\" | \"export\" | \"changeLoader\") => void",
+        "optional": false,
+        "description": [
+          "点击时选中目标并前往指定页面。另需 instances.select。",
+          "點選時選取目標並前往指定頁面。另需 instances.select。",
+          "Select the instance and open a section on click. Also requires instances.select."
+        ]
+      },
+      {
+        "name": "game",
+        "type": "LuminaContext[\"game\"]",
+        "optional": false,
+        "description": [
+          "在指定实例上读取游戏状态、存档或发起游戏动作。",
+          "在指定實例上讀取遊戲狀態、存檔或發出遊戲操作。",
+          "Read state and worlds or run game actions for this instance."
+        ]
+      },
+      {
+        "name": "content",
+        "type": "LuminaContext[\"content\"]",
+        "optional": false,
+        "description": [
+          "在指定实例中列出或分页读取内容。",
+          "在指定實例中列出或分頁讀取內容。",
+          "List or page through content on this instance."
+        ]
+      },
+      {
+        "name": "mods",
+        "type": "Omit<LuminaContext[\"mods\"], \"current\" | \"open\" | \"openVersions\">",
+        "optional": false,
+        "description": [
+          "在目标实例上读取和管理模组。current、open、openVersions 仅限当前页，不在此提供。",
+          "在目標實例上讀取和管理模組。current、open、openVersions 僅限目前頁面，此處不提供。",
+          "Read and manage Mods for this instance. Page-bound current, open and openVersions are excluded."
+        ]
+      },
+      {
+        "name": "packs",
+        "type": "Omit<LuminaContext[\"packs\"], \"pick\" | \"import\" | \"preview\" | \"discard\">",
+        "optional": false,
+        "description": [
+          "针对目标实例的导出清单和保存操作。导入仍用 ctx.packs。",
+          "針對目標實例的匯出清單與儲存操作。匯入仍用 ctx.packs。",
+          "Export checklist and save actions for this instance. Import through ctx.packs."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPackState",
+    "description": [
+      "当前扩展页面的整合包导入状态。",
+      "目前擴充功能頁面的整合包匯入狀態。",
+      "Modpack import state for the current extension page."
+    ],
+    "syntax": "interface LuminaPackState {\n  status: \"idle\" | \"picking\" | \"downloading\" | \"ready\" | \"importing\" | \"completed\" | \"cancelled\" | \"failed\"\n  code: string | null\n  pack: LuminaPackPreview | null\n}",
+    "example": "{ status: \"ready\", code: null, pack: { id: \"pack-11111111111111111111111111111111\", format: \"mrpack\", name: \"Harbour\", mcVersion: \"1.21.1\", loader: \"fabric\", loaderVersion: \"0.16.11\", fileCount: 24, overrideCount: 3 } }",
+    "fields": [
+      {
+        "name": "status",
+        "type": "\"idle\" | \"picking\" | \"downloading\" | \"ready\" | \"importing\" | \"completed\" | \"cancelled\" | \"failed\"",
+        "optional": false,
+        "description": [
+          "选取、下载、就绪、导入和最终状态。订阅 packs 后读回。",
+          "選取、下載、就緒、匯入及最終狀態。訂閱 packs 後讀回。",
+          "Picker, download, ready, import and terminal states. Refresh on packs changes."
+        ]
+      },
+      {
+        "name": "code",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "仅失败时提供公开错误码，否则为 null。",
+          "只有失敗時提供公開錯誤碼，否則為 null。",
+          "Public error code for failed operations, otherwise null."
+        ]
+      },
+      {
+        "name": "pack",
+        "type": "LuminaPackPreview | null",
+        "optional": false,
+        "description": [
+          "仅 ready 时可读取预览，其余为 null。",
+          "只有 ready 時可讀取預覽，其餘為 null。",
+          "Preview when ready, otherwise null."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPackPreview",
+    "description": [
+      "已选整合包的显示信息，不含路径或文件内容。",
+      "已選整合包的顯示資訊，不含路徑或檔案內容。",
+      "Selected modpack metadata without paths or file contents."
+    ],
+    "syntax": "interface LuminaPackPreview {\n  id: string\n  format: \"mrpack\" | \"curseforge\" | \"multimc\"\n  name: string\n  mcVersion: string\n  loader: LuminaLoader | null\n  loaderVersion: string | null\n  fileCount: number\n  overrideCount: number\n}",
+    "example": "{ id: \"pack-11111111111111111111111111111111\", format: \"mrpack\", name: \"Harbour\", mcVersion: \"1.21.1\", loader: \"fabric\", loaderVersion: \"0.16.11\", fileCount: 24, overrideCount: 3 }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "仅用于本次导入。重新选包后重新获取。",
+          "僅供本次匯入使用。重新選取後再次取得。",
+          "Draft handle for this import. Refresh when the selection changes."
+        ]
+      },
+      {
+        "name": "format",
+        "type": "\"mrpack\" | \"curseforge\" | \"multimc\"",
+        "optional": false,
+        "description": [
+          "启动器识别的包格式。",
+          "啟動器辨識的套件格式。",
+          "Format detected by the launcher."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "整合包显示名。MultiMC 的文件名会替换为 Modpack。",
+          "整合包顯示名稱。MultiMC 的檔案名稱會替換為 Modpack。",
+          "Display name. MultiMC packs use Modpack to keep the source filename private."
+        ]
+      },
+      {
+        "name": "mcVersion",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "目标 Minecraft 版本。",
+          "目標 Minecraft 版本。",
+          "Target Minecraft version."
+        ]
+      },
+      {
+        "name": "loader",
+        "type": "LuminaLoader | null",
+        "optional": false,
+        "description": [
+          "加载器名称。未知为 null。",
+          "載入器名稱。未知為 null。",
+          "Loader name or null if unknown."
+        ]
+      },
+      {
+        "name": "loaderVersion",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "加载器版本。未知为 null。",
+          "載入器版本。未知為 null。",
+          "Loader version or null if unknown."
+        ]
+      },
+      {
+        "name": "fileCount",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "清单中的文件数。",
+          "資訊清單中的檔案數。",
+          "File count reported by the manifest."
+        ]
+      },
+      {
+        "name": "overrideCount",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "覆盖文件数。",
+          "覆寫檔案數。",
+          "Number of override files."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaExportOptions",
+    "description": [
+      "导出清单的显示位置。编辑后返回此页。",
+      "匯出清單的顯示位置。編輯後回傳此頁。",
+      "Export checklist location. Edits return this page."
+    ],
+    "syntax": "interface LuminaExportOptions {\n  folder?: string | null\n  offset?: number\n  limit?: number\n}",
+    "example": "{ folder: null, offset: 0, limit: 32 }",
+    "fields": [
+      {
+        "name": "folder",
+        "type": "string | null",
+        "optional": true,
+        "description": [
+          "传入返回的目录 ID。根目录省略或传 null，禁止空串和路径。",
+          "傳入回傳的資料夾 ID。根目錄省略或傳 null，禁止空字串及路徑。",
+          "Use a returned directory ID. Omit it or pass null for root. No empty strings or paths."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "跳过 0–65535 项，默认 0。",
+          "略過 0–65535 項，預設 0。",
+          "Skip 0–65535 entries, default 0."
+        ]
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "每页 1–128 项，默认 64。",
+          "每頁 1–128 項，預設 64。",
+          "Page size 1–128, default 64."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaExportFormat",
+    "description": [
+      "导出格式。可选 Modrinth、CurseForge、Prism 或文件归档。",
+      "匯出格式。可選 Modrinth、CurseForge、Prism 或檔案封存。",
+      "Export as Modrinth, CurseForge, Prism or a file archive."
+    ],
+    "syntax": "type LuminaExportFormat = \"modrinth\" | \"curseforge\" | \"prism\" | \"files\"",
+    "example": "\"modrinth\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaExportEntry",
+    "description": [
+      "导出清单里的一项，仅包含名称与勾选状态。",
+      "匯出清單中的項目，只包含名稱及勾選狀態。",
+      "A named checklist entry with selection state."
+    ],
+    "syntax": "interface LuminaExportEntry {\n  id: string\n  name: string\n  directory: boolean\n  checked: boolean\n  mixed: boolean\n}",
+    "example": "{ id: \"item-11111111111111111111111111111111\", name: \"mods\", directory: true, checked: true, mixed: false }",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "此页此实例的条目标识。切换页面后重新读取。",
+          "本頁本實例的項目識別碼。切換頁面後重新讀取。",
+          "Item handle for this instance and page session. Refresh after navigation."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前目录下的显示名称，不是路径。",
+          "目前資料夾中的顯示名稱，不是路徑。",
+          "Display label within the current folder. Paths are hidden."
+        ]
+      },
+      {
+        "name": "directory",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "为 true 时可将 id 作为 folder。",
+          "為 true 時可將 id 作為 folder。",
+          "When true, pass id as folder to open this directory."
+        ]
+      },
+      {
+        "name": "checked",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "该条目自身的勾选规则。子项可能有不同选择。",
+          "該項目本身的勾選規則。子項目可能另有選擇。",
+          "Selection rule on this entry. Descendants may differ."
+        ]
+      },
+      {
+        "name": "mixed",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "目录内部分选中。显示半选状态，优先于 checked。",
+          "目錄內部分選取。顯示半選狀態，優先於 checked。",
+          "Partially selected folder. Show a mixed indicator before checking checked."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaExportReport",
+    "description": [
+      "导出结束后可显示的数量统计。",
+      "匯出結束後可顯示的數量統計。",
+      "Counts available after a completed export."
+    ],
+    "syntax": "interface LuminaExportReport {\n  files: number\n  references: number\n  bundledMods: number\n  skipped: number\n}",
+    "example": "{ files: 24, references: 16, bundledMods: 3, skipped: 1 }",
+    "fields": [
+      {
+        "name": "files",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "导出文件数。",
+          "匯出檔案數。",
+          "Exported file count."
+        ]
+      },
+      {
+        "name": "references",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "通过来源引用的数量。",
+          "透過來源參照的數量。",
+          "Number of provider references."
+        ]
+      },
+      {
+        "name": "bundledMods",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "随包写入的模组数。",
+          "隨套件寫入的模組數。",
+          "Number of bundled Mods."
+        ]
+      },
+      {
+        "name": "skipped",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "跳过的项目数。",
+          "略過的項目數。",
+          "Number of skipped entries."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaExportPage",
+    "description": [
+      "一个目录中的导出清单页及当前导出进度。",
+      "單一資料夾的匯出清單頁及目前匯出進度。",
+      "One folder of the export checklist with export status."
+    ],
+    "syntax": "interface LuminaExportPage {\n  folder: string | null\n  parent: string | null\n  name: string\n  items: LuminaExportEntry[]\n  total: number\n  offset: number\n  next: number | null\n  canUndo: boolean\n  status: \"idle\" | \"saving\" | \"completed\" | \"cancelled\" | \"failed\"\n  code: string | null\n  report: LuminaExportReport | null\n}",
+    "example": "{ folder: null, parent: null, name: \"\", items: [{ id: \"item-11111111111111111111111111111111\", name: \"mods\", directory: true, checked: true, mixed: false }], total: 1, offset: 0, next: null, canUndo: false, status: \"idle\", code: null, report: null }",
+    "fields": [
+      {
+        "name": "folder",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "当前目录 ID，根目录为 null。",
+          "目前資料夾 ID，根目錄為 null。",
+          "Current folder ID or null at root."
+        ]
+      },
+      {
+        "name": "parent",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "上一级 ID。在根目录或其直接子目录时为 null。",
+          "上一層 ID。在根目錄或其直接子資料夾時為 null。",
+          "Parent folder ID. Null at root and in direct children of root."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前目录名。根目录为空串。",
+          "目前資料夾名稱。根目錄為空字串。",
+          "Current folder name. Empty at root."
+        ]
+      },
+      {
+        "name": "items",
+        "type": "LuminaExportEntry[]",
+        "optional": false,
+        "description": [
+          "本页文件与子目录。",
+          "本頁檔案與子資料夾。",
+          "Files and folders on this page."
+        ]
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "当前目录的条目总数。",
+          "目前資料夾的項目總數。",
+          "Entry count in the current folder."
+        ]
+      },
+      {
+        "name": "offset",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本页起始位置，从 0 开始。",
+          "本頁起始位置，從 0 開始。",
+          "Zero-based start offset."
+        ]
+      },
+      {
+        "name": "next",
+        "type": "number | null",
+        "optional": false,
+        "description": [
+          "下一页起始位置，末页为 null。",
+          "下一頁起始位置，末頁為 null。",
+          "Next page offset or null on the last page."
+        ]
+      },
+      {
+        "name": "canUndo",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "能否撤销最近一次选择或重置。",
+          "能否復原最近一次選取或重設。",
+          "Whether the last edit or reset can be undone."
+        ]
+      },
+      {
+        "name": "status",
+        "type": "\"idle\" | \"saving\" | \"completed\" | \"cancelled\" | \"failed\"",
+        "optional": false,
+        "description": [
+          "保存中、已结束或尚未开始。监听 packs 变化。",
+          "儲存中、已結束或尚未開始。監聽 packs 變更。",
+          "Save status. Observe packs to refresh it."
+        ]
+      },
+      {
+        "name": "code",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "仅失败时提供公开错误码，否则为 null。",
+          "只有失敗時提供公開錯誤碼，否則為 null。",
+          "Public error code for failed operations, otherwise null."
+        ]
+      },
+      {
+        "name": "report",
+        "type": "LuminaExportReport | null",
+        "optional": false,
+        "description": [
+          "可用时给出导出统计，否则为 null。",
+          "可用時提供匯出統計，否則為 null。",
+          "Export counts when available, otherwise null."
         ]
       }
     ]

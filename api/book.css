@@ -101,6 +101,17 @@ figcaption a { margin-left:auto; }
 .btn.hot:hover { background:#922d04; }
 .note { margin:30px 0; padding:14px 18px; border-left:3px solid var(--hot); border-radius:0 12px 12px 0; font-size:14px; color:var(--quiet); background:var(--soft); }
 .note strong { color:var(--ink); }
+.api-state { margin:0 0 24px; padding:10px 14px; line-height:1.6; text-wrap:pretty; }
+.api-state strong { color:var(--hot); margin-right:.5em; white-space:nowrap; }
+.brand span { white-space:nowrap; }
+#api-phase { font-weight:inherit; }
+#api-phase::before { content:"· "; }
+@media(max-width:460px) {
+  .brand span { font-size:10px; padding:3px 5px; line-height:1.35; text-align:center; }
+  #api-phase { display:block; }
+  #api-phase::before { content:none; }
+  .api-state { margin-bottom:18px; padding:9px 12px; }
+}
 .resources { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; margin-top:20px; }
 .topic, .box { border:1px solid var(--rule); border-radius:16px; background:var(--panel); padding:22px; }
 .topic { text-decoration:none; display:block; }
@@ -136,7 +147,8 @@ figcaption a { margin-left:auto; }
 .recipe .snippet { margin:7px 0 13px; }
 .recipe .snippet pre { padding:12px 14px; font-size:13px; }
 .capabilities { line-height:2; }
-.recipe .actions { margin-top:15px; }
+.recipe .actions, .sprite-example .actions { margin-top:15px; }
+.sprite-example img { display:block; max-width:100%; height:auto; border-radius:12px; background:linear-gradient(155deg, #266F8B, #102D49); }
 .recipe .btn { font-size:13px; }
 code, pre { font-family:var(--mono); }
 code { font-size:.92em; }
@@ -297,6 +309,9 @@ td:first-child { width:26%; font-weight:550; }
   .art-go { gap:2px; font-size:12px; }
   .sample .btn svg { display:none; }
   .sample > header h3 { font-size:20px; }
+}
+@media(max-width:350px) {
+  .brand img { display:none; }
 }
 @media print {
   .mast, #topics, #foot, .snippet button, .actions { display:none; }

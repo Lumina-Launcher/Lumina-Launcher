@@ -1,0 +1,461 @@
+{
+  "api": 1,
+  "id": "example.seaglass",
+  "version": "1.0.0",
+  "name": {
+    "zh-CN": "澄海",
+    "zh-TW": "澄海",
+    "en": "Seaglass"
+  },
+  "description": {
+    "zh-CN": "保留原生布局和操作，换上海湾壁纸和玻璃控件。悬停实例项显示快捷操作，右键版本标签查找新模组。",
+    "zh-TW": "保留原生版面和操作，換上海灣桌布和玻璃控制項。停留在執行個體上顯示快捷操作，右鍵版本標籤尋找新模組。",
+    "en": "A coastal glass theme with native controls. Hover over an expanded instance row for shortcuts. Right-click the version to find mods."
+  },
+  "author": "Lumina",
+  "license": "MIT",
+  "permissions": [
+    "appearance"
+  ],
+  "appearance": {
+    "background": {
+      "source": "package",
+      "fit": "cover",
+      "alignX": 0.54,
+      "alignY": 0.5
+    },
+    "instanceRail": {
+      "expand": "click",
+      "collapse": "outside",
+      "wheel": "auto",
+      "overlay": "modal"
+    },
+    "palette": {
+      "light": {
+        "fg": "#102C42",
+        "fg2": "#25465C",
+        "fg3": "#47657B",
+        "accent": "#C84D12",
+        "accentHover": "#B64007",
+        "accentSoft": "#D05D1424",
+        "accentFg": "#FFFFFF",
+        "surface": "#F1FAFDEE",
+        "inset": "#D4E5ECAC",
+        "line": "#083F6324",
+        "lineStrong": "#103D613D",
+        "focus": "#D55A198C"
+      },
+      "dark": {
+        "fg": "#F5FBFF",
+        "fg2": "#D7E7F1",
+        "fg3": "#B0CBDB",
+        "accent": "#FF9851",
+        "accentFg": "#291404",
+        "accentSoft": "#FB944028",
+        "surface": "#0B2334E8",
+        "inset": "#0E233AAF",
+        "line": "#DDF7FF28",
+        "lineStrong": "#DDF7FF4F"
+      },
+      "oled": {
+        "surface": "#02101BF0",
+        "inset": "#000711C0"
+      }
+    },
+    "parts": {
+      "titleBar": {
+        "normal": {
+          "kind": "frosted",
+          "blur": 7.5,
+          "range": 3,
+          "highlight": 0.4,
+          "protection": 0.75
+        }
+      },
+      "account": {
+        "normal": {
+          "kind": "liquid",
+          "range": 6,
+          "refraction": 0.83,
+          "blur": 1.8,
+          "highlight": 0.88,
+          "follow": true
+        },
+        "hover": {
+          "highlight": 1,
+          "refraction": 1
+        }
+      },
+      "rail": {
+        "normal": {
+          "kind": "frosted",
+          "blur": 5,
+          "range": 3.8,
+          "protection": 0.84
+        }
+      },
+      "instance": {
+        "normal": {
+          "kind": "liquid",
+          "range": 5.5,
+          "refraction": 0.88,
+          "highlight": 0.5,
+          "blur": 1.2
+        },
+        "selected": {
+          "tint": "#9DE4FA19",
+          "highlight": 0.95,
+          "refraction": 1.27
+        },
+        "hover": {
+          "highlight": 1,
+          "follow": true
+        },
+        "pressed": {
+          "range": 3.5
+        }
+      },
+      "hero": {
+        "normal": {
+          "kind": "liquid",
+          "blur": 0.5,
+          "range": 11,
+          "refraction": 1.18,
+          "highlight": 0.86,
+          "shadow": 0.28,
+          "protection": 0.87
+        }
+      },
+      "version": {
+        "normal": {
+          "kind": "liquid",
+          "blur": 3,
+          "range": 5,
+          "refraction": 0.95,
+          "highlight": 0.7
+        }
+      },
+      "button": {
+        "normal": {
+          "kind": "liquid",
+          "blur": 2.1,
+          "range": 5,
+          "highlight": 0.74,
+          "shadow": 0.13,
+          "follow": true
+        },
+        "hover": {
+          "blur": 1.1,
+          "refraction": 1.2,
+          "highlight": 1
+        },
+        "pressed": {
+          "refraction": 0.5,
+          "highlight": 0.48
+        }
+      },
+      "primaryButton": {
+        "normal": {
+          "kind": "liquid",
+          "blur": 4.5,
+          "range": 8,
+          "refraction": 1.28,
+          "highlight": 0.88,
+          "shadow": 0.31,
+          "follow": true
+        },
+        "hover": {
+          "range": 10,
+          "highlight": 1
+        },
+        "pressed": {
+          "refraction": 0.48,
+          "range": 5,
+          "shadow": 0.11
+        }
+      },
+      "divider": {
+        "normal": {
+          "kind": "clear",
+          "tint": "#E9FCFF55",
+          "highlight": 0
+        }
+      },
+      "statusBar": {
+        "normal": {
+          "kind": "frosted",
+          "blur": 8,
+          "highlight": 0.36,
+          "protection": 0.78
+        }
+      },
+      "panel": {
+        "normal": {
+          "kind": "frosted",
+          "blur": 9,
+          "highlight": 0.21,
+          "shadow": 0
+        }
+      },
+      "card": {
+        "normal": {
+          "kind": "frosted",
+          "blur": 6,
+          "highlight": 0.48
+        }
+      }
+    },
+    "pages": {
+      "modSearch": {
+        "parts": {
+          "panel": {
+            "normal": {
+              "blur": 14,
+              "protection": 0.9
+            }
+          }
+        }
+      },
+      "settings": {
+        "parts": {
+          "panel": {
+            "normal": {
+              "blur": 11
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "nodes": [
+        {
+          "id": "x1",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.27388535,
+              0.532679739
+            ],
+            [
+              0.48089172,
+              0.578431373
+            ],
+            [
+              0.692675159,
+              0.441176471
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "opacity1",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              0.28
+            ],
+            [
+              0.27388535,
+              0.89
+            ],
+            [
+              0.48089172,
+              0
+            ],
+            [
+              0.692675159,
+              0
+            ],
+            [
+              1,
+              0.28
+            ]
+          ]
+        },
+        {
+          "id": "scale1",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.27388535,
+              1.08
+            ],
+            [
+              0.48089172,
+              1
+            ],
+            [
+              0.692675159,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        },
+        {
+          "id": "x2",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              0.5
+            ],
+            [
+              0.186640472,
+              0.508888889
+            ],
+            [
+              0.554027505,
+              0.455555556
+            ],
+            [
+              1,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "opacity2",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              0.12
+            ],
+            [
+              0.186640472,
+              0
+            ],
+            [
+              0.554027505,
+              0.52
+            ],
+            [
+              1,
+              0.12
+            ]
+          ]
+        },
+        {
+          "id": "scale2",
+          "op": "curve",
+          "args": [
+            "$t"
+          ],
+          "keys": [
+            [
+              0,
+              1
+            ],
+            [
+              0.186640472,
+              1
+            ],
+            [
+              0.554027505,
+              0.88
+            ],
+            [
+              1,
+              1
+            ]
+          ]
+        }
+      ],
+      "layers": [
+        {
+          "id": "glimmer1",
+          "kind": "sprites",
+          "source": "glimmer",
+          "rect": [
+            0.1945,
+            0.72375,
+            0.153,
+            0.0735
+          ],
+          "durationMs": 6280,
+          "fps": 12,
+          "size": [
+            0.666666667,
+            0.666666667
+          ],
+          "channels": {
+            "x": "x1",
+            "opacity": "opacity1",
+            "scale": "scale1"
+          }
+        },
+        {
+          "id": "glimmer2",
+          "kind": "sprites",
+          "source": "glimmer",
+          "rect": [
+            0.57625,
+            0.8805,
+            0.1125,
+            0.057
+          ],
+          "durationMs": 5090,
+          "fps": 10,
+          "size": [
+            0.666666667,
+            0.666666667
+          ],
+          "channels": {
+            "x": "x2",
+            "opacity": "opacity2",
+            "scale": "scale2"
+          }
+        }
+      ]
+    }
+  },
+  "contributes": {
+    "bindings": {
+      "account": {
+        "context": "wardrobe"
+      },
+      "logo": {
+        "context": "settings"
+      },
+      "instance": {
+        "activate": "overview"
+      },
+      "version": {
+        "context": "modSearch"
+      },
+      "statusBar": {
+        "middle": "tasks"
+      }
+    }
+  }
+}

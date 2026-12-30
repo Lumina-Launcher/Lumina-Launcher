@@ -1,5 +1,4 @@
 // MIT · Emberfall. All host calls stay here. Drawing and motion live in lib/.
-lumina.on("open", (_, ctx) => ctx.router.reset());
 lumina.register("enter", distance => lumina.use("horizon.spring").enter(distance));
 
 /** @param {LuminaContext} ctx */
@@ -23,61 +22,118 @@ async function main(ctx) {
   };
   const selected = ctx.instances.current();
   const all = ctx.instances.list();
-  const id = event.id || "";
+  const addMods = t("添加模组", "新增模組", "Add mods");
+  const installed = t("已装模组", "已裝模組", "Installed mods");
+  const noInstance = t("先选择一个实例", "請先選取實例", "Select an instance first");
+
+  // Host routes and local tabs have independent histories. Resizing must keep the active tab.
+  const entry = ctx.app.page;
+  const entering = event.type === "open" || state.entry !== entry;
+  if (entering) {
+    state.entry = entry;
+    state.scenery = false;
+    state.cards = {};
+    state.gameTab = false;
+    router.reset(entry === "settings" ? "prefs" : entry === "mods" || entry === "modSearch" ? entry : "home");
+  }
+  const id = event.type === "action" && !entering ? event.id : "";
   const choice = state.cards?.[id];
   if (id === "home") router.reset();
-  if (id === "back" && !router.back()) router.reset();
+  if (id === "back" && !router.back()) {
+    if (entry === "modSearch" && selected) ctx.navigate("mods");
+    else if (entry !== "community" && entry !== "home") ctx.navigate("home");
+    else router.reset();
+  }
   if (id === "view") state.scenery = !state.scenery;
   if (Object.hasOwn(labels, id) && id !== router.current()) router.go(id);
   if (id.startsWith("pick.") && choice && ctx.instances.get(choice)) {
     if (choice !== selected?.id) ctx.instances.select(choice);
-    router.reset();
+    if (entry === "mods" || entry === "modSearch") router.reset(entry);
+    else router.reset();
+  }
+  // A popup targets the instance from the last rendered row, even after a reorder.
+  if (id.startsWith("overview.") && choice && choice === selected?.id) ctx.navigate("overview");
+  if (id.startsWith("pin.") && choice && ctx.instances.get(choice)) {
+    if (ctx.storage.get("pinned") === choice) ctx.storage.delete("pinned");
+    else ctx.storage.set("pinned", choice);
+    state.libraryPage = 0;
   }
   if (id === "launch" && selected && selected.id === state.current && !selected.running) ctx.game.launch();
   if (id === "new" || id === "create") ctx.navigate("create");
   if (id === "import") ctx.navigate("import");
   if (id === "manage" && selected) ctx.navigate("overview");
   if (id === "mods" && selected) ctx.navigate("mods");
-  if (id === "settings") ctx.navigate("settings");
+  if (id === "addMods" && selected) ctx.navigate("modSearch");
   if (id === "tasks") ctx.navigate("tasks");
   if (id.startsWith("cancel.") && choice && ctx.tasks.get(choice)?.status === "running") ctx.tasks.cancel(choice);
-  if (id.startsWith("palette.")) {
-    const key = id.slice(8);
-    if (key === "dark" || key === "light" || key === "oled" || key === "system") ctx.settings.setTheme(key);
-  }
-  if (typeof event.value === "boolean") {
-    if (id === "adaptive") ctx.settings.setAdaptive(event.value);
-    if (id === "remember") ctx.settings.setRememberSize(event.value);
-    if (id === "tray") ctx.settings.setMinimizeToTray(event.value);
-  }
+
   const page = router.current();
+  if (page === "prefs") ctx.observe("settings");
+  if (page === "mods") ctx.observe("instances", "mods");
+  if (page === "jobs") ctx.observe("tasks");
+  if (page === "prefs") {
+    if (id === "gameTab" || id === "launcherTab") state.gameTab = id === "gameTab";
+    if (id.startsWith("palette.")) {
+      const key = id.slice(8);
+      if (key === "dark" || key === "light" || key === "oled" || key === "system") ctx.settings.setTheme(key);
+    }
+    if (typeof event.value === "boolean") {
+      if (id === "adaptive") ctx.settings.setAdaptive(event.value);
+      if (id === "remember") ctx.settings.setRememberSize(event.value);
+      if (id === "tray") ctx.settings.setMinimizeToTray(event.value);
+      if (id === "fullscreen") ctx.settings.setFullscreen(event.value);
+      if (id === "lightning") ctx.settings.setHideLightning(event.value);
+    }
+    if (typeof event.value === "number") {
+      if (id === "fov") ctx.settings.setFov(30 + Math.round(event.value * 80));
+      if (id === "blur") ctx.settings.setMenuBlur(Math.round(event.value * 10));
+    }
+  }
+
   if (page !== "home") state.scenery = false;
   state.cards = {};
-  if (!Object.hasOwn(kinds, state.kind)) state.kind = "mod";
-  if (page === "find") {
+  const scoped = page === "modSearch";
+  const inputId = scoped ? "modQuery" : "query";
+  const versionKey = selected ? JSON.stringify([selected.id, selected.mcVersion, selected.loader]) : "";
+  if (scoped && state.compatible?.instance !== versionKey)
+    state.compatible = { instance: versionKey, kind: "mod" };
+  const search = scoped ? state.compatible : state;
+  if (!Object.hasOwn(kinds, search.kind)) search.kind = "mod";
+
+  // Search only on submit, explicit paging or refresh. The instance route adds compatible filters.
+  const filters = {};
+  if (scoped && selected) {
+    if (/^[a-zA-Z0-9][a-zA-Z0-9._+-]{0,63}$/.test(selected.mcVersion))
+      filters.gameVersion = selected.mcVersion;
+    const loader = selected.loader.toLowerCase().replace(/neo[\s_-]+forge/, "neoforge")
+      .match(/\b(neoforge|forge|fabric|quilt|liteloader|rift)\b/)?.[1];
+    if (loader) filters.loader = loader;
+  }
+  if (page === "find" || scoped && selected) {
     const category = id.slice(5);
-    if (id.startsWith("kind.") && Object.hasOwn(kinds, category) && state.kind !== category) {
-      state.kind = category;
-      state.hits = null;
-      state.error = "";
+    if (!scoped && id.startsWith("kind.") && Object.hasOwn(kinds, category) && search.kind !== category) {
+      search.kind = category;
+      search.hits = null;
+      search.error = "";
     }
-    if (id.startsWith("project.") && choice && state.hits?.some(item => item.id === choice))
-      ctx.catalog.open(choice, state.kind);
-    // A tab change, a resize and an animation produce no catalog traffic.
+    if (id.startsWith("project.") && choice && search.hits?.some(item => item.id === choice))
+      ctx.catalog.open(choice, search.kind);
     const step = id === "more" ? 1 : id === "less" ? -1 : 0;
-    const resume = !!state.hits && (step !== 0 || event.type === "refresh");
-    if (id === "search" || id === "query" || resume) {
-      const query = (resume ? state.query : ctx.form.query ?? state.query ?? "").trim();
-      const offset = resume ? Math.max(0, Math.min(10000, state.offset + step*4)) : 0;
-      state.query = query;
-      if ([...query].length > 96) state.error = "invalid_argument";
+    const resume = !!search.hits && (step !== 0 || event.type === "refresh");
+    if (id === "search" || id === inputId || resume) {
+      const query = (resume ? search.query : ctx.form[inputId] ?? search.query ?? "").trim();
+      const offset = resume ? Math.max(0, Math.min(10000, search.offset + step*4)) : 0;
+      search.query = query;
+      if ([...query].length > 96) search.error = "invalid_argument";
       else try {
-        const data = await ctx.catalog.search(query, { type: state.kind, limit: 4, offset, sort: query ? "relevance" : "downloads" });
-        state.hits = data.items.map(({ id, title, summary, downloads }) => ({ id, title, summary, downloads }));
-        state.total = data.total;
-        state.offset = data.offset;
-        state.error = "";
-      } catch (error) { state.error = error.code || "network_error"; }
+        const data = await ctx.catalog.search(query, {
+          type: search.kind, ...filters, limit: 4, offset, sort: query ? "relevance" : "downloads"
+        });
+        search.hits = data.items.map(({ id, title, summary, downloads }) => ({ id, title, summary, downloads }));
+        search.total = data.total;
+        search.offset = data.offset;
+        search.error = "";
+      } catch (error) { search.error = error.code || "network_error"; }
     }
   }
 
@@ -102,6 +158,13 @@ async function main(ctx) {
   const hit = (key, text, x, y, w, h, radius, enabled = true) =>
     button(key, text, x, y, w, h, { fill: clear, color: clear, radius, enabled });
   const mainButton = { fill: peach, color: ink, weight: 660 };
+  // The original home artwork is fixed. Only the resizable content pane needs live glass.
+  const soft = {
+    fill: "#FFF0DE13", stroke: "#FFF1DF45", border: 1,
+    backdrop: { kind: "liquid", tint: "#461E331A", range: 6, refraction: .86, highlight: .42, blur: 3, follow: true }
+  };
+  const glyph = (item, x, y, size) =>
+    scene.instanceIcon(item.id, x-size/2, y-size/2, size, size, { alt: clean(item.name) || "Minecraft" });
   const active = ctx.tasks.summary().running;
   const running = t("运行中", "執行中", "Running");
   const create = t("新建实例", "新增實例", "New instance");
@@ -193,12 +256,12 @@ async function main(ctx) {
   const header = compact ? 80 : 84;
   const footer = 74;
   const items = page === "library" ? all.length : page === "jobs" ? ctx.tasks.list().length : 0;
-  const maxW = page === "find" ? 890 : page === "prefs" ? 698 : 762;
+  const maxW = page === "find" || scoped ? 890 : page === "mods" ? 824 : page === "prefs" ? 698 : 762;
   const span = Math.min(maxW,W-(compact ? 36 : 96));
   const left = Math.round((W-span)/2);
   const width = span-pad*2;
   const availableH = H-top-76-(compact ? 20 : 30);
-  const idealH = page === "find" ? (width < 658 ? 596 : 468) : page === "prefs" ? 466 :
+  const idealH = page === "find" || scoped ? (width < 658 ? 596 : 486) : page === "mods" ? 554 : page === "prefs" ? 480 :
     header+Math.max(2,items)*80+(page === "library" ? footer : 0)+33;
   const room = Math.min(availableH,idealH);
   const paneY = top+76+Math.round((availableH-room)*.4);
@@ -225,48 +288,217 @@ async function main(ctx) {
     scene.box(0,header-12,width,1,{fill:line})
   ];
   function library() {
-    const data = list("libraryPage",all,footer);
+    const pinned = ctx.storage.get("pinned", "");
+    const first = pinned && all.find(item => item.id === pinned);
+    const ordered = first ? [first, ...all.filter(item => item !== first)] : all;
+    const data = list("libraryPage",ordered,footer);
+
+    // Position the trigger in the row. Everything inside uses panel-local coordinates.
+    function actionsFor(item, i, center, label, on, fixed) {
+      const go = (on ? "overview." : "pick.more.") + i, pin = "pin." + i;
+      state.cards[go] = state.cards[pin] = item.id;
+      const action = on ? t("实例概览","實例概覽","Overview") : t("切换到此实例","切換到此實例","Switch instance");
+      const order = fixed ? t("取消置顶","取消置頂","Unpin") : t("置顶实例","置頂實例","Pin to top");
+      const name = t("实例操作","實例操作","Instance actions");
+      const x = width-28, y = center;
+      const option = (key, symbol, text, top) => [
+        icon(symbol,27,top+20,18,peach),
+        caption(text,48,top,129,40,15,white,560),
+        hit(key,text,7,top,174,40,12)
+      ];
+      return [
+        scene.circle(x,y,18,{fill:on ? "#FFE4C017" : "#FFF9EE0D"}),
+        [-7,0,7].map(dx => scene.circle(x+dx,y,1.85,{fill:on ? peach : white})),
+        scene.popover("actions."+state.libraryPage+"."+i+(fixed?".p":""),x-21,y-21,42,42,{
+          alt:clean(name+" · "+label), trigger:"hover", placement:compact ? "bottom" : "left", gap:6,
+          width:188, height:98, radius:18, fill:"#251724F5", stroke:"#FFEBCF50", border:1,
+          layers:[
+            option(go,on?"cube":"next",action,6),
+            scene.box(18,48,152,1,{fill:line}),
+            option(pin,"pin",order,52)
+          ]
+        })
+      ];
+    }
+
     const rows = data.items.map((item,i) => {
       const on = item.id === selected?.id;
+      const fixed = item.id === pinned;
       const key = "pick."+i;
       const label = clean(item.name) || "Minecraft";
       state.cards[key] = item.id;
       const row = data.height-6, center = row/2;
+      const copyWidth = width-147;
       return scene.group(0,header+i*data.height,[
         scene.box(0,0,width,row,{ fill:on ? "#FFCEA92C" : "#FFFFFF0B", radius:16 }),
-        icon("cube",29,center,25,on ? accent : muted),
-        caption(label,56,center-26,width-105,28,17,on ? peach : white,620),
-        caption([version(item),item.running ? running : ""].filter(Boolean).join("   ·   "),56,center+1,width-105,23,14,muted),
-        icon(on ? "yes" : "next",width-27,center,20,on ? accent : white),
-        hit(key,label,0,0,width,row,16)
+        glyph(item,29,center,28),
+        fixed && icon("pin",64,center-12,15,peach),
+        caption(label,fixed ? 78 : 56,center-26,copyWidth-(fixed?22:0),28,17,on ? peach : white,620),
+        caption([version(item),item.running ? running : ""].filter(Boolean).join("   ·   "),56,center+1,copyWidth,23,14,muted),
+        on && icon("yes",width-70,center,20,accent),
+        hit(key,label,0,0,width-52,row,16),
+        actionsFor(item,i,center,label,on,fixed)
       ]);
     });
     const gap = 10, size = (width-2*gap)/3;
     const actions = [
       ["manage",t("实例概览","實例概覽","Overview")], ["mods",t("管理模组","管理模組","Mods")], ["import",load]
     ];
+    // This is the launcher’s account control. Visible only in the instance switcher.
+    // Its anchored menu and context binding follow the badge, without an action ID.
+    const titleW = Math.ceil(unit(labels.library) * (compact ? 25 : 29)) + 18;
+    const iconOnly = ctx.window.width < 900;
+    const badgeW = iconOnly ? 44 : Math.min(216, width-titleW-155);
+    const account = t("账号菜单","帳號選單","Account menu");
     return [
-      heading(labels.library,true), button("create",create,width-135,20,135,40,mainButton),
+      heading(labels.library,true),
+      scene.account(titleW,18,badgeW,44,{
+        content:iconOnly ? "icon" : "auto", alt:account, color:white, size:15, weight:580,
+        radius:22, stroke:"#FFE9CB46", border:1, fill:"#FFEED511",
+        backdrop:{kind:"liquid",tint:"#4C23333A",blur:2.4,range:6,
+          refraction:1.05,highlight:.58,shadow:.14,protection:.52,follow:true}
+      }),
+      button("create",create,width-135,20,135,40,mainButton),
       rows.length ? rows : caption(t("还没有实例","尚無實例","No instances yet"),0,header,width,60,18,muted),
       data.footer,
       actions.map(([key,label],i) => button(key,label,i*(size+gap),room-footer,size,46,{enabled:key==="import" || !!selected}))
     ];
   }
 
+  // Cache the visible rows across resizes and refresh after changes to the selected instance or its mods.
+  const modSize = clamp(Math.floor((room-194)/68), 2, 6);
+  if (page === "mods" && selected) {
+    const same = state.modList?.instance === versionKey;
+    if (!same) state.modList = { instance: versionKey, query: "", index: 0, rows: [] };
+    const list = state.modList;
+    const filter = id === "modFilter" || id === "filter";
+    const step = id === "more" ? 1 : id === "less" ? -1 : 0;
+    const enabled = event.value;
+    const toggle = same && id.startsWith("change.") && typeof enabled === "boolean" &&
+      !selected.running && choice;
+    if (filter) {
+      list.query = [...(ctx.form.modFilter ?? "").trim()].slice(0, 96).join("");
+      list.index = 0;
+    }
+    if (entering || state.previous !== page || !same || filter || step || toggle ||
+        list.pending || list.size !== modSize || event.type === "refresh" || event.type === "change" || id === "retry") {
+      list.pending = false;
+      list.size = modSize;
+      try {
+        /** @type {LuminaMod[]} */
+        const files = await ctx.mods.list();
+        if (toggle && typeof enabled === "boolean") {
+          const file = files.find(m => m.name === choice);
+          if (file && file.enabled !== enabled && /\.jar(?:\.disabled)?$/i.test(file.name)) {
+            ctx.mods.setEnabled(file.name, enabled);
+            list.pending = true;
+          }
+        }
+        const needle = list.query.toLowerCase();
+        const matches = files.filter(m => !needle ||
+          [m.title, m.name].some(value => value?.toLowerCase().includes(needle)));
+        list.total = files.length;
+        list.matches = matches.length;
+        list.count = Math.ceil(matches.length/modSize);
+        list.index = clamp(list.index+step, 0, Math.max(0,list.count-1));
+        list.rows = matches.slice(list.index*modSize, (list.index+1)*modSize).map(item => ({
+          name:item.name, enabled:item.enabled, bytes:item.bytes, title:clean(item.title ?? ""),
+          version:clean(item.version ?? ""), pinned:!!item.pinned, update:!!item.updateAvailable
+        }));
+        list.error = "";
+      } catch (error) {
+        list.rows = [];
+        list.error = error.code || "read_error";
+      }
+    }
+  }
+  state.previous = page;
+
+  function emptyInstance(title) {
+    return [
+      heading(title), caption(noInstance,0,header+46,width,45,20,white,600,"center"),
+      button("library",labels.library,width/2-88,header+112,176,48,mainButton)
+    ];
+  }
+  function mods() {
+    if (!selected) return emptyInstance(installed);
+    const data = state.modList;
+    const actionW = compact ? 106 : 126;
+    const title = compact ? kinds.mod : installed;
+    const head = [
+      caption(title,0,14,width-actionW-10,51,compact ? 23 : 28,white,650),
+      button("addMods",addMods,width-actionW,20,actionW,40,mainButton),
+      scene.box(0,header-12,width,1,{fill:line})
+    ];
+    if (data.error) return [
+      head,
+      caption(t("未能读取模组","無法讀取模組","Could not read mods")+" · "+data.error,
+        0,header+40,width,42,17,peach,600,"center"),
+      button("retry",t("再试一次","再試一次","Try again"),width/2-80,header+104,160,44,soft)
+    ];
+    const blocked = !!selected.running;
+    const name = clean(selected.name) || "Minecraft";
+    const count = data.query ? data.matches+" / "+data.total : String(data.total);
+    const filterW = Math.min(270, width*.4);
+    const label = t("筛选模组","篩選模組","Filter mods");
+    const total = count + t(" 个模组"," 個模組",data.total === 1 ? " mod" : " mods");
+    const info = [selected.running ? running : total, !compact && selected.mcVersion, !compact && selected.loader].filter(Boolean).join("   ·   ");
+    const pitch = clamp(Math.floor((room-195)/modSize),68,81);
+    const rows = data.rows.map((item,i) => {
+      const key = "change."+i;
+      state.cards[key] = item.name;
+      const name = item.title || item.name.replace(/\.jar(?:\.disabled)?$/i,"");
+      const enabled = item.enabled;
+      const color = enabled ? peach : muted;
+      const details = [
+        item.version && (item.version.startsWith("v") ? item.version : "v"+item.version),
+        item.bytes !== null && ctx.format.bytes(item.bytes),
+        item.pinned && t("已固定","已釘選","Pinned"),
+        item.update && t("有更新","可更新","Update available")
+      ].filter(Boolean).join("   ·   ") || item.name;
+      const available = width-(compact ? 155 : 198);
+      const status = enabled ? t(compact?"开":"已启用",compact?"開":"已啟用","On") : t(compact?"关":"已停用",compact?"關":"已停用","Off");
+      return scene.group(0,142+i*pitch+Math.round((pitch-68)/2),[
+        scene.box(0,0,width,61,{fill:enabled ? "#FFECDC13" : "#11082443",radius:15}),
+        scene.box(12,12,37,37,{fill:enabled ? "#FFAE5E1D" : "#FFFFFF0D",radius:11}),
+        icon(item.update ? "jobs" : item.pinned ? "pin" : "layers",30.5,30.5,21,item.update ? "#FFAC76" : color),
+        caption(name,61,5,available,26,16,enabled ? white : muted,620),
+        caption(details,61,31,available,22,13,muted),
+        scene.toggle(key,status,enabled,width-(compact ? 91 : 129),10,compact ? 83 : 119,41,
+          {fill:clear,color,stroke:"#BF6136",radius:13,size:14,
+           enabled:!blocked && /\.jar(?:\.disabled)?$/i.test(item.name)})
+      ]);
+    });
+    return [
+      head, glyph(selected,18,header+20,30),
+      caption(name,42,header-1,width-filterW-136,23,15,white,620),
+      caption(info,42,header+22,width-filterW-136,20,13,muted),
+      scene.input("modFilter",label,width-filterW-82,header,filterW,42,
+        {value:ctx.form.modFilter ?? data.query,fill:"#120D216B",color:white,stroke:line,border:1,radius:13,size:14}),
+      button("filter",t("筛选","篩選","Filter"),width-74,header,74,42,soft),
+      rows.length ? rows : caption(data.query
+        ? t("没有匹配的模组","沒有符合的模組","No matching mods")
+        : t("当前实例尚无模组","目前實例尚無模組","No mods in this instance"),
+        0,header+102,width,44,18,muted,540,"center"),
+      paging(data.index,data.count)
+    ];
+  }
+
   function find() {
+    if (scoped && !selected) return emptyInstance(addMods);
     const hint = t("搜索 Modrinth，留空看热门","搜尋 Modrinth，留空看熱門","Name or blank for popular");
-    const query = ctx.form.query ?? state.query ?? "";
+    const query = ctx.form[inputId] ?? search.query ?? "";
     const gap = 4, size = (width-gap*3)/4;
     const cols = width < 658 && room >= 495 ? 1 : 2;
     const start = header+116;
-    const row = Math.floor((room-start-((state.total || 0)>4 ? 68 : 26))/(4/cols));
+    const row = Math.floor((room-start-((search.total || 0)>4 ? 68 : 26))/(4/cols));
     const colW = (width-12*(cols-1))/cols;
-    const count = Math.min(2501,Math.ceil((state.total || 0)/4));
-    const message = state.error === "invalid_argument" ? t("关键词最多 96 个字符","關鍵字最多 96 個字元","Use at most 96 characters") :
-      state.error ? t("搜索未完成","搜尋未完成","Search failed")+" · "+state.error :
-      state.hits ? t("没有匹配的项目","找不到符合的專案","No matches") :
+    const count = Math.min(2501,Math.ceil((search.total || 0)/4));
+    const message = search.error === "invalid_argument" ? t("关键词最多 96 个字符","關鍵字最多 96 個字元","Use at most 96 characters") :
+      search.error ? t("搜索未完成","搜尋未完成","Search failed")+" · "+search.error :
+      search.hits ? t("没有匹配的项目","找不到符合的專案","No matches") :
         t("点击搜索查看热门项目","按搜尋查看熱門專案","Search to see popular projects");
-    const rows = state.hits?.map((item,i) => {
+    const rows = search.hits?.map((item,i) => {
       const key = "project."+i;
       const title = clean(item.title) || "Modrinth";
       state.cards[key] = item.id;
@@ -282,12 +514,18 @@ async function main(ctx) {
       ]);
     });
     return [
-      heading("Modrinth"),
-      Object.entries(kinds).map(([key,label],i) => button("kind."+key,label,i*(size+gap),header,size,40,
-        {fill:state.kind===key ? "#FFFFFF23" : clear,color:state.kind===key ? peach : muted, size:compact && english ? 13 : 15})),
-      scene.input("query",hint,0,header+52,width-106,46,{value:query,color:white,fill:"#0C08166B",radius:14,stroke:line,border:1,size:compact ? 14 : 16}),
+      scoped && selected ? [
+        heading(addMods),
+        glyph(selected,18,header+19,32),
+        caption(clean(selected.name) || "Minecraft",46,header-2,width-50,23,16,white,620),
+        caption(["Modrinth",filters.gameVersion,filters.loader].filter(Boolean).join("   ·   "),
+          46,header+21,width-50,20,14,peach)
+      ] : heading("Modrinth"),
+      !scoped && Object.entries(kinds).map(([key,label],i) => button("kind."+key,label,i*(size+gap),header,size,40,
+        {fill:search.kind===key ? "#FFFFFF23" : clear,color:search.kind===key ? peach : muted, size:compact && english ? 13 : 15})),
+      scene.input(inputId,hint,0,header+52,width-106,46,{value:query,color:white,fill:"#0C08166B",radius:14,stroke:line,border:1,size:compact ? 14 : 16}),
       button("search",t("搜索","搜尋","Search"),width-96,header+52,96,46,mainButton),
-      !state.error && rows?.length ? [rows,paging(Math.floor(state.offset/4),count)]
+      !search.error && rows?.length ? [rows,paging(Math.floor(search.offset/4),count)]
         : [icon("find",width/2,start+36,36,accent),caption(message,0,start+64,width,32,16,muted,500,"center")]
     ];
   }
@@ -317,33 +555,57 @@ async function main(ctx) {
   function prefs() {
     const settings = ctx.settings.get();
     const size = (width-3*8)/4;
-    const help = t("修改启动器偏好时需要确认。","修改啟動器偏好時需要確認。","Confirm preference changes in Lumina.");
-    return [
-      heading(labels.prefs,true),
-      button("settings",t("全部设置","全部設定","All settings"),width-132,20,132,40),
-      caption(t("启动器主题","啟動器佈景主題","Launcher theme"),0,header+4,width,27,16,muted),
-      Object.entries(themes).map(([key,label],i) =>
-        button("palette."+key,label,(size+8)*i,header+34,size,46,key===settings.theme ? mainButton : {})),
+    const game = state.gameTab;
+    const toggle = (key, label, checked, y) => scene.toggle(key,label,checked,0,y,width,43,
+      { fill:"#FFFFFF12",color:white,stroke:"#BE613D",radius:14 });
+    const head = [
+      heading(labels.prefs),
       [
-        { key:"adaptive", text:t("自适应布局","自適應配置","Adaptive layout"), on:settings.adaptive },
-        { key:"remember", text:t("记住窗口大小","記住視窗大小","Remember window size"), on:settings.rememberSize },
-        { key:"tray", text:t("最小化到托盘","最小化到系統匣","Minimize to tray"), on:settings.minimizeToTray }
-      ].map(({ key, text, on }, i) => scene.toggle(key,text,on,0,header+95+i*51,width,45,
-        { fill:"#FFFFFF12",color:white,stroke:"#BE613D",radius:14 })),
-      caption(help,0,room-76,width,24,14,muted),
-      caption(t("管理 → 还原首页可退出枫渡。","管理 → 還原首頁可離開楓渡。","In Manage, choose Reset home to exit."),0,room-51,width,24,14,muted)
+        button("launcherTab",t("启动器","啟動器","Launcher"),0,header,(width-8)/2,38,!game ? mainButton : soft),
+        button("gameTab",t("游戏画面","遊戲畫面","Game visuals"),(width+8)/2,header,(width-8)/2,38,game ? mainButton : soft)
+      ]
+    ];
+    if (game) {
+      const slider = (key, label, value, start, steps, y) => [
+        caption(label,0,y,compact ? 100 : 155,40,15,white,550),
+        scene.slider(key,label,(value-start)/steps,compact ? 105 : 163,y,
+          width-(compact ? 161 : 221),40,{steps,stroke:accent,color:white}),
+        caption(String(value),width-49,y,47,40,16,peach,650,"right")
+      ];
+      return [
+        head,
+        toggle("fullscreen",t("全屏游戏","全螢幕遊戲","Fullscreen"),!!settings.fullscreen,header+53),
+        toggle("lightning",t("隐藏闪电闪光","隱藏閃電閃光","Hide lightning flashes"),!!settings.hideLightning,header+103),
+        slider("fov",t("视野","視野","Field of view"),settings.fov,30,80,header+158),
+        slider("blur",t("菜单模糊","選單模糊","Menu blur"),settings.menuBlur,0,10,header+207),
+        caption(t("游戏画面预设适用于首次启动的实例。","遊戲畫面預設適用於首次啟動的實例。","Game presets apply on first launch."),0,room-47,width,26,14,muted)
+      ];
+    }
+    const base = header + 51;
+    return [
+      head,
+      Object.entries(themes).map(([key,label],i) =>
+        button("palette."+key,label,(size+8)*i,base,size,42,
+          { ...(key===settings.theme ? mainButton : {}), size:compact ? 13 : 15 })),
+      toggle("adaptive",t("自适应布局","自適應配置","Adaptive layout"),settings.adaptive,base+64),
+      toggle("remember",t("记住窗口大小","記住視窗大小","Remember window size"),settings.rememberSize,base+113),
+      toggle("tray",t("最小化到托盘","最小化到系統匣","Minimize to tray"),settings.minimizeToTray,base+162),
+      caption(t("选择「跟随系统」可自动切换深浅色。","選取「跟隨系統」可自動切換淺色與深色。","System follows your device’s light or dark appearance."),0,room-47,width,26,14,muted)
     ];
   }
 
   const art = t("夕阳映照枫林、水门和远处的楼阁","夕陽映照楓林、水門和遠處的樓閣","A gate, maples and a hilltop pagoda at sunset");
   return ui.scene([
     scene.image("dusk",0,0,W,H,{fit:"cover",alt:art}),
-    screen ? breeze(W,H) : scene.box(0,0,W,H,{fill:"#150D22A6"}),
+    screen ? breeze(W,H) : scene.box(0,0,W,H,{fill:"#150D226C"}),
     narrow && screen && !state.scenery && scene.box(0,0,W,H,{fill:"#24132536"}),
     !state.scenery && menu(),
     screen ? home() : [
-      scene.image("frost",left,paneY,span,room,{fit:"fill"}),
-      scene.group(left+pad,paneY,router.render({ library,find,jobs,prefs }))
+      scene.box(left,paneY,span,room,{
+        radius:28, fill:"#2212261A", stroke:"#FFE7D11B", border:1,
+        backdrop:{kind:"liquid",tint:"#2313274D",blur:7.5,range:9,refraction:1.14,highlight:.66,shadow:.28,protection:.64}
+      }),
+      scene.group(left+pad,paneY,router.render({ library, find, jobs, prefs, mods, modSearch:find }))
     ]
   ], {width:W,height:H,background:dark,play:state.scenery ? "view" : page});
 }

@@ -1,5 +1,5 @@
-import { titles, permissions, chapter, remedies } from "./guides.mjs";
-import { examples, exampleAssets, kitSources, loadExample, downloadPackage } from "./sdk/examples.mjs";
+import { titles, permissions, chapter, remedies, rippleMotion } from "./guides.mjs";
+import { examples, exampleFiles, kitSources, loadExample, loadRippleExample, downloadPackage } from "./sdk/examples.mjs";
 import { localizeMethod, methodKeywords, validateManifest, validatePackage } from "./sdk/validate.mjs";
 import { groups as typeGroups, localizeType, matchingTypes, methodTypes } from "./sdk/types.mjs";
 
@@ -51,6 +51,11 @@ const icons = {
   "kit-data": "M3 20h18M5 16V9h3v7zm6 0V4h3v12zm6 0v-5h3v5z",
   webview2: "M2 12h20M12 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20zm0 0c-6 6-6 14 0 20 6-6 6-14 0-20z",
   design: "M2 5h20v14H2zM2 9h20M9 12l-2 2 2 2m6-4 2 2-2 2",
+  motion: "M2 7c5-7 11 7 20 0M2 12c5-7 11 7 20 0M2 17c5-7 11 7 20 0",
+  theme: "M12 2a10 10 0 0 0 0 20h1a2 2 0 0 0 2-2c0-1-1-2-1-3a2 2 0 0 1 2-2h2a4 4 0 0 0 4-4C22 6 17 2 12 2zM7 12h.5M9 7h.5M15 7h.5M17 11h.5",
+  local: "M3 6h18v13H3zM3 10h18M7 14h4m-2-2v4m6-2h2",
+  downloads: "M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5",
+  details: "M4 3h16v18H4zM7 7h10M7 11h10M7 15h6",
   layout: "M2 4h20v16H2zM2 9h20M9 9v11",
   library: "M4 3v18M8 4v17M12 3v18m3-16 5 15",
   connect: "M3 3h18v7H3zm0 11h18v7H3zm4-7h1m-1 11h1",
@@ -69,7 +74,7 @@ const icons = {
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + icons[name] + '"/></svg>';
 const displayGroups = [
   [["开始", "開始", "Get started"], ["home", "start", "examples", "manifest", "assistant", "install"]],
-  [["开发指南", "開發指南", "Guides"], ["project", "lifecycle", "layout", "library", "launcher", "connect", "permissions", "budgets", "testing", "errors"]],
+  [["开发指南", "開發指南", "Guides"], ["layout", "project", "theme", "motion", "lifecycle", "launcher", "profiles", "system", "local", "downloads", "packs", "details", "library", "connect", "permissions", "budgets", "testing", "errors"]],
   [["API 1 速查", "API 1 速查", "API 1 reference"], ["reference", "types", ...builtinSections]],
   [["可选工具库", "選用函式庫", "Optional libraries"], kits],
   [["第三方网页扩展", "第三方網頁擴充", "Third-party web UI"], ["webview2", "design"]]
@@ -90,6 +95,15 @@ function btn(url, text, hot = false, svg = "") {
   return `<a class="btn${hot ? " hot" : ""}" href="${esc(url)}">${esc(text)}${svg && icon(svg)}</a>`;
 }
 const links = (...items) => '<div class="actions">' + items.map(([url, text]) => btn(url, text)).join("") + "</div>";
+function spriteExample() {
+  return `<div class="sprite-example">
+    <img src="./art/ripples.png" width="384" height="96" loading="lazy" alt="${t("四格水纹精灵图","四格水紋精靈圖","Four ripple cells")}">
+    <div class="actions">
+      <a class="btn" href="./art/ripples.png" download="ripples.png">${icon("install")} ripples.png</a>
+      <button class="btn" data-download="ripples">${icon("install")} ${t("澄海 · 水纹示例包","澄海 · 水紋範例套件","Seaglass · Ripples package")}</button>
+    </div>
+  </div>`;
+}
 const p = (...text) => "<p>" + inline(t(...text)) + "</p>";
 const note = (...text) => '<aside class="note">' + inline(t(...text)) + "</aside>";
 const h = (id, text) => `<h2 id="s-${id}"><a href="#${page}/${id}">${esc(text)}</a></h2>`;
@@ -151,6 +165,13 @@ function menu(open) {
 }
 function chrome() {
   document.documentElement.lang = lang;
+  $("api-phase").textContent = t("开发中", "開發中", "Preview");
+  $("api-state-title").textContent = t("正在开发中", "正在開發中", "In development");
+  $("api-state-detail").textContent = t(
+    "接口和行为后续可能变动。桌面版支持以实际安装的启动器版本为准。",
+    "介面與行為日後可能變動。桌面版支援以實際安裝的啟動器版本為準。",
+    "Interfaces and behavior may change. Desktop support depends on your installed Lumina version."
+  );
   $("lang").value = lang;
   $("lang").ariaLabel = t("语言", "語言", "Language");
   $("skip").textContent = t("跳到正文", "跳至內文", "Skip to content");
@@ -183,7 +204,7 @@ function heading(lead, name) {
 }
 const exampleGroups = {
   launcher: ["studio-native", "horizon"],
-  design: ["appearance", "motion-lab"],
+  design: ["seaglass", "appearance", "motion-lab"],
   community: ["server", "social"],
   play: ["hello", "orbit", "materials"],
   files: ["workbench", "instance-kit"]
@@ -212,18 +233,18 @@ function coverImage() {
 
 function home() {
   const topics = [
-    ["layout", ["用原生图层安排文字、按钮、图片和转场。","用原生圖層安排文字、按鈕、圖片和轉場。","Compose native layers, controls and transitions."]],
+    ["layout", ["重排导航和窗口按钮，逐页替换界面，保留原生操作。","重排導覽和視窗按鈕，逐頁替換介面，保留原生操作。","Replace pages and reposition navigation and window controls while keeping native actions."]],
+    ["theme", ["保留原布局，调整各页材质、壁纸与局部动画。","保留原配置，調整各頁材質、桌布和局部動畫。","Keep the native layout and style surfaces, wallpaper and motion."]],
     ["library", ["编排关键帧，把自定义动效封装成库。","編排關鍵影格，把自訂動效封裝成函式庫。","Animate keyframes and share a reusable library."]],
     ["connect", ["接入服务器状态、好友、私信和联机邀请。","接入伺服器狀態、好友、私訊和連線邀請。","Connect status, friends, messages and invites."]],
-    ["manifest", ["根据示例生成项目清单和权限列表。","依範例產生專案資訊清單和權限列表。","Get a manifest and permissions for your template."]],
     ["assistant", ["为 AI 准备项目需求、接口和限制。","為 AI 準備專案需求、介面和限制。","Give an AI your requirements, APIs and limits."]],
     ["reference", ["查参数、返回值和可运行的调用示例。","查詢參數、傳回值和可執行的呼叫範例。","Look up parameters, return types and examples."]]
   ];
   return `<div class="hero"><div><p class="kicker">Lumina SDK &nbsp; / &nbsp; API 1</p>
     <h1>${t("用扩展重绘<br><em>Lumina</em>", "用擴充功能重繪<br><em>Lumina</em>", "Make <em>Lumina</em><br>your own")}</h1>
-    ${intro(t("用 JavaScript 写功能，用 Slint 绘制界面。从一个工具到整套首页，都可以从示例开始。","用 JavaScript 寫功能，用 Slint 繪製介面。從單一工具到整套首頁，都可以從範例開始。","Write JavaScript and draw with native Slint. Start with a small tool or redesign the entire home screen."))}
-    <div class="actions">${btn("#start",t("开始开发","開始開發","Get started"),true,"arrow")}
-      ${btn("#examples", title("examples") + " · " + Object.keys(examples).length)}</div>
+    ${intro(t("想连导航、窗口按钮和各页布局一起改？从全窗设计开始。只想换背景和材质，可以保留原生界面。","想連導覽、視窗按鈕和各頁配置一起改？從全視窗設計開始。只想更換背景與材質，可以保留原生介面。","Start with a custom window to redesign navigation, controls and pages. Use a theme to restyle the native layout."))}
+    <div class="actions">${btn("#layout",t("重做整套界面","重做整套介面","Redesign the UI"),true,"arrow")}
+      ${btn("#start",title("start"))}</div>
     </div><figure id="cover">${coverImage()}</figure></div>
     <div class="home-strip">${icon("blocks")}<p>${t("SDK 和示例采用 MIT 许可。浏览器使用模拟数据，安装示例需要支持 API 1 的启动器。","SDK 和範例採用 MIT 授權。瀏覽器使用模擬資料，安裝範例需要支援 API 1 的啟動器。","MIT-licensed SDK and examples. Browser previews use sample data. Installation requires an API 1 build.")}</p></div>
     <h2>${t("你想做什么？","你想做什麼？","What do you want to build?")}</h2>
@@ -261,6 +282,8 @@ function gallery() {
         ${code("Terminal",command)}
         <p class="capabilities">${meta.permissions.map(p=>`<code>${esc(p)}</code>`).join(" ")}</p>
         <div class="actions">${btn("#manifest/"+id,title("manifest"))}${btn("#assistant/"+id,t("交给 AI","交給 AI","AI brief"))}
+        ${meta.appearance ? btn("#theme", title("theme")) : ""}
+        ${id === "horizon" ? btn("#layout/parts",t("移动原生控件","移動原生控制項","Move native controls")) + btn("#layout/popover",t("悬停菜单","停留選單","Hover menus")) : ""}
         ${isLauncher ? btn(glassURL(id),t("重做玻璃","重做玻璃","Edit glass")) : ""}</div>
       </details>
     </section>`;
@@ -298,6 +321,7 @@ function typeBlock(entry, nested = false) {
 function typeDictionary() {
   const names = {
     core: ["基础", "基礎", "Core"],
+    appearance: ["原生换肤", "原生換膚", "Native themes"],
     native: ["原生图层", "原生圖層", "Native layers"],
     services: ["启动器与服务", "啟動器與服務", "Launcher and services"],
     kits: ["可选工具库", "選用函式庫", "Optional kits"],
@@ -315,8 +339,8 @@ function typeDictionary() {
 function refBlock(row) {
   const labels = [];
   if (row.library) labels.push("kit." + row.library);
-  if (row.permission) labels.push(row.permission);
-  if (row.gesture) labels.push(t("需要玩家操作", "需要玩家操作", "Player action"));
+  if (row.permission) labels.push(row.permission, ...(row.additionalPermissions ?? []));
+  if (row.gesture) labels.push(t("需要 action 事件", "需要 action 事件", "Requires action"));
   const open = selected === row.name;
   return `<details class="method" id="api-${esc(row.name)}" data-name="${esc(row.name)}"${open ? " open" : ""}>
     <summary><div><b>${esc(row.name)}</b>${labels.map(l => '<span class="flag">' + esc(l) + "</span>").join("")}</div>
@@ -346,13 +370,16 @@ function methodBody(row) {
   const types = !row.types.length ? "" :
     '<details class="field-guide"><summary>' + t("展开数据类型与字段", "展開型別與欄位", "Inspect types and fields") +
     " · " + row.types.length + '</summary><div></div></details>';
+  const grants = row.permissionsByTarget
+    ? table([t("控件","控制項","Target"),t("另需权限","另需權限","Additional permissions")],
+      Object.entries(row.permissionsByTarget).map(([key, grants]) => [key, grants.join(" + ")])) : "";
   const info = [
-    item.permission ? t("权限", "權限", "Permission") + " · " + item.permission :
+    item.permission ? t("权限", "權限", "Permissions") + " · " + [item.permission, ...(row.additionalPermissions ?? [])].join(" + ") :
       t("无需额外权限", "不需額外權限", "No extra permission"),
     item.gesture ? t("仅限玩家触发的 action 事件", "限玩家觸發的 action 事件", "Only in a player-triggered action event") : "",
     row.section === "design" ? t("仅供主动选择 WebView2 的扩展", "僅供主動選用 WebView2 的擴充功能", "Only for extensions that opt into WebView2") : ""
   ].filter(Boolean).map(esc).join(" · ");
-  return `<div class="signature">${esc(item.signature)} → ${esc(item.returns)}</div><div class="requirements">${info}</div>` +
+  return `<div class="signature">${esc(item.signature)} → ${esc(item.returns)}</div><div class="requirements">${info}</div>` + grants +
     (params ? label("参数", "參數", "Parameters") + '<dl class="args">' + params + "</dl>" :
       '<p class="no-params">' + t("不需要参数。", "不需要參數。", "No arguments.") + "</p>") +
     label("返回值", "回傳值", "Result") + "<p>" + inline(item.result) + "</p>" +
@@ -478,7 +505,11 @@ function generator(template) {
       ["name / author", t("名称最长 32，作者最长 60。名称和可选描述可以使用三语对象。", "名稱最長 32，作者最長 60。名稱與選填描述可使用三語物件。", "Name up to 32 characters, author up to 60. Use localized objects for the name and optional description.")],
       ["permissions", t("只申请项目使用的权限。来源、地址和外观与对应权限成对声明。", "只申請專案所需權限。來源、位址與外觀須搭配對應權限宣告。", "Ask only for permissions used by the project. Pair origins, servers and appearance with their permissions.")],
       ["description / support / license", t("选填。发布时请写明使用条件、联系渠道和许可。", "選填。發佈時請標明使用條件、聯絡管道與授權。", "Optional. Document requirements, a support channel and your license when publishing.")],
-      ["refreshMs", t("默认关闭。需要自动更新时设置 3000 至 3600000 的整数。", "預設停用。需要自動更新時設定 3000 至 3600000 之間的整數。", "Off by default. Enable polling with an integer from 3000 to 3600000.")]
+      ["contributes", t("可声明 pages、bindings、layout、window、entries 和 tab。页面、快捷操作和原生布局分别由玩家选择。", "可宣告 pages、bindings、layout、window、entries 和 tab。頁面、快捷操作及原生版面分別由玩家選取。", "Declare pages, bindings, layout, window, entries and tab. Players choose pages, shortcuts and native layout changes separately.")],
+      ["contributes.entries", t("带脚本的包可提供 1–8 个工具入口。玩家从社区管理页打开。", "含指令碼的套件可提供 1–8 個工具入口。玩家可從社群管理頁開啟。", "A scripted package can offer 1–8 tools in the community manager.")],
+      ["contributes.layout",t("hide 隐藏原生控件，rows 调整工具组。静态布局无需权限或脚本。","hide 隱藏原生控制項，rows 調整工具群組。靜態版面無須權限或指令碼。","Use hide for native controls and rows for tool groups. Static edits need no permission or script.")],
+      ["contributes.tab",t("仅脚本包可设为 true 或 false，控制本包独立主标签。","只有指令碼套件可設為 true 或 false，控制本套件獨立主分頁。","Use true or false in scripted packages to control the dedicated navigation tab.")],
+      ["refreshMs", t("只适用于脚本包，默认关闭。可设置 3000–3600000 毫秒的整数。", "僅適用指令碼套件，預設停用。可設定 3000–3600000 毫秒的整數。", "Scripted packages only. Off by default. Use an integer from 3000 to 3600000 ms.")]
     ]) + links(["./sdk/manifest.schema.json", "JSON Schema"], ["#permissions", title("permissions")], ["#start", title("start")]);
 }
 function generate(reset) {
@@ -508,12 +539,19 @@ function generate(reset) {
   }
 }
 
-function assistant(template) {
-  const initial = t(
+function defaultGoal(theme) {
+  return theme ? t(
+    "保持原有布局。让主卡的边缘更薄，实例选中时仍能看清壁纸。仅让图中的微光轻轻移动。",
+    "保留原配置。讓主卡邊緣更薄，選取實例時仍能看清桌布。只讓圖中的微光輕輕移動。",
+    "Keep the native layout. Thin the home card rim, keep the wallpaper visible through the selected instance and animate only the glimmer."
+  ) : t(
     "加一个卡片，显示当前实例名称和版本。未选择实例时给出提示。支持三种语言、窄窗口和减少动效。",
     "加入一張卡片，顯示目前實例名稱與版本。未選取實例時給出提示。支援三種語言、窄視窗及減少動效。",
     "Add a card showing the selected instance name and version. Cover empty states, all three languages, narrow windows and reduced motion."
   );
+}
+function assistant(template) {
+  const initial = defaultGoal(!exampleFiles(template).includes("main.js"));
   return heading("AI · SDK", title("assistant")) + intro(t(
     "告诉 AI 你希望玩家看见什么、点击后发生什么。选一个接近的例子，复制下面生成的需求，让 AI 在本地项目里实现。",
     "告訴 AI 你希望玩家看見什麼、點擊後發生什麼。選一個相近的範例，複製下方產生的需求，讓 AI 在本機專案內實作。",
@@ -531,6 +569,8 @@ function assistant(template) {
 function brief() {
   const template = $("template").value;
   const meta = list[template];
+  const theme = !exampleFiles(template).includes("main.js");
+  if ($("goal").value === defaultGoal(!theme)) $("goal").value = defaultGoal(theme);
   const goal = $("goal").value.trim();
   const text = [
     t("请为 Lumina Extension API 1 编写一个可以打包的社区扩展。", "請為 Lumina Extension API 1 撰寫可封裝的社群擴充功能。", "Build a packageable Lumina Extension API 1 project."),
@@ -545,12 +585,22 @@ function brief() {
     t("在公开仓库根目录运行下列命令创建新项目。已有项目保留其现有代码。", "在公開儲存庫根目錄執行以下指令建立專案。已有專案請保留既有程式碼。", "For a new project run this at the public repository root. Preserve existing project code."),
     "node api/sdk/cli.mjs new my-tool " + template,
     t("只使用 api/sdk/ 的 .d.ts 和 api/reference/ 里存在的接口。根据实际需求最小化权限。", "只使用 api/sdk/ 的 .d.ts 與 api/reference/ 中實際存在的介面。僅申請需要的權限。", "Use only methods present in api/sdk/*.d.ts and api/reference/. Minimize permissions."),
-    t("使用普通 JavaScript main(ctx)，默认只返回 Slint 原生 ui.page 或 ui.scene。仅在作者明确要求时使用 WebView2。自定义库放在 lib/。", "使用一般 JavaScript main(ctx)，預設僅回傳 Slint 原生 ui.page 或 ui.scene。僅在作者明確要求時使用 WebView2。自訂函式庫放在 lib/。", "Write plain JavaScript main(ctx). Use Slint ui.page or ui.scene. Opt into WebView2 only on an explicit request. Put custom libraries in lib/."),
-    "node api/sdk/cli.mjs docs " + (meta.permissions.includes("ui.scene") ? "ui.scene" : "ui.page") + " --json --lang " + lang,
-    t("入口与库", "入口與函式庫", "Entry and libraries") + "  " + [...examples[template].map(n => "lib/" + n + ".js"),"main.js"].join(", "),
-    t("图片", "圖片", "Images") + "  " + (exampleAssets[template] || []).map(n => "assets/" + n + ".png").join(", "),
+    ...(theme ? [
+      t("主题使用 appearance 权限，壁纸放根目录，动效用 appearance.motion。省略脚本。可把快捷操作单独放在 contributes.bindings。", "佈景主題使用 appearance 權限，桌布放根目錄，動效用 appearance.motion。省略指令碼。快捷操作可獨立放在 contributes.bindings。", "Style native controls with appearance. Use a root wallpaper and appearance.motion. Omit scripts. Declare shortcuts separately in contributes.bindings."),
+      "node api/sdk/cli.mjs types LuminaAppearance --json --lang " + lang
+    ] : [
+      t("使用普通 JavaScript main(ctx)，默认只返回 Slint 原生 ui.page 或 ui.scene。仅在作者明确要求时使用 WebView2。自定义库放在 lib/。", "使用一般 JavaScript main(ctx)，預設僅回傳 Slint 原生 ui.page 或 ui.scene。僅在作者明確要求時使用 WebView2。自訂函式庫放在 lib/。", "Write plain JavaScript main(ctx). Use Slint ui.page or ui.scene. Opt into WebView2 only on an explicit request. Put custom libraries in lib/."),
+      "node api/sdk/cli.mjs docs " + (meta.permissions.includes("ui.scene") ? "ui.scene" : "ui.page") + " --json --lang " + lang,
+      t("仅隐藏、重排、插入原生工具时使用 contributes.layout。工具在 contributes.entries 声明。instance.menu 可附带 instanceId。顶层 lumina.mount 加载首个事件前要用的库。", "僅隱藏、重排或加入原生工具時使用 contributes.layout。工具在 contributes.entries 宣告。instance.menu 可附帶 instanceId。頂層 lumina.mount 載入首個事件前要用的函式庫。", "Use contributes.layout for native edits. Register tools in contributes.entries. An instance.menu entry can include instanceId. Mount event libraries at the top level with lumina.mount."),
+      t("只在 contributes.pages 列出要接管的页面。按 ctx.app.page 渲染，单独打开时为 community。ui.webview2 仅限独立页，不能与 ui.scene 共用。", "僅在 contributes.pages 列出要接管的頁面。依 ctx.app.page 繪製，獨立開啟時為 community。ui.webview2 僅限獨立頁面，不能與 ui.scene 共用。", "List the overrides in contributes.pages. Render ctx.app.page, including community for standalone entry. ui.webview2 is standalone only and excludes ui.scene.")
+    ]),
+    ...(meta.permissions.includes("ui.scene") ? [
+      t("如需保留玩家壁纸，给 ui.scene 传 wallpaper: true，留出透明区域。", "如需保留玩家桌布，給 ui.scene 傳入 wallpaper: true，留出透明區域。", "To keep the player’s wallpaper, pass wallpaper: true to ui.scene and leave transparent areas."),
+      t("默认整页按 820 × 442、900 × 522、1080 × 642 检查，ctx.window 已扣顶栏。contributes.window 为 custom 时用全窗高度 480、560、680，每个场景须有 frame。", "預設整頁依 820 × 442、900 × 522、1080 × 642 檢查，ctx.window 已扣除頂列。contributes.window 為 custom 時用整個視窗高度 480、560、680，每個場景須有 frame。", "Test default scenes at 820 × 442, 900 × 522 and 1080 × 642. ctx.window already excludes the bar. With contributes.window set to custom use full heights 480, 560 and 680 and include frame on every scene.")
+    ] : []),
+    t("项目文件", "專案檔案", "Project files") + "  " + exampleFiles(template).join(", "),
     ...(exampleGroups.launcher.includes(template) ? [t("固定背景的玻璃材质由此工具预制", "固定背景的玻璃材質由此工具預先製作", "Bake glass for fixed backdrops here") + "  " + new URL(glassURL(template),base).href] : []),
-    t("保留启动器的权限检查、确认和恢复入口。禁止使用登录凭据、官方密钥、任意文件、DOM、fetch、require 或系统命令。", "保留啟動器權限檢查、確認及還原入口。禁止使用登入憑證、官方金鑰、任意檔案、DOM、fetch、require 或系統指令。", "Preserve launcher permissions, prompts and recovery controls. No credentials, official keys, arbitrary files, DOM, fetch, require or shell commands."),
+    t("安装时说明权限，扩大范围时再提示。常规操作真实点击后直接执行。由启动器处理登录、选文件和整合包导入。禁止使用登录凭据、官方密钥、任意文件、DOM、fetch、require 或系统命令。", "安裝時說明權限，擴大範圍時再提示。一般操作由真實點選直接執行。登入、選取檔案及整合包匯入交由啟動器處理。禁止使用登入憑證、官方金鑰、任意檔案、DOM、fetch、require 或系統指令。", "Explain permissions at installation. Only broader access needs another prompt. Actions run directly on a real click. Keep sign-in, file picking and modpack import in Lumina. Never use credentials, official keys, arbitrary files, DOM, fetch, require or system commands."),
     t("给出能直接使用的文件、说明和实际测试结果，区分模拟与真实环境。不要代为发布或联网。", "給出可直接使用的檔案、說明及實際測試結果，區分模擬和真實環境。請勿代為發佈或連線。", "Provide working files, instructions and actual test results. Distinguish simulation from live tests. Do not publish or contact external services."),
     "node api/sdk/cli.mjs check my-tool",
     "node api/sdk/cli.mjs preview my-tool",
@@ -580,7 +630,7 @@ function render(options = {}) {
   const pages = { home, examples: gallery, reference, types: typeDictionary, manifest: generator, assistant };
   if (Object.hasOwn(pages, page)) content.innerHTML = pages[page](template);
   else content.innerHTML = heading("Lumina API 1", title(page)) +
-    chapter(page, { t, h, p, note, code, table, links, title, repo });
+    chapter(page, { t, h, p, note, code, table, links, title, repo, spriteExample });
   if (page === "manifest") generate(true);
   if (page === "assistant") brief();
   content.removeAttribute("aria-busy");
@@ -731,7 +781,7 @@ addEventListener("click", async e => {
   } else if (button.dataset.download) {
     button.disabled = true;
     try {
-      const pkg = await loadExample(button.dataset.download);
+      const pkg = button.dataset.download === "ripples" ? await loadRippleExample(rippleMotion) : await loadExample(button.dataset.download);
       validatePackage(pkg, lang);
       downloadPackage(pkg);
       message(pkg.id + ".lumina.json");

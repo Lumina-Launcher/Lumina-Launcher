@@ -21,8 +21,8 @@ const action = (id, value = null) => ({ type: "action", id, value });
 const button = (result, id) => result.layers.find(layer => layer.id === id);
 const labels = scene => scene.layers.filter(layer => layer.kind === "text").map(layer => layer.text);
 const frames = result => result.layers.reduce((sum, layer) => sum + layer.frames.length, 0);
-const narrow = { width: 390, height: 780 };
-const wide = { width: 820, height: 480 };
+const narrow = { width: 820, height: 702 };
+const wide = { width: 820, height: 442 };
 
 async function render(options = {}, build = main) {
   const input = createSimulator().input(pkg, options);

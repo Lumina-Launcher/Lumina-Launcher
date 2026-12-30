@@ -1,16 +1,16 @@
 {
   "api": 1,
   "id": "example.horizon",
-  "version": "2.0.0",
+  "version": "2.2.0",
   "name": {
     "zh-CN": "枫渡",
     "zh-TW": "楓渡",
     "en": "Emberfall"
   },
   "description": {
-    "zh-CN": "在夕照水门前启动游戏。切换实例，按需搜索四类资源，管理下载和偏好。",
-    "zh-TW": "在夕照水門前啟動遊戲。切換實例，按需搜尋四類資源，管理下載和偏好。",
-    "en": "Launch at the waterside gate. Switch instances, search four Modrinth categories on demand, and manage tasks and preferences."
+    "zh-CN": "在夕照水门前启动游戏。切换实例、启停模组、按版本查找新模组，调整游戏画面和启动器偏好。",
+    "zh-TW": "在夕照水門前啟動遊戲。切換實例、啟用或停用模組、依版本尋找新模組，調整遊戲畫面和啟動器偏好。",
+    "en": "Play beside a sunlit gate. Switch instances, manage mods, search by game version and adjust game and launcher preferences."
   },
   "author": "Lumina",
   "license": "MIT",
@@ -23,6 +23,17 @@
     "tasks.read",
     "tasks.cancel",
     "settings.read",
-    "settings.write"
-  ]
+    "settings.write",
+    "content.read",
+    "mods.toggle",
+    "storage"
+  ],
+  "contributes": {
+    "pages": [
+      "home",
+      "mods",
+      "modSearch",
+      "settings"
+    ]
+  }
 }

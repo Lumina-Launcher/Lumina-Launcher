@@ -18,7 +18,7 @@
       <button id="menu" class="symbol mobile" aria-expanded="false" aria-controls="topics" aria-label="Menu">
         <svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
       </button>
-      <a class="brand" href="#home"><img src="../assets/brand/lumina.png" width="34" height="34" alt="">Lumina <span>API 1</span></a>
+      <a class="brand" href="#home"><img src="../assets/brand/lumina.png" width="34" height="34" alt="">Lumina <span>API 1 <b id="api-phase">Preview</b></span></a>
       <label class="query" id="finder">
         <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
         <input type="search" id="query" autocomplete="off" spellcheck="false" aria-label="Search" placeholder="Search">
@@ -43,6 +43,10 @@
     <button id="curtain" aria-hidden="true" tabindex="-1"></button>
     <nav id="topics" aria-label="Topics"></nav>
     <main id="main" tabindex="-1">
+      <aside class="note api-state" role="note">
+        <strong id="api-state-title">In development</strong>
+        <span id="api-state-detail">Interfaces and behavior may change. Desktop support depends on your installed Lumina version.</span>
+      </aside>
       <article id="content" aria-busy="true">
         <h1>Lumina API 1</h1>
         <p>简体中文 · 繁體中文 · English</p>

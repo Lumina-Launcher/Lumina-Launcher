@@ -10,7 +10,9 @@ import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { MAX_MAIN, validateManifest, validatePackage } from '../validate.mjs';
+import * as contract from '../contract.mjs';
+import { validateMotion } from '../motion.mjs';
+import { MAX_MAIN, MAX_PACKAGE, MAX_WALLPAPER, validateManifest, validatePackage } from '../validate.mjs';
 
 const sdk = dirname(import.meta.dirname);
 const manifest = {
@@ -57,7 +59,65 @@ function cli(args, error, tools = sdk) {
   if (error) assert.match(result.stderr, error);
 }
 
-test('only the packed representation accepts assets and requires ui.scene', () => {
+test('wallpaper quota excludes only the canonical payload and leaves scene limits intact', () => {
+  const theme = { ...manifest, permissions: ['appearance'], appearance: { background: { source: 'package' } } };
+  validateManifest(theme);
+  const packed = { ...theme, wallpaper: header(4096, 2048, MAX_WALLPAPER) };
+  validatePackage(packed);
+  assert.throws(() => validateManifest(packed), /wallpaper/);
+  assert.throws(() => validatePackage(theme), /wallpaper/);
+  for (const wallpaper of [header(4097), header(4096, 2049), header(1, 1, MAX_WALLPAPER + 1), png + ' ', null]) {
+    assert.throws(() => validatePackage({ ...theme, wallpaper }), /wallpaper/);
+  }
+  assert.throws(() => validatePackage({ ...packed, permissions: ['appearance', 'ui.scene'],
+    main: '"'.repeat(MAX_MAIN) }), /512 KiB/);
+});
+
+test('animation sheets reuse the asset budget and validate cells against the PNG grid', () => {
+  const layer = { id: 'foam', kind: 'sprites', source: 'foam', rect: [0, 0, .3, .3], durationMs: 1000,
+    size: [.1, .1], sheet: [16, 16], channels: { tile: '$index' } };
+  const project = style => ({ ...manifest, permissions: ['appearance'],
+    appearance: { background: { source: 'user' }, motion: { layers: [style] } } });
+  const sample = (width, height) => ({ ...project(layer), assets: { foam: header(width, height) } });
+  validatePackage(sample(1920, 1024));
+  for (const [w, h] of [[1919, 1024], [1920, 1025]]) assert.throws(() => validatePackage(sample(w, h)), /sheet/);
+  assert.throws(() => validatePackage(project(layer)), /foam/);
+  assert.throws(() => validatePackage({ ...project(layer), assets: { foam: header(16, 16), extra: png } }), /extra/);
+  for (const sheet of [null, {}, [16, 17], [33, 1], [8, 1.5]])
+    assert.throws(() => validateManifest(project({ ...layer, sheet })), /sheet/);
+});
+
+test('the CLI round trips a script-free theme with a separate wallpaper and referenced motion sprites', t => {
+  const { root, output } = workspace(t);
+  const theme = join(root, 'seaglass');
+  cli(['new', theme, 'seaglass']);
+  assert.equal(existsSync(join(theme, 'main.js')), false);
+  for (const path of ['appearance.d.ts', 'motion.d.ts', 'motion.schema.json']) assert.ok(existsSync(join(theme, path)));
+  cli(['pack', theme, output]);
+  cli(['check', output]);
+  const pkg = read(output);
+  assert.deepEqual(pkg.permissions, ['appearance']);
+  assert.equal(pkg.wallpaper, readFileSync(join(theme, 'wallpaper.png'), 'base64'));
+  assert.equal(pkg.assets.glimmer, readFileSync(join(theme, 'assets', 'glimmer.png'), 'base64'));
+  assert.ok(!Object.hasOwn(pkg, 'main'));
+  const raw = JSON.stringify(pkg);
+  const budget = MAX_PACKAGE - Buffer.byteLength(raw) + pkg.wallpaper.length +
+    Object.values(pkg.assets).reduce((total, value) => total + value.length, 0);
+  writeFileSync(output, raw + ' '.repeat(budget));
+  cli(['check', output]);
+  writeFileSync(output, raw + ' '.repeat(budget + 1));
+  cli(['check', output], /512 KiB/);
+  writeFileSync(join(theme, 'main.js'), ' ');
+  cli(['check', theme], /main/);
+  unlinkSync(join(theme, 'main.js'));
+  writeFileSync(join(theme, 'assets', 'unused.png'), pixel);
+  cli(['check', theme], /unused/);
+  unlinkSync(join(theme, 'assets', 'unused.png'));
+  unlinkSync(join(theme, 'wallpaper.png'));
+  cli(['check', theme], /wallpaper/);
+});
+
+test('only the packed representation accepts assets and ordinary scene images require ui.scene', () => {
   const schema = read(join(sdk, 'manifest.schema.json'));
   assert.equal(schema.additionalProperties, false);
   assert.ok(!Object.hasOwn(schema.properties, 'assets'));
@@ -81,9 +141,10 @@ test('packed keys use safe lowercase stems with no paths, extensions or reserved
   }
 });
 
-test('the browser validator checks strict Base64 without Node globals or imports', () => {
-  const source = readFileSync(join(sdk, 'validate.mjs'), 'utf8').replace(/^export /gm, '');
-  const browser = runInNewContext(source + '\nvalidatePackage', { TextEncoder, URL, atob, btoa });
+test('the browser validator checks strict Base64 without Node globals', () => {
+  const source = readFileSync(join(sdk, 'validate.mjs'), 'utf8')
+    .replace(/^(?:import |export \{).*$/gm, '').replace(/^export /gm, '');
+  const browser = runInNewContext(source + '\nvalidatePackage', { ...contract, validateMotion, TextEncoder, URL, atob, btoa });
   const one = header(1, 1, 35), two = header(1, 1, 34);
   assert.ok(one.endsWith('AAA=') && two.endsWith('AA=='));
   for (const check of [browser, validatePackage]) {
@@ -110,18 +171,20 @@ test('PNG validation requires the signature, 13-byte IHDR, complete header and b
 });
 
 test('count, encoded characters, decoded pixel area and whole package limits are independent', () => {
-  const many = Object.fromEntries(Array.from({ length: 16 }, (_, i) => ['p' + i, png]));
+  const many = Object.fromEntries(Array.from({ length: 32 }, (_, i) => ['p' + i, png]));
   validatePackage(pack(many));
-  assert.throws(() => validatePackage(pack({ ...many, extra: png })), /16/);
+  assert.throws(() => validatePackage(pack({ ...many, extra: png })), /32/);
   const square = header(1024, 1024);
-  validatePackage(pack({ a: square, b: square }));
-  assert.throws(() => validatePackage(pack({ a: square, b: square, extra: png })), /2097152/);
-  assert.throws(() => validatePackage(pack({ large: header(1920, 1200) })), /2097152/);
-  const half = header(1, 1, 98304);
-  assert.equal(half.length, 131072);
+  const full = { a: square, b: square, c: square, d: square };
+  validatePackage(pack(full));
+  assert.throws(() => validatePackage(pack({ ...full, extra: png })), /4194304/);
+  validatePackage(pack({ large: header(1920, 1200) }));
+  const half = header(1, 1, 786432);
+  assert.equal(half.length, 1048576);
   validatePackage(pack({ a: half, b: half }));
-  assert.throws(() => validatePackage(pack({ a: half, b: half, extra: png })), /262144/);
-  assert.throws(() => validatePackage({ ...pack({ a: half, b: half }), main: 'x'.repeat(MAX_MAIN) }), /512 KiB/);
+  assert.throws(() => validatePackage(pack({ a: half, b: half, extra: png })), /2097152/);
+  validatePackage({ ...pack({ a: half, b: half }), main: 'x'.repeat(MAX_MAIN) });
+  assert.throws(() => validatePackage({ ...pack({ a: half, b: half }), main: '"'.repeat(MAX_MAIN) }), /512 KiB/);
 });
 
 test('check and pack omit empty directories and preserve sorted PNG bytes without touching lumina.json', t => {
@@ -152,7 +215,8 @@ test('new copies PNG files as binary and adding a library leaves them intact', t
   const tools = join(root, 'tools');
   const template = join(root, 'examples', 'images');
   mkdirSync(tools);
-  for (const file of ['cli.mjs', 'examples.mjs', 'validate.mjs', 'manifest.schema.json', 'lumina.d.ts', 'designs.d.ts', 'scene.d.ts', 'LICENSE']) {
+  for (const file of ['cli.mjs', 'examples.mjs', 'contract.mjs', 'validate.mjs', 'motion.mjs',
+    'motion.d.ts', 'motion.schema.json', 'manifest.schema.json', 'lumina.d.ts', 'designs.d.ts', 'scene.d.ts', 'appearance.d.ts', 'LICENSE']) {
     copyFileSync(join(sdk, file), join(tools, file));
   }
   mkdirSync(join(template, 'assets'), { recursive: true });
@@ -213,15 +277,15 @@ test('the CLI bounds reads and refuses assets without their permission', t => {
   writeFileSync(join(dir, 'lumina.json'), JSON.stringify({ ...manifest, permissions: [] }));
   cli(['pack', dir, output], /ui.scene/);
   writeFileSync(join(dir, 'lumina.json'), JSON.stringify(manifest));
-  writeFileSync(logo, Buffer.from(header(1, 1, 196608), 'base64'));
+  writeFileSync(logo, Buffer.from(header(1, 1, 1572864), 'base64'));
   const exact = join(dir, 'exact.lumina.json');
   cli(['pack', dir, exact]);
   cli(['check', exact]);
-  assert.equal(read(exact).assets.logo.length, 262144);
+  assert.equal(read(exact).assets.logo.length, 2097152);
   writeFileSync(join(assets, 'more.png'), pixel);
-  cli(['pack', dir, output], /262144/);
-  for (let i = 0; i < 15; i++) writeFileSync(join(assets, 'p' + i + '.png'), pixel);
-  cli(['pack', dir, output], /16/);
+  cli(['pack', dir, output], /2097152/);
+  for (let i = 0; i < 31; i++) writeFileSync(join(assets, 'p' + i + '.png'), pixel);
+  cli(['pack', dir, output], /32/);
   assert.ok(!existsSync(output));
 });
 

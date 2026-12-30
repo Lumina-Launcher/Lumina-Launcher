@@ -28,7 +28,7 @@
       "資訊清單 permissions 中的一項。用 ctx.has 檢查。",
       "One entry in manifest permissions. Test availability with ctx.has."
     ],
-    "syntax": "type LuminaPermission = \"storage\" | \"instances.read\" | \"content.read\" | \"blueprints.read\" |\n  \"network\" | \"servers.status\" | \"game.launch\" | \"game.join\" | \"clipboard.write\" | \"files.export\" | \"appearance\" |\n  \"ui.webview2\" | \"ui.scene\" | \"tasks.read\" | \"tasks.cancel\" | \"settings.read\" | \"settings.write\" | \"instances.select\" | \"catalog.read\"",
+    "syntax": "type LuminaPermission = \"storage\" | \"instances.read\" | \"instances.details\" | \"instances.openFolder\" | \"content.read\" | \"blueprints.read\" |\n  \"network\" | \"servers.status\" | \"game.launch\" | \"game.join\" | \"clipboard.write\" | \"files.export\" | \"appearance\" |\n  \"ui.webview2\" | \"ui.scene\" | \"tasks.read\" | \"tasks.cancel\" | \"settings.read\" | \"settings.write\" | \"instances.select\" | \"catalog.read\" | \"mods.toggle\" | \"extensions.read\" |\n  \"versions.read\" | \"game.install\" | \"content.install\" | \"game.control\" | \"instances.reorder\" | \"mods.manage\" |\n  \"accounts.show\" | \"accounts.select\" | \"instances.write\" | \"mods.identify\" | \"java.manage\" | \"data.openFolder\" |\n  \"packs.import\" | \"packs.export\"",
     "example": "\"ui.scene\"",
     "fields": []
   },
@@ -61,28 +61,28 @@
       "啟動器內建目的地，用於 ctx.navigate。自訂子頁面請用 ctx.router。",
       "A launcher destination for ctx.navigate. Use ctx.router for pages within the extension."
     ],
-    "syntax": "type LuminaRoute = \"home\" | \"browse\" | \"settings\" | \"extensions\" | \"blueprints\" | \"overview\" | \"mods\" |\n  \"accounts\" | \"tasks\" | \"create\" | \"import\" | \"export\" | \"instanceSettings\" | \"community\"",
+    "syntax": "type LuminaRoute = \"home\" | \"browse\" | \"settings\" | \"extensions\" | \"blueprints\" | \"overview\" | \"mods\" |\n  \"accounts\" | \"tasks\" | \"create\" | \"import\" | \"export\" | \"instanceSettings\" | \"community\" | \"terrain\" | \"wardrobe\" | \"modSearch\" |\n  \"createInstance\" | \"changeLoader\" | \"taskCenter\" | \"importModpack\"",
     "example": "\"mods\"",
     "fields": []
   },
   {
     "name": "LuminaEvent",
     "description": [
-      "当前事件。只有 action 提供控件 ID 与值。",
-      "目前的事件。只有 action 會提供控制項 ID 及值。",
-      "The current event. Only action includes a control ID and value."
+      "按 type 区分事件。仅 action 可请求宿主操作。change 只提供订阅主题名。",
+      "依 type 區分事件。僅 action 可要求宿主操作。change 只提供訂閱主題名稱。",
+      "Discriminate by type. Only action permits a host effect. change provides topic names only."
     ],
-    "syntax": "type LuminaEvent = { type: \"open\" | \"refresh\" | \"context\" | \"tick\", id?: undefined, value?: undefined } |\n  { type: \"action\", id: string, value: string | boolean | number | null }",
+    "syntax": "type LuminaEvent = { type: \"open\" | \"refresh\" | \"context\" | \"tick\", id?: undefined, value?: undefined } |\n  { type: \"action\", id: string, value: string | boolean | number | null } |\n  LuminaGesture | LuminaCollectionEvent | LuminaScrollEvent | LuminaChangeEvent | LuminaEntryEvent",
     "example": "ctx.event",
     "fields": [
       {
         "name": "type",
-        "type": "\"open\" | \"action\" | \"context\" | \"refresh\" | \"tick\"",
+        "type": "\"open\" | \"action\" | \"context\" | \"refresh\" | \"tick\" | \"gesture\" | \"collection\" | \"change\" | \"entry\" | \"scroll\"",
         "optional": false,
         "description": [
-          "进入、操作、环境更新、手动刷新或定时刷新。",
-          "進入、操作、環境更新、手動重新整理或定時重新整理。",
-          "Visit, action, context change, manual refresh or scheduled refresh."
+          "事件类别。按 type 区分后再读专用字段。",
+          "事件類別。依 type 區分後再讀取專屬欄位。",
+          "Event category. Check type before reading variant-specific fields."
         ]
       },
       {
@@ -90,9 +90,9 @@
         "type": "string",
         "optional": true,
         "description": [
-          "action 的控件 ID，其他事件没有此字段。",
-          "action 的控制項 ID，其他事件無此欄位。",
-          "Control ID on action. Absent on other event types."
+          "控件、手势区、列表、滚动区或功能入口的 ID。",
+          "控制項、手勢區、清單、捲動區或功能入口的 ID。",
+          "ID of a control, gesture zone, collection, scroll region or tool entry."
         ]
       },
       {
@@ -103,6 +103,146 @@
           "按钮可能为 null。滑块返回比例，开关返回布尔值，输入框也可从 ctx.form 读取。",
           "按鈕可能為 null。滑桿回傳比例，開關回傳布林值。輸入框亦可從 ctx.form 讀取。",
           "A button can give null. Sliders give a fraction and toggles a boolean. Read text drafts from ctx.form."
+        ]
+      },
+      {
+        "name": "trigger",
+        "type": "LuminaGestureTrigger",
+        "optional": true,
+        "description": [
+          "当前区域已声明的一种手势。",
+          "目前區域已宣告的一種手勢。",
+          "One of the zone’s declared triggers."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "手势为 0–1 的横向比例，键盘为 0.5。滚动事件用场景单位，范围 0 到 maxX。",
+          "手勢為 0–1 的水平比例，鍵盤為 0.5。捲動事件用場景單位，範圍 0 到 maxX。",
+          "Gesture fraction from the left, 0–1 or 0.5 for keyboard. Scroll offsets use scene units, from 0 through maxX."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "手势为 0–1 的纵向比例，键盘为 0.5。滚动事件用场景单位，范围 0 到 maxY。",
+          "手勢為 0–1 的垂直比例，鍵盤為 0.5。捲動事件用場景單位，範圍 0 到 maxY。",
+          "Gesture fraction from the top, 0–1 or 0.5 for keyboard. Scroll offsets use scene units, from 0 through maxY."
+        ]
+      },
+      {
+        "name": "dx",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "横向拖动比例 −1 到 1，向右为正。滚轮为 −1、0 或 1，其他为 0。",
+          "水平拖曳比例 −1 到 1，向右為正。滾輪為 −1、0 或 1，其他為 0。",
+          "Drag fraction from −1 to 1, positive right. Wheel −1, 0 or 1. Otherwise 0."
+        ]
+      },
+      {
+        "name": "dy",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "纵向拖动比例 −1 到 1，向下为正。滚轮为 −1、0 或 1，其他为 0。",
+          "垂直拖曳比例 −1 到 1，向下為正。滾輪為 −1、0 或 1，其他為 0。",
+          "Drag fraction from −1 to 1, positive down. Wheel −1, 0 or 1. Otherwise 0."
+        ]
+      },
+      {
+        "name": "key",
+        "type": "\"\" | \"Enter\" | \"Space\" | \"ArrowLeft\" | \"ArrowRight\" | \"ArrowUp\" | \"ArrowDown\"",
+        "optional": true,
+        "description": [
+          "仅聚焦时接收回车、空格和方向键。其他手势为空串。",
+          "僅聚焦時接收 Enter、空白鍵和方向鍵。其他手勢為空字串。",
+          "Enter, Space or arrows while focused. Empty for other triggers."
+        ]
+      },
+      {
+        "name": "change",
+        "type": "LuminaCollectionChange",
+        "optional": true,
+        "description": [
+          "select、reorder、activate 或 context。",
+          "選取 select、排序 reorder、啟用 activate 或快顯 context。",
+          "One of select, reorder, activate or context."
+        ]
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "来源行 ID。空白处开始选择或全选时可为空串。",
+          "來源列 ID。從空白處開始選取或全選時可為空字串。",
+          "Source ID. May be empty for a blank start or Select all."
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "当前列表已选的可用行 ID。排序保留选择。",
+          "目前清單已選取的可用列 ID。排序保留選取狀態。",
+          "Selected enabled IDs in this list. Reordering preserves selection."
+        ]
+      },
+      {
+        "name": "order",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": [
+          "仅排序时包含当前列表全部行的新顺序。其他操作返回空数组。",
+          "僅排序時包含目前清單所有列的新順序。其他操作回傳空陣列。",
+          "New sequence of all displayed IDs on reorder. Empty for other changes."
+        ]
+      },
+      {
+        "name": "topics",
+        "type": "readonly LuminaTopic[]",
+        "optional": true,
+        "description": [
+          "本次合并的变化类别。只含订阅过的名称，不带数据。",
+          "這次合併的變更類別。僅包含已訂閱的名稱，無額外資料。",
+          "Names of affected subscriptions only. No associated data is included."
+        ]
+      },
+      {
+        "name": "maxX",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "最大横向偏移，不能横向滚动时为 0。",
+          "最大水平位移，無法水平捲動時為 0。",
+          "Maximum horizontal offset. Zero when content fits horizontally."
+        ]
+      },
+      {
+        "name": "maxY",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "最大纵向偏移，不能纵向滚动时为 0。",
+          "最大垂直位移，無法垂直捲動時為 0。",
+          "Maximum vertical offset. Zero when content fits vertically."
+        ]
+      },
+      {
+        "name": "instanceId",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "仅从 instance.menu 打开、目标仍有效且有 instances.read 时可用。不会切换当前选择。",
+          "僅從 instance.menu 開啟、目標仍有效且有 instances.read 時可用。不切換目前選取項。",
+          "Only for a valid instance.menu target with instances.read. Does not change selection."
         ]
       }
     ]
@@ -369,22 +509,32 @@
     "fields": [
       {
         "name": "window",
-        "type": "{ width: number, height: number, scale: number }",
+        "type": "{ width: number; height: number; scale: number; insetTop: number; custom: boolean; resetSize(): void }",
         "optional": false,
         "description": [
-          "窗口逻辑宽高和屏幕缩放倍数。",
-          "視窗邏輯寬高及螢幕縮放倍數。",
-          "Logical window dimensions and display scale."
+          "逻辑可用区，已扣除 insetTop。默认整页为 38，普通表单和自定义全窗为 0。custom 仅自定义全窗为 true。",
+          "邏輯可用區，已扣除 insetTop。預設整頁為 38，一般表單和自訂全視窗為 0。custom 僅自訂全視窗為 true。",
+          "Logical drawing area after insetTop. The inset is 38 on default scenes or web pages and 0 on forms and custom frames. Only custom frames set custom to true."
+        ]
+      },
+      {
+        "name": "navigation",
+        "type": "LuminaContext[\"navigation\"]",
+        "optional": false,
+        "description": [
+          "读取导航、打开功能入口或返回上一层。",
+          "讀取導覽、開啟功能入口或返回上一層。",
+          "Read tabs, open tools and return from a detail view."
         ]
       },
       {
         "name": "limits",
-        "type": "{ perEvent: number, stateBytes: number, storageBytes: number }",
+        "type": "{ perEvent: number, rawPerEvent: number, stateBytes: number, storageBytes: number }",
         "optional": false,
         "description": [
-          "请求次数与两种存储的字节预算。",
-          "請求次數與兩種儲存的位元組預算。",
-          "Request count and byte budgets for state and storage."
+          "perEvent 为总请求上限 12，rawPerEvent 为 GET、POST、服务器状态的合计上限 4。另有会话状态与存储字节限额。",
+          "perEvent 為總要求上限 12，rawPerEvent 是 GET、POST 和伺服器狀態的合計上限 4。另有工作階段狀態與儲存位元組上限。",
+          "perEvent allows 12 calls in total. rawPerEvent limits GET, POST and server status to four combined. State and storage sizes are in bytes."
         ]
       },
       {
@@ -425,6 +575,16 @@
           "本次执行的触发原因。",
           "本次執行的觸發原因。",
           "What triggered this invocation."
+        ]
+      },
+      {
+        "name": "requests",
+        "type": "LuminaContext[\"requests\"]",
+        "optional": false,
+        "description": [
+          "查询本页最近的请求结果。",
+          "查詢此頁最近的要求結果。",
+          "Read the latest request result on this page."
         ]
       },
       {
@@ -469,12 +629,12 @@
       },
       {
         "name": "app",
-        "type": "{ api: 1, version: string, preview: boolean }",
+        "type": "{ api: 1, version: string, preview: boolean, readonly features: readonly string[], readonly page: LuminaPageRoute | \"community\" }",
         "optional": false,
         "description": [
-          "接口版本、应用版本和预览标志。",
-          "介面版本、應用程式版本及預覽標記。",
-          "API level, launcher version and simulator flag."
+          "API、版本、预览标志和功能名列表。page 是接管的页面名，手动打开时为 community。权限用 ctx.has 查询。",
+          "API、版本、預覽標記及功能名稱清單。page 是接管的頁面名稱，手動開啟時為 community。以 ctx.has 查詢權限。",
+          "API level, version, preview flag and feature names. page is the active route or community for manual entry. Check permissions with ctx.has."
         ]
       },
       {
@@ -562,9 +722,59 @@
         "type": "LuminaContext[\"settings\"]",
         "optional": false,
         "description": [
-          "可查询和修改的启动器设置。",
-          "可查詢與修改的啟動器設定。",
-          "Supported launcher preferences."
+          "读取偏好和诊断状态，按字段或整组更新设置。",
+          "讀取偏好及診斷狀態，依欄位或整組更新設定。",
+          "Read preferences and diagnostics. Update one field or submit a group of changes."
+        ]
+      },
+      {
+        "name": "java",
+        "type": "LuminaContext[\"java\"]",
+        "optional": false,
+        "description": [
+          "列出、扫描、安装及导入 Java。",
+          "列出、掃描、安裝及匯入 Java。",
+          "List, scan, install and import Java runtimes."
+        ]
+      },
+      {
+        "name": "network",
+        "type": "LuminaContext[\"network\"]",
+        "optional": false,
+        "description": [
+          "启动网络诊断、测试线路及本地保存报告。",
+          "啟動網路診斷、測試線路及在本機儲存報告。",
+          "Run diagnostics, measure download routes and save a local report."
+        ]
+      },
+      {
+        "name": "versions",
+        "type": "LuminaContext[\"versions\"]",
+        "optional": false,
+        "description": [
+          "游戏和加载器版本查询。",
+          "遊戲和載入器版本查詢。",
+          "Minecraft and loader release queries."
+        ]
+      },
+      {
+        "name": "install",
+        "type": "LuminaContext[\"install\"]",
+        "optional": false,
+        "description": [
+          "提交游戏、加载器与资源安装任务。",
+          "送出遊戲、載入器及資源安裝工作。",
+          "Submit game, loader and resource installation jobs."
+        ]
+      },
+      {
+        "name": "packs",
+        "type": "LuminaContext[\"packs\"]",
+        "optional": false,
+        "description": [
+          "预览及导入整合包，选择内容并导出实例。",
+          "預覽及匯入整合包，選取內容並匯出實例。",
+          "Preview and import modpacks, choose content and export an instance."
         ]
       },
       {
@@ -572,9 +782,19 @@
         "type": "LuminaContext[\"catalog\"]",
         "optional": false,
         "description": [
-          "Modrinth 目录查询。",
-          "Modrinth 目錄查詢。",
-          "Modrinth catalog queries."
+          "资源来源、项目与文件查询。",
+          "資源來源、專案與檔案查詢。",
+          "Catalog providers, projects and files."
+        ]
+      },
+      {
+        "name": "accounts",
+        "type": "LuminaContext[\"accounts\"]",
+        "optional": false,
+        "description": [
+          "账号状态、切换与宿主登录入口。",
+          "帳號狀態、切換及主程式登入入口。",
+          "Account status, switching and native sign-in."
         ]
       },
       {
@@ -582,9 +802,9 @@
         "type": "LuminaContext[\"instances\"]",
         "optional": false,
         "description": [
-          "实例摘要与选择。",
-          "實例摘要與選擇。",
-          "Instance summaries and selection."
+          "实例选择、指定实例操作、排序、设置、复制、图标和目录。",
+          "實例選取、指定實例操作、排序、設定、複製、圖示及資料夾。",
+          "Instance selection, targeted operations, order, settings, copies, icons and folders."
         ]
       },
       {
@@ -595,6 +815,36 @@
           "当前实例的文件摘要。",
           "目前實例的檔案摘要。",
           "File summaries in the current instance."
+        ]
+      },
+      {
+        "name": "native",
+        "type": "LuminaContext[\"native\"]",
+        "optional": false,
+        "description": [
+          "打开原生页面和预设对话框。",
+          "開啟原生頁面與預設對話框。",
+          "Open original pages and predefined dialogs."
+        ]
+      },
+      {
+        "name": "extensions",
+        "type": "LuminaContext[\"extensions\"]",
+        "optional": false,
+        "description": [
+          "读取官方扩展的安装状态。",
+          "讀取官方擴充功能的安裝狀態。",
+          "Read official extension installation status."
+        ]
+      },
+      {
+        "name": "mods",
+        "type": "LuminaContext[\"mods\"]",
+        "optional": false,
+        "description": [
+          "本地模组、版本、启停、锁定、更新、移除与恢复。",
+          "本機模組、版本、啟用、鎖定、更新、移除及還原。",
+          "Installed mods, release history, enablement, pins, updates, trash and restore."
         ]
       },
       {
@@ -632,9 +882,9 @@
         "type": "LuminaContext[\"game\"]",
         "optional": false,
         "description": [
-          "启动游戏或加入服务器的请求。",
-          "啟動遊戲或加入伺服器的請求。",
-          "Launch and join requests."
+          "游戏状态、存档直达、启动、停止和加入服务器。",
+          "遊戲狀態、直達存檔、啟動、停止及加入伺服器。",
+          "Read game state, launch worlds, stop the selected game and join servers."
         ]
       },
       {
@@ -655,6 +905,319 @@
           "导出文本，由玩家选位置。",
           "匯出文字，由玩家選擇位置。",
           "Text export to a player-selected location."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaNavigationItem",
+    "description": [
+      "启动器当前公开的导航入口。顺序与导航栏一致。",
+      "啟動器目前公開的導覽入口。順序與導覽列一致。",
+      "A public launcher tab, in navigation order."
+    ],
+    "syntax": "interface LuminaNavigationItem {\n  id: string\n  label: string\n  active: boolean\n  folded: boolean\n  kind: \"core\" | \"official\" | \"community\"\n}",
+    "example": "ctx.navigation.items()[0]",
+    "fields": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "交给 ctx.navigation.open 的稳定键。",
+          "交給 ctx.navigation.open 的穩定鍵。",
+          "Stable key for ctx.navigation.open."
+        ]
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前语言下的导航文字。",
+          "目前語言下的導覽文字。",
+          "Tab label in the current locale."
+        ]
+      },
+      {
+        "name": "active",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "是否为当前入口。",
+          "是否為目前入口。",
+          "Whether this tab is active."
+        ]
+      },
+      {
+        "name": "folded",
+        "type": "boolean",
+        "optional": false,
+        "description": [
+          "原生导航中是否折叠。",
+          "原生導覽中是否摺疊。",
+          "Whether the native bar folds this entry."
+        ]
+      },
+      {
+        "name": "kind",
+        "type": "\"core\" | \"official\" | \"community\"",
+        "optional": false,
+        "description": [
+          "core 是基础入口。official 与 community 需要 extensions.read。",
+          "core 是基本入口。official 與 community 需要 extensions.read。",
+          "core is always available. official and community require extensions.read."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaTopic",
+    "description": [
+      "可由 ctx.observe 订阅的宿主变化类别。",
+      "可透過 ctx.observe 訂閱的宿主變更類別。",
+      "A host change topic available to ctx.observe."
+    ],
+    "syntax": "type LuminaTopic = \"theme\" | \"navigation\" | \"tasks\" | \"settings\" | \"instances\" | \"mods\" | \"extensions\" | \"accounts\" | \"requests\" | \"packs\"",
+    "example": "\"theme\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaChangeEvent",
+    "description": [
+      "当前可见页收到的一组变化。仅含主题名，重新读取数据后绘制。",
+      "目前可見頁面收到的一組變更。僅含主題名稱，重新讀取資料後繪製。",
+      "Coalesced changes for the visible page. Read the current data for affected topics before redrawing."
+    ],
+    "syntax": "interface LuminaChangeEvent {\n  readonly type: \"change\"\n  readonly topics: readonly LuminaTopic[]\n  readonly id?: undefined\n  readonly value?: undefined\n}",
+    "example": "{ type: \"change\", topics: [\"theme\", \"navigation\"] }",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"change\"",
+        "optional": false,
+        "description": [
+          "此事件类型为 change。",
+          "此事件類型為 change。",
+          "Always change for this notification."
+        ]
+      },
+      {
+        "name": "topics",
+        "type": "readonly LuminaTopic[]",
+        "optional": false,
+        "description": [
+          "本次合并的变化类别。只含订阅过的名称，不带数据。",
+          "這次合併的變更類別。僅包含已訂閱的名稱，無額外資料。",
+          "Names of affected subscriptions only. No associated data is included."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "不包含控件 ID。",
+          "不含控制項 ID。",
+          "No control ID is supplied."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "不包含控件值。",
+          "不含控制項值。",
+          "No control value is supplied."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaNavigationEntry",
+    "description": [
+      "当前包或已获准列出的其他已启用扩展的功能入口。用 extension 和 id 一同定位。",
+      "目前套件或獲准列出的其他已啟用擴充功能入口。以 extension 和 id 一起定位。",
+      "A visible tool from this package or another enabled extension. Address it by extension and id together."
+    ],
+    "syntax": "interface LuminaNavigationEntry {\n  readonly extension: string\n  readonly name: string\n  readonly id: string\n  readonly title: string\n}",
+    "example": "{extension:\"garden.tools\", name:\"Garden\", id:\"packs\", title:\"Resource packs\"}",
+    "fields": [
+      {
+        "name": "extension",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "入口所属扩展的包 ID。",
+          "入口所屬擴充功能的套件 ID。",
+          "ID of the extension providing this entry."
+        ]
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前语言的扩展名称。",
+          "目前語言的擴充功能名稱。",
+          "Extension name in the current language."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "该包内唯一的入口 ID。",
+          "該套件中唯一的入口 ID。",
+          "An entry ID unique within this package."
+        ]
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "当前语言的入口标题。",
+          "目前語言的入口標題。",
+          "Entry title in the current language."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaEntryEvent",
+    "description": [
+      "打开工具的只读事件。只传入口标识和可能的目标实例 ID，不授予点击权限。",
+      "開啟工具的唯讀事件。只帶入口識別碼及可能的目標實例 ID，不授予點選權限。",
+      "Read-only request to open a tool. Carries the entry ID and possibly a target instance ID, with no action privileges."
+    ],
+    "syntax": "interface LuminaEntryEvent {\n  readonly type: \"entry\"\n  readonly id: string\n  readonly instanceId?: string\n  readonly value?: undefined\n}",
+    "example": "{type:\"entry\",id:\"packs\"}",
+    "fields": [
+      {
+        "name": "type",
+        "type": "\"entry\"",
+        "optional": false,
+        "description": [
+          "固定值 entry，表示打开入口。",
+          "固定值 entry，表示開啟入口。",
+          "Always entry when opening a tool."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本包 contributes.entries 中声明的 ID。",
+          "本套件在 contributes.entries 宣告的 ID。",
+          "An ID from this package’s contributes.entries."
+        ]
+      },
+      {
+        "name": "instanceId",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "仅从 instance.menu 打开、目标仍有效且有 instances.read 时可用。不会切换当前选择。",
+          "僅從 instance.menu 開啟、目標仍有效且有 instances.read 時可用。不切換目前選取項。",
+          "Only for a valid instance.menu target with instances.read. Does not change selection."
+        ]
+      },
+      {
+        "name": "value",
+        "type": "undefined",
+        "optional": true,
+        "description": [
+          "入口不传递用户数据。",
+          "入口不傳遞使用者資料。",
+          "Entries carry no user payload."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLibraries",
+    "description": [
+      "在项目根目录的 project.d.ts 扩充这个全局接口。每个键是库名，值类型为工厂返回对象。lumina.use 按键推断返回类型。",
+      "在專案根目錄的 project.d.ts 擴充這個全域介面。每個鍵是函式庫名稱，值型別為工廠傳回的物件。lumina.use 依鍵推斷回傳型別。",
+      "Augment this global interface in project.d.ts at the project root. Map library names to factory return types for inference in lumina.use."
+    ],
+    "syntax": "interface LuminaLibraries {}",
+    "example": "{}",
+    "fields": []
+  },
+  {
+    "name": "LuminaCommands",
+    "description": [
+      "在 project.d.ts 中按命令名声明函数签名。编辑器据此提示 lumina.register 和 lumina.call 的参数与返回值。",
+      "在 project.d.ts 依命令名稱宣告函式簽章。編輯器據此提示 lumina.register 和 lumina.call 的參數與回傳值。",
+      "Map command names to function signatures in project.d.ts for argument and return hints in lumina.register and lumina.call."
+    ],
+    "syntax": "interface LuminaCommands {}",
+    "example": "{}",
+    "fields": []
+  },
+  {
+    "name": "LuminaRequestResult",
+    "description": [
+      "当前页面最近一次脚本请求的宿主处理结果。",
+      "目前頁面最近一次指令碼要求的主程式處理結果。",
+      "The latest result of a script request on this page."
+    ],
+    "syntax": "interface LuminaRequestResult {\n  readonly sequence: number\n  readonly action: string\n  readonly operation: string\n  readonly status: \"accepted\" | \"failed\"\n  readonly code: string | null\n}",
+    "example": "{ sequence: 1, action: \"favorite\", operation: \"configure\", status: \"accepted\", code: null }",
+    "fields": [
+      {
+        "name": "sequence",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "本页内的顺序号。重复读取同一条时不重复提示。",
+          "此頁內的序號。重複讀取同一筆時不要重複提示。",
+          "Page-local sequence number for deduplicating notifications."
+        ]
+      },
+      {
+        "name": "action",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "触发该请求的 action 事件 id。",
+          "觸發該要求的 action 事件 id。",
+          "ID of the action event that initiated the request."
+        ]
+      },
+      {
+        "name": "operation",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "宿主操作名。系统请求为 system，官方入口为 official，实例设置为 configure。",
+          "主程式操作名稱。系統請求為 system，官方入口為 official，實例設定為 configure。",
+          "Host operation. System actions use system, official entries use official and instance edits use configure."
+        ]
+      },
+      {
+        "name": "status",
+        "type": "\"accepted\" | \"failed\"",
+        "optional": false,
+        "description": [
+          "accepted 表示请求通过检查并已受理，failed 表示校验或提交失败。任务完成需另查。",
+          "accepted 表示要求通過檢查並已受理，failed 表示驗證或提交失敗。工作是否完成須另查。",
+          "accepted means the host checked and took the request. failed indicates a validation or submission failure. Check completion separately."
+        ]
+      },
+      {
+        "name": "code",
+        "type": "string | null",
+        "optional": false,
+        "description": [
+          "failed 时的公开错误码。accepted 时为 null。",
+          "failed 時的公開錯誤碼。accepted 時為 null。",
+          "Public error code on failed, null on accepted."
         ]
       }
     ]

@@ -15,7 +15,7 @@
 
 ## 简体中文
 
-这套示例让两位访客先加好友，再互发私信和 Minecraft 联机邀请。多人可以在大厅或生存房间聊天。聊天服务负责传递邀请。收到邀请的人主动点击「加入」并在启动器确认后，才会启动游戏。
+这套示例让两位访客先加好友，再互发私信和 Minecraft 联机邀请。多人可以在大厅或生存房间聊天。聊天服务负责传递邀请。接收方点击「加入」即可启动游戏。
 
 ### 先在本机验证
 
@@ -53,7 +53,7 @@ node api/sdk/cli.mjs preview my-lounge
 2. 桌面扩展只访问清单允许的公网 HTTPS 来源。将聊天域名指向部署主机，在同一台主机上用反向代理把 `/v1/*` 原样转给回环服务，配置示意见文末 **HTTPS**。不要把本机 HTTP 地址填进扩展。
 3. 在 `my-lounge/lumina.json` 中填写自己的 `id`、`name` 和 `author`。将 `origins[0]` 换成自己的聊天服务 HTTPS 来源，省略路径和末尾斜杠。将 `servers[0]` 换成第一步的游戏地址，端口也要一致。两项都替换后才会开放访客登录。保留 `ui.scene`、`network` 和 `game.join` 权限。
 4. 在仓库根目录依次运行 `node api/sdk/cli.mjs check my-lounge` 和 `node api/sdk/cli.mjs pack my-lounge`。把生成的 `my-lounge/<id>.lumina.json` 安装到两台支持 API 1 的启动器。入口为「+ → 社区扩展 → 安装社区扩展」。
-5. 接收邀请的乙先在启动器中选中游戏实例，否则加入时会提示 `no_instance`。两人用不同昵称进入。甲从「找伙伴」申请，乙在「好友」同意。甲打开私信，发送一条消息和邀请。乙打开私信，等一次刷新（约 8 秒）即可查看。点「加入」后核对实例和地址，取消即可验证流程。实际进服还需游戏版本和模组匹配。
+5. 接收邀请的乙先在启动器中选中游戏实例，否则加入时会提示 `no_instance`。两人用不同昵称进入。甲从「找伙伴」申请，乙在「好友」同意。甲打开私信，发送一条消息和邀请。乙打开私信，等一次刷新（约 8 秒）即可查看。先核对实例和地址。桌面版点「加入」会直接启动游戏。实际进服还需游戏版本和模组匹配。
 
 ### 访客数据与上线条件
 
@@ -64,7 +64,7 @@ node api/sdk/cli.mjs preview my-lounge
 
 ## 繁體中文
 
-此範例讓兩位訪客先加好友，再互傳私訊與 Minecraft 連線邀請。多人可以在大廳或生存聊天室交談。聊天服務負責傳送邀請。收到邀請的人按「加入」並在啟動器確認後，才會啟動遊戲。
+此範例讓兩位訪客先加好友，再互傳私訊與 Minecraft 連線邀請。多人可以在大廳或生存聊天室交談。聊天服務負責傳送邀請。接收者點選「加入」即可啟動遊戲。
 
 ### 先在本機驗證
 
@@ -102,7 +102,7 @@ node api/sdk/cli.mjs preview my-lounge
 2. 桌面擴充功能只存取資訊清單允許的公開 HTTPS 來源。將聊天網域指向部署主機，在同一台主機用反向代理將 `/v1/*` 原樣轉送到本機服務，設定範例見文末 **HTTPS**。請勿在擴充功能填入本機 HTTP 位址。
 3. 在 `my-lounge/lumina.json` 填入自己的 `id`、`name` 和 `author`。將 `origins[0]` 換成自己的聊天服務 HTTPS 來源，省略路徑和結尾斜線。將 `servers[0]` 換成第一步的遊戲位址，連接埠也要相同。兩項都替換後才會開放訪客登入。保留 `ui.scene`、`network` 與 `game.join` 權限。
 4. 在儲存庫根目錄依序執行 `node api/sdk/cli.mjs check my-lounge` 和 `node api/sdk/cli.mjs pack my-lounge`。把產生的 `my-lounge/<id>.lumina.json` 安裝到兩台支援 API 1 的啟動器。入口為「+ → 社群擴充功能 → 安裝社群擴充功能」。
-5. 接收邀請的乙先在啟動器選取遊戲實例，否則加入時會提示 `no_instance`。兩人用不同暱稱進入。甲從「找夥伴」申請，乙在「好友」同意。甲開啟私訊，傳送一則訊息和邀請。乙開啟私訊，等一次更新（約 8 秒）即可查看。按「加入」後核對實例與位址，取消即可驗證流程。實際加入伺服器仍須配合遊戲版本與模組。
+5. 接收邀請的乙先在啟動器選取遊戲實例，否則加入時會提示 `no_instance`。兩人用不同暱稱進入。甲從「找夥伴」申請，乙在「好友」同意。甲開啟私訊，傳送一則訊息和邀請。乙開啟私訊，等一次更新（約 8 秒）即可查看。先核對實例與位址。桌面版點選「加入」會直接啟動遊戲。實際加入伺服器仍須配合遊戲版本與模組。
 
 ### 訪客資料與上線條件
 
@@ -113,7 +113,7 @@ node api/sdk/cli.mjs preview my-lounge
 
 ## English
 
-Two guests can become friends, exchange direct messages and send Minecraft invitations. Groups can chat in Lobby or Survival. The service delivers the invitation. The game starts only after the recipient chooses **Join** and confirms in Lumina.
+Two guests can become friends, exchange direct messages and send Minecraft invitations. Groups can chat in Lobby or Survival. The service delivers the invitation. The recipient starts the game by clicking **Join**.
 
 ### Verify on your computer
 
@@ -151,7 +151,7 @@ Keep both default addresses to try the desktop demo. Pack and install the extens
 2. Desktop extensions can reach approved public HTTPS origins. Point your chat domain to the deployment host. On that machine, use a reverse proxy to forward `/v1/*` to the loopback service with the path intact. See **HTTPS** below. Keep local HTTP addresses out of the extension.
 3. Edit `id`, `name` and `author` in `my-lounge/lumina.json`. Set `origins[0]` to your chat service’s HTTPS origin without a path or trailing slash. Set `servers[0]` to the exact game address from step 1, including any port. Guest sign-in appears once both entries have changed. Keep the `ui.scene`, `network` and `game.join` permissions.
 4. From the repository root, run `node api/sdk/cli.mjs check my-lounge` and then `node api/sdk/cli.mjs pack my-lounge`. Install `my-lounge/<id>.lumina.json` on two API 1 launchers via **+ → Community extensions → Install community extension**.
-5. Have the recipient select a game instance in Lumina first. Otherwise joining reports `no_instance`. Sign in with different guest names. One guest sends a request from **Players**. The other accepts under **Friends**. The first guest sends a private message and an invitation. Open the conversation on the receiving side and allow one refresh (about 8 seconds). Click **Join** to check the instance and address, then cancel to finish the test. Playing on a live server also requires compatible game versions and mods.
+5. Have the recipient select a game instance in Lumina first. Otherwise joining reports `no_instance`. Sign in with different guest names. One guest sends a request from **Players**. The other accepts under **Friends**. The first guest sends a private message and an invitation. Open the conversation on the receiving side and allow one refresh (about 8 seconds). Check the instance and address before clicking **Join**. On desktop it starts the game directly. Playing on a live server also requires compatible game versions and mods.
 
 ### Guest data and prerequisites for public use
 
@@ -290,7 +290,7 @@ For a compatible service, use a `session` of 1–256 UTF-16 code units. Each gue
 | `invalid_channel` / `not_friends` | 返回 lobby，重新读取 rooms 与 friends | 回到 lobby，重新讀取 rooms 與 friends | Return to lobby and refresh rooms and friends |
 | `invalid_message` | 去除首尾空白后保留 1–240 个可见字符，避免换行和控制字符 | 移除首尾空白後保留 1–240 個可見字元，避免換行與控制字元 | Send 1–240 code points after trimming, with visible text and no control characters or line breaks |
 | `invalid_server` / `server_denied` | 逐字核对服务启动参数、邀请地址和 servers[0]，包括端口 | 逐字核對服務啟動參數、邀請位址與 servers[0]，含連接埠 | Match the service argument, invitation address and servers[0], including any port |
-| `rate_limited` / `request_limit` | 暂停刷新，稍后重试。每次事件最多 4 个宿主请求 | 暫停更新，稍後重試。每次事件最多 4 個主機請求 | Pause polling and retry later. Each event allows four host requests |
+| `rate_limited` / `request_limit` | 暂停刷新，稍后重试。每事件合计 12 次，GET、POST 和服务器状态合计最多 4 次 | 暫停更新，稍後重試。每事件合計 12 次，GET、POST 與伺服器狀態合計最多 4 次 | Pause polling and retry later. Each event allows 12 calls, including at most four combined GET, POST and server status calls |
 | `permission_denied` / `origin_denied` / `invalid_url` / `address_denied` | 核对 network 权限、公开 HTTPS 来源及 DNS 解析，修改清单后重新打包安装 | 核對 network 權限、公開 HTTPS 來源及 DNS 解析，修改資訊清單後重新封裝安裝 | Check the network permission, public HTTPS origin and DNS. Repack and reinstall after manifest changes |
 | `network_error` / `timeout` | 检查进程、端口、证书及代理。启动器 HTTPS 请求最多等待 8 秒 | 檢查程序、連接埠、憑證及代理。啟動器 HTTPS 請求最多等待 8 秒 | Check the process, port, certificate and proxy. Launcher HTTPS requests time out after 8 seconds |
 | `http_error` / `too_large` / `invalid_response` | 检查状态码、大小及 JSON 结构。响应限 256 KiB，不能返回 HTML 或重定向 | 檢查狀態碼、大小和 JSON 結構。回應限 256 KiB，不能傳回 HTML 或重新導向 | Check the status, size and JSON schema. Keep responses within 256 KiB. Avoid HTML and redirects |

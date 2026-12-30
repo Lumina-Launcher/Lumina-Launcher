@@ -3,12 +3,12 @@ import {
   closeSync, constants, fstatSync, lstatSync, mkdirSync, opendirSync, openSync, readdirSync,
   readSync, renameSync, unlinkSync, writeFileSync
 } from 'node:fs';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { basename, dirname, join, parse, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { Script } from 'node:vm';
+import { compileFunction } from 'node:vm';
 import {
-  MAX_ASSETS, MAX_ASSET_CHARS, MAX_MAIN, MAX_PACKAGE, MAX_STYLES,
+  MAX_ASSETS, MAX_ASSET_CHARS, MAX_MAIN, MAX_PACKAGE, MAX_PACKED, MAX_STYLES, MAX_WALLPAPER, PERMISSIONS,
   localizeMethod, methodKeywords, translate, validAssetKey, validateManifest, validatePackage
 } from './validate.mjs';
 import { kitSources } from './examples.mjs';
@@ -69,7 +69,9 @@ function readBytes(file, limit, { asset = false, singleLink = asset } = {}) {
   if (!stat?.isFile()) fail(label + ' · ' + t('Regular file required', '需要普通文件', '需要一般檔案'));
   if (singleLink && stat.nlink !== 1) fail(label + ' · ' + t('Hard link refused', '不能使用硬链接', '不能使用硬連結'));
   if (stat.size > limit) {
-    const budget = asset ? t('Total Base64', 'Base64 总量', 'Base64 總量') + ' ≤' + MAX_ASSET_CHARS : '≤' + limit / 1024 + ' KiB';
+    const budget = asset ? t('Total Base64', 'Base64 总量', 'Base64 總量') + ' ≤' + MAX_ASSET_CHARS :
+      limit === MAX_PACKED ? '≤512 KiB + assets/ Base64 ≤' + MAX_ASSET_CHARS + ' + wallpaper.png ≤4 MiB' :
+      limit === MAX_WALLPAPER ? '≤4 MiB' : '≤' + limit / 1024 + ' KiB';
     fail(label + ' · ' + budget);
   }
   const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -93,7 +95,10 @@ function readBytes(file, limit, { asset = false, singleLink = asset } = {}) {
 }
 
 function readText(file, limit = MAX_PACKAGE, options) {
-  const bytes = readBytes(file, limit, options);
+  return decode(file, readBytes(file, limit, options));
+}
+
+function decode(file, bytes) {
   try {
     return decoder.decode(bytes);
   } catch {
@@ -102,11 +107,14 @@ function readText(file, limit = MAX_PACKAGE, options) {
 }
 
 function readJson(file, localMock = false) {
-  const text = readText(file, MAX_PACKAGE, { singleLink: localMock });
+  const packed = !localMock && /\.lumina\.json$/i.test(basename(file));
+  const raw = readBytes(file, packed ? MAX_PACKED : MAX_PACKAGE, { singleLink: localMock });
+  const text = decode(file, raw);
   let result;
   try {
     result = JSON.parse(text);
   } catch (error) {
+    if (raw.length > MAX_PACKAGE) fail(basename(file) + ' · ≤512 KiB + assets/ Base64 ≤' + MAX_ASSET_CHARS + ' + wallpaper.png ≤4 MiB');
     if (localMock) {
       // JSON.parse may include private fragments of the file in its error message.
       const where = /\(line (\d+) column (\d+)\)$/.exec(error.message);
@@ -115,13 +123,26 @@ function readJson(file, localMock = false) {
     }
     fail(basename(file) + ' · ' + error.message);
   }
-  // JSON.parse accepts duplicate fields. Check the keys in each object before relying on its last value.
+  const wallpaperLength = packed && typeof result?.wallpaper === 'string' ? result.wallpaper.length : 0;
+  let imageLength = 0;
+  if (packed && result?.assets && typeof result.assets === 'object' && !Array.isArray(result.assets)) {
+    for (const asset of Object.values(result.assets)) if (typeof asset === 'string') imageLength += asset.length;
+  }
+  if (raw.length - wallpaperLength - imageLength > MAX_PACKAGE) fail(basename(file) + ' · ≤512 KiB');
+  // JSON.parse accepts duplicate fields. Scan strings without a repeated regex
+  // capture, which can overflow on a multi-megabyte wallpaper value.
   const stack = [];
-  for (const [token] of text.matchAll(/[{}]|"(?:[^"\\]|\\.)*"\s*:?/gu)) {
+  for (let i = 0; i < text.length; i++) {
+    const token = text[i];
     if (token === '{') stack.push(new Set());
     else if (token === '}') stack.pop();
-    else if (token.endsWith(':')) {
-      const key = JSON.parse(token.slice(0, -1));
+    else if (token === '"') {
+      const start = i;
+      while (text[++i] !== '"') if (text[i] === '\\') i++;
+      const end = i + 1;
+      while (/\s/.test(text[i + 1])) i++;
+      if (text[i + 1] !== ':') continue;
+      const key = JSON.parse(text.slice(start, end));
       if (stack.at(-1).has(key)) fail(basename(file) + ' · ' + t('Duplicate field', '字段重复', '欄位重複') +
         (localMock ? '' : ' · ' + key));
       stack.at(-1).add(key);
@@ -136,7 +157,7 @@ function docs(query, json) {
   const term = query.trim().toLowerCase();
   const words = term.split(/\s+/);
   const matches = [], exact = [];
-  for (const file of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'contract.json').sort()) {
     const library = /^kit-([a-z0-9_-]+)\.json$/.exec(file)?.[1] ?? null;
     const entries = readJson(join(dir, file));
     const invalid = () => fail(file + ' · ' + t('Invalid API reference', '接口参考格式无效', '介面參考格式無效'));
@@ -145,6 +166,11 @@ function docs(query, json) {
       if (!row || !Array.isArray(row.description) || row.description.length !== 3 ||
           ![row.name, row.signature, row.returns, row.example, ...row.description].every(s => typeof s === 'string' && s.trim()) ||
           !(row.permission === null || typeof row.permission === 'string') || typeof row.gesture !== 'boolean') invalid();
+      if ('additionalPermissions' in row && (!row.permission || !Array.isArray(row.additionalPermissions) ||
+          !row.additionalPermissions.every(permission => PERMISSIONS.includes(permission)))) invalid();
+      if ('permissionsByTarget' in row && (!row.permissionsByTarget || typeof row.permissionsByTarget !== 'object' ||
+          Array.isArray(row.permissionsByTarget) || !Object.values(row.permissionsByTarget).every(list =>
+            Array.isArray(list) && list.every(permission => PERMISSIONS.includes(permission))))) invalid();
       const item = localizeMethod(row, lang, library);
       if (term === row.name.toLowerCase() || term === row.signature.toLowerCase()) exact.push(item);
       const fields = methodKeywords(row, file.slice(0, -5), library);
@@ -165,9 +191,13 @@ function docs(query, json) {
     console.log('\n' + signature + kit);
     console.log('  ' + safe(item.description));
     console.log('  ' + t('Permission', '权限', '權限') + ' · ' +
-      (item.permission ? safe(item.permission) : t('None', '无', '無')) +
+      (item.permission ? safe([item.permission, ...(item.additionalPermissions ?? [])].join(' + ')) :
+        item.permissionsByTarget ? t('By target', '依目标而定', '依目標而定') : t('None', '无', '無')) +
       '    ' + t('User action required', '需要用户操作', '需要使用者操作') + ' · ' +
       (item.gesture ? t('Yes', '是', '是') : t('No', '否', '否')));
+    for (const [target, grants] of Object.entries(item.permissionsByTarget ?? {})) {
+      console.log('  ' + safe(target) + ' · ' + safe([item.permission, ...grants].filter(Boolean).join(' + ')));
+    }
     if (item.library) console.log('  node api/sdk/cli.mjs add <dir> ' + item.library);
     for (const param of item.params ?? []) {
       console.log('  ' + safe(param.name) + (param.optional ? '?' : '') + ' · ' + safe(param.type) + '    ' + safe(param.description));
@@ -183,20 +213,30 @@ function docs(query, json) {
 
 function checkPackage(pkg, sources = []) {
   validatePackage(pkg, lang);
+  if (!Object.hasOwn(pkg, 'main')) return pkg;
   try {
-    // Compile syntax only. Never evaluate project code in Node.
-    new Script('"use strict";\n' + pkg.main, { filename: 'main.js', lineOffset: -1 });
+    // Match the host wrapper, including its four injected names. Compiling
+    // the combined function detects collisions without executing project code.
+    compileFunction('"use strict";\n' + pkg.main + '\n;return main;', ['ui', 'html', 'lumina', 'scene'],
+      { filename: 'main.js', lineOffset: -1 });
   } catch (error) {
     const [where, , marker] = error.stack.split('\n');
     let line = Number(/^main\.js:(\d+)$/.exec(where)?.[1]);
     let file = 'main.js';
-    for (const [name, content] of sources) {
+    let column = marker?.indexOf('^') + 1;
+    for (const [name, content] of sources.length ? sources : [['main.js', pkg.main]]) {
       file = name;
-      const span = content.split(/\r\n?|\n|\u2028|\u2029/).length + 1;
+      const lines = content.split(/\r\n?|\n|\u2028|\u2029/);
+      const span = lines.length + 1;
+      // An unfinished expression is diagnosed at the injected separator.
+      if (line === span) {
+        line = lines.length;
+        column = lines.at(-1).length + 1;
+        break;
+      }
       if (line <= span) break;
       line -= span;
     }
-    const column = marker?.indexOf('^') + 1;
     fail(file + (line ? ':' + line : '') + (column ? ':' + column : '') + ' · ' + error.message);
   }
   return pkg;
@@ -217,7 +257,7 @@ function readImages(dir, files, enabled) {
   const handle = opendirSync(folder);
   try {
     for (let file; (file = handle.readSync());) {
-      if (!enabled) fail('assets/ · ' + t('Requires ui.scene', '需要 ui.scene 权限', '需要 ui.scene 權限'));
+      if (!enabled) fail('assets/ · ' + t('Requires ui.scene or appearance.motion', '需要 ui.scene 权限或 appearance.motion', '需要 ui.scene 權限或 appearance.motion'));
       if (names.length >= MAX_ASSETS) fail('assets/ · PNG ≤' + MAX_ASSETS);
       names.push(file.name);
     }
@@ -244,8 +284,11 @@ function readImages(dir, files, enabled) {
 
 function readProject(dir) {
   const manifest = validateManifest(readJson(join(dir, 'lumina.json')), false, lang);
+  const script = join(dir, 'main.js');
+  const scripted = !!inspect(script);
   const lib = join(dir, 'lib');
   const names = inspect(lib) ? readdirSync(lib).sort() : [];
+  if (!scripted && names.length) fail('lib/ · ' + t('Requires main.js', '需要 main.js', '需要 main.js'));
   checkLibraryCount(names.length);
   const sources = [];
   let total = 0;
@@ -256,15 +299,23 @@ function readProject(dir) {
     if (total > MAX_MAIN) fail('lib/ + main.js · ≤256 KiB');
     sources.push(['lib/' + name, script]);
   }
-  const main = readText(join(dir, 'main.js'), MAX_MAIN);
-  if (!main.trim()) fail('main.js · ' + t('Empty file', '文件为空', '檔案空白'));
-  sources.push(['main.js', main]);
+  if (scripted) {
+    const main = readText(script, MAX_MAIN);
+    if (!main.trim()) fail('main.js · ' + t('Empty file', '文件为空', '檔案空白'));
+    sources.push(['main.js', main]);
+  }
   const style = join(dir, 'style.css');
   const files = Object.fromEntries(sources);
-  const pkg = { ...manifest, main: bundle(sources) };
+  const pkg = { ...manifest };
+  if (sources.length) pkg.main = bundle(sources);
   if (inspect(style)) pkg.styles = files['style.css'] = readText(style, MAX_STYLES);
-  const images = readImages(dir, files, manifest.permissions.includes('ui.scene'));
+  const images = readImages(dir, files, manifest.permissions.includes('ui.scene') || manifest.appearance?.motion);
   if (images) pkg.assets = images;
+  if (manifest.appearance?.background?.source === 'package') {
+    const wallpaper = readBytes(join(dir, 'wallpaper.png'), MAX_WALLPAPER, { singleLink: true });
+    files['wallpaper.png'] = wallpaper;
+    pkg.wallpaper = wallpaper.toString('base64');
+  }
   return { pkg: checkPackage(pkg, sources), manifest, files };
 }
 
@@ -304,6 +355,7 @@ function installLibrary(dir, name, kit) {
     fail(t('Invalid library name', '库名无效', '函式庫名稱無效') + ' · [A-Za-z][A-Za-z0-9_-]{0,59}');
   }
   const { pkg, files } = readProject(dir);
+  if (!Object.hasOwn(pkg, 'main')) fail('lib/ · ' + t('Requires main.js', '需要 main.js', '需要 main.js'));
   const libs = Object.keys(files).filter(key => key.startsWith('lib/'));
   const file = 'lib/' + name + '.js';
   const output = join(dir, file);
@@ -349,7 +401,7 @@ function create(dir, example = 'hello') {
       checkJs: true, noEmit: true, target: 'ES2022', lib: ['ES2022'],
       noImplicitAny: false, useUnknownInCatchVariables: false
     },
-    include: ['main.js', 'lib/*.js', 'lumina.d.ts', 'designs.d.ts', 'scene.d.ts']
+    include: ['main.js', 'lib/*.js', '*.d.ts']
   };
   const files = {
     'lumina.json': JSON.stringify(manifest, null, 2) + '\n',
@@ -357,8 +409,11 @@ function create(dir, example = 'hello') {
     'lumina.d.ts': readText(join(sdk, 'lumina.d.ts')),
     'designs.d.ts': readText(join(sdk, 'designs.d.ts')),
     'scene.d.ts': readText(join(sdk, 'scene.d.ts')),
+    'appearance.d.ts': readText(join(sdk, 'appearance.d.ts')),
+    'motion.d.ts': readText(join(sdk, 'motion.d.ts')),
     'jsconfig.json': JSON.stringify(config, null, 2) + '\n',
     'manifest.schema.json': readText(join(sdk, 'manifest.schema.json')),
+    'motion.schema.json': readText(join(sdk, 'motion.schema.json')),
     '.vscode/settings.json': JSON.stringify({
       'json.schemas': [{ fileMatch: ['/lumina.json'], url: './manifest.schema.json' }]
     }, null, 2) + '\n',
@@ -464,11 +519,26 @@ async function main() {
     console.log('OK · ' + pkg.id + ' ' + pkg.version + ' · API ' + pkg.api);
     return;
   }
-  const pkg = project(file);
+  const { pkg, files } = readProject(file);
   if (cmd === 'pack') return pack(pkg, option ? resolve(option) : join(file, pkg.id + '.lumina.json'));
   const { startPreview } = await import('./serve.mjs');
   const { validateFixtures } = await import('./fixtures.mjs');
   const mock = join(file, 'mock.json');
+  // Avoid reading, encoding and sending the same 4 MiB image on every preview poll.
+  // The two folder timestamps also cover new and removed scripts and sprites.
+  let inputs = Object.keys(files);
+  function revision() {
+    const hash = createHash('sha256');
+    try {
+      for (const name of new Set(['lumina.json', 'main.js', 'style.css', 'lib', 'assets', 'mock.json', ...inputs])) {
+        const info = inspect(join(file, name));
+        hash.update(JSON.stringify(info ? [name, info.dev, info.ino, info.nlink, info.size, info.ctimeMs, info.mtimeMs] : [name]));
+      }
+    } catch (error) {
+      fail(safe(error.code || error.message));
+    }
+    return hash.digest('hex');
+  }
   function loadFixtures(current) {
     try {
       return inspect(mock) ? validateFixtures(readJson(mock, true), current, lang) : null;
@@ -479,11 +549,13 @@ async function main() {
   loadFixtures(pkg);
   const { url } = await startPreview(() => {
     try {
-      return project(file);
+      const next = readProject(file);
+      inputs = Object.keys(next.files);
+      return next.pkg;
     } catch (error) {
       fail(safe(error.code || error.message));
     }
-  }, loadFixtures);
+  }, loadFixtures, revision);
   console.log(t('Open in your browser', '请在浏览器中打开', '請在瀏覽器中開啟'), url);
   console.log(t('Save changes to reload. Stop with Ctrl+C.', '保存后自动刷新。按 Ctrl+C 停止。', '儲存後自動重新整理。按 Ctrl+C 停止。'));
 }

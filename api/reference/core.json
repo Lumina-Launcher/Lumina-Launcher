@@ -91,9 +91,93 @@
         "type": "LuminaRoute",
         "optional": false,
         "description": [
-          "启动器目标可选 home、browse、settings、extensions、blueprints、accounts、tasks、create、import、community。overview、mods、export、instanceSettings 需要选中实例。",
-          "啟動器目標可選 home、browse、settings、extensions、blueprints、accounts、tasks、create、import、community。overview、mods、export、instanceSettings 需要選取實例。",
-          "Choose home, browse, settings, extensions, blueprints, accounts, tasks, create, import or community. The overview, mods, export and instanceSettings destinations require a selected instance."
+          "按 LuminaRoute 跳转。新建、加载器、任务、导入分别用 createInstance、changeLoader、taskCenter、importModpack。带上下文的详情用 ctx.catalog.open、ctx.mods.open 或 ctx.mods.openVersions。",
+          "依 LuminaRoute 跳轉。新增、載入器、工作、匯入分別用 createInstance、changeLoader、taskCenter、importModpack。需要特定項目的頁面請用 ctx.catalog.open、ctx.mods.open 或 ctx.mods.openVersions。",
+          "Choose a LuminaRoute. Use createInstance, changeLoader, taskCenter or importModpack for panels. For context-bound views use ctx.catalog.open, ctx.mods.open or ctx.mods.openVersions."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "gesture_required",
+      "effect_limit",
+      "no_instance",
+      "unavailable"
+    ],
+    "related": [
+      "ctx.router.go",
+      "ctx.instances.current",
+      "ctx.toast"
+    ],
+    "result": [
+      "按玩家选择打开已接管的页面，无需先安装官方模块。原版缺少对应模块或必要账号时返回 unavailable，不自动跳页。 需要实例但未选择时返回 no_instance。",
+      "依玩家選擇開啟已接管的頁面，無須先安裝官方模組。原版缺少對應模組或必要帳號時回傳 unavailable，不自動跳頁。 需要實例但未選取時回傳 no_instance。",
+      "A selected replacement works without the official module. If an original view needs a missing module or account, the host reports unavailable without redirecting. A missing required instance yields no_instance."
+    ]
+  },
+  {
+    "name": "ctx.native.open",
+    "signature": "ctx.native.open(page)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "需要原生页面的完整功能时，在点击时打开一次原页面。保留现有页面接管配置。",
+      "需要原生頁面的完整功能時，在點選時開啟一次原頁面。保留現有頁面接管設定。",
+      "On click, open the original screen once for full native functionality. Current page overrides stay configured."
+    ],
+    "example": "if (ctx.event.type === \"action\") ctx.native.open(\"settings\")",
+    "params": [
+      {
+        "name": "page",
+        "type": "LuminaPageRoute",
+        "optional": false,
+        "description": [
+          "20 个可接管页面之一。contentDetail、localMod、modVersions 只能从对应详情或选版页临时查看原版。",
+          "20 個可接管頁面之一。contentDetail、localMod、modVersions 僅能從對應詳細資料或版本選擇頁暫時查看原版。",
+          "One of 20 replaceable destinations. Request contentDetail, localMod or modVersions only from the matching active view."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "gesture_required",
+      "effect_limit",
+      "no_instance",
+      "unavailable"
+    ],
+    "related": [
+      "ctx.navigate",
+      "ctx.native.dialog",
+      "ctx.instances.current"
+    ],
+    "result": [
+      "只本次绕过接管。原版 blueprints、wardrobe 和 terrain 需要对应官方模块。缺模块、模块变动中或原版衣橱缺账号时返回 unavailable，停留在当前页。",
+      "只在此次略過接管。原版 blueprints、wardrobe 和 terrain 需要對應官方模組。缺少模組、模組變動中或原版衣櫃缺帳號時回傳 unavailable，留在目前頁面。",
+      "Bypass page replacements once. Original blueprints, wardrobe and terrain require their official modules. A missing or changing module or missing wardrobe account yields unavailable and leaves the current page in place."
+    ]
+  },
+  {
+    "name": "ctx.native.dialog",
+    "signature": "ctx.native.dialog(kind)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "在点击时请求启动器的弹窗或管理页。无须额外权限。",
+      "在點選時要求啟動器開啟對話框或管理頁。無須額外權限。",
+      "Request a host dialog or management screen on click. No extra permissions are required."
+    ],
+    "example": "if (ctx.event.type === \"action\") ctx.native.dialog(\"tasks\")",
+    "params": [
+      {
+        "name": "kind",
+        "type": "LuminaDialog",
+        "optional": false,
+        "description": [
+          "createInstance 新建实例、importModpack 导入整合包、changeLoader 更改当前实例加载器、tasks 查看任务、community 管理社区扩展。",
+          "createInstance 新增實例、importModpack 匯入模組包、changeLoader 變更目前實例載入器、tasks 查看工作、community 管理社群擴充功能。",
+          "createInstance starts creation, importModpack imports a pack, changeLoader edits the selected instance, tasks shows jobs and community manages community extensions."
         ]
       }
     ],
@@ -104,14 +188,14 @@
       "no_instance"
     ],
     "related": [
-      "ctx.router.go",
-      "ctx.instances.current",
-      "ctx.toast"
+      "ctx.native.open",
+      "ctx.navigate",
+      "ctx.instances.current"
     ],
     "result": [
-      "只提交导航请求。若目标需要实例而当前未选择，启动器会显示 no_instance。",
-      "僅送出導覽請求。若目標需要實例而目前未選取，啟動器會顯示 no_instance。",
-      "Queues navigation. The launcher reports no_instance if the destination needs an instance and none is selected."
+      "交给宿主显示。不会返回路径、凭据或对话框内容。",
+      "交給宿主顯示。不會傳回路徑、憑證或對話框內容。",
+      "Hands off to the launcher. No file paths, credentials or dialog contents are returned."
     ]
   },
   {
@@ -934,7 +1018,8 @@
     ],
     "related": [
       "lumina.use",
-      "lumina.libraries"
+      "lumina.libraries",
+      "lumina.mount"
     ],
     "result": [
       "注册后可用 libraries() 检查名称。首次 use 才会检查工厂的返回值。",
@@ -949,9 +1034,9 @@
     "permission": null,
     "gesture": false,
     "description": [
-      "按名称取得已注册的库，同一事件中重复调用会复用首次初始化的结果。请在每次事件运行的代码中注册依赖，缺失或循环引用会报错。",
-      "依名稱取得已註冊的函式庫，在同一事件中重複呼叫會沿用初次初始化的結果。請在每次事件都會執行的程式碼中註冊相依項目，缺少項目或循環參照會回報錯誤。",
-      "Get a registered library by name and reuse its initialized value throughout this event. Register dependencies in code that runs on every event, since missing or circular dependencies raise errors."
+      "按名称取得已注册的库，同一事件中重复调用会复用首次初始化的结果。请在每次事件运行的代码中注册依赖，缺失或循环引用会报错。在 LuminaLibraries 声明返回类型即可按库名推断。",
+      "依名稱取得已註冊的函式庫，在同一事件中重複呼叫會沿用初次初始化的結果。請在每次事件都會執行的程式碼中註冊相依項目，缺少項目或循環參照會回報錯誤。在 LuminaLibraries 宣告回傳型別，即可依函式庫名稱推斷。",
+      "Get a registered library by name and reuse its initialized value throughout this event. Register dependencies in code that runs on every event, since missing or circular dependencies raise errors. Declare return types in LuminaLibraries for inference by name."
     ],
     "example": "lumina.define(\"labels\", page => ({ title: page.extension.name }))\nlumina.use(\"labels\").title",
     "params": [
@@ -973,7 +1058,8 @@
     ],
     "related": [
       "lumina.define",
-      "lumina.libraries"
+      "lumina.libraries",
+      "lumina.mount"
     ],
     "result": [
       "返回工厂产生的值。事件结束后缓存失效，跨事件数据请保存在 ctx.state。",
@@ -1060,9 +1146,9 @@
     "permission": null,
     "gesture": false,
     "description": [
-      "把参数依次传给已注册的命令并返回执行结果，异步命令可用 await 等待。名称未注册时会报 unknown_command。",
-      "將參數依序傳給已註冊的命令並傳回執行結果，非同步命令可用 await 等待。名稱未註冊時會回報 unknown_command。",
-      "Pass arguments to a registered command and return its result. Use await for asynchronous commands, and expect unknown_command if the name is missing."
+      "把参数依次传给已注册的命令并返回执行结果，异步命令可用 await 等待。名称未注册时会报 unknown_command。在 LuminaCommands 声明签名即可按命令名推断。",
+      "將參數依序傳給已註冊的命令並傳回執行結果，非同步命令可用 await 等待。名稱未註冊時會回報 unknown_command。在 LuminaCommands 宣告簽章，即可依命令名稱推斷。",
+      "Pass arguments to a registered command and return its result. Use await for asynchronous commands, and expect unknown_command if the name is missing. Declare signatures in LuminaCommands for inference by command name."
     ],
     "example": "lumina.register(\"double\", value => value * 2)\nlumina.call(\"double\", 7)",
     "params": [
@@ -1131,9 +1217,9 @@
     "permission": null,
     "gesture": false,
     "description": [
-      "注册接收事件数据和 ctx 的监听函数，并返回可取消监听的函数。每个事件名最多绑定 32 个监听函数，若要接收自动触发的事件，请在 main 外的顶层代码中注册。",
-      "註冊接收事件資料和 ctx 的監聽函式，並傳回可取消監聽的函式。每個事件名稱最多綁定 32 個監聽函式，若要接收自動觸發的事件，請在 main 外的頂層程式碼註冊。",
-      "Register a listener that receives the event payload and ctx, and get a function that removes it. Each event name allows up to 32 listeners, and listeners for automatic events belong at the top level before main runs."
+      "注册事件监听器，返回取消监听的函数。同名最多 32 个。用顶层代码或 lumina.mount 注册。入口事件依次调用 entry、entry:<id>，然后执行 main。",
+      "註冊事件監聽器，傳回取消監聽的函式。同名最多 32 個。使用頂層程式碼或 lumina.mount 註冊。入口事件依序呼叫 entry、entry:<id>，再執行 main。",
+      "Register a listener and return an unsubscribe function. Up to 32 per event name. Use top-level code or lumina.mount. Tool dispatch calls entry, then entry:<id>, then main."
     ],
     "example": "const off = lumina.on(\"selected\", (value, page) => { page.state.choice = value })\nawait lumina.emit(\"selected\", \"harbour\")\noff()",
     "params": [
@@ -1142,9 +1228,9 @@
         "type": "string",
         "optional": false,
         "description": [
-          "可监听 open、action、action:按钮ID、context、refresh、tick 或自定义事件。用英文字母开头，后续可用英文字母、数字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
-          "可監聽 open、action、action:按鈕ID、context、refresh、tick 或自訂事件。以英文字母開頭，後續可用英文字母、數字及 _ . : -，共 1–64 位。禁用 constructor 和 prototype。",
-          "Use open, action, action:buttonId, context, refresh, tick or a custom event. Use 1–64 ASCII letters, digits or _ . : -, starting with a letter. Avoid the reserved names constructor and prototype."
+          "事件名可为 open、entry、action、gesture、collection、scroll、change、context、refresh、tick 或自定义名称。可用 entry:id、action:id、gesture:id、collection:id、scroll:id 或 change:topic 精确监听。",
+          "事件名可為 open、entry、action、gesture、collection、scroll、change、context、refresh、tick 或自訂名稱。可用 entry:id、action:id、gesture:id、collection:id、scroll:id 或 change:topic 精確監聽。",
+          "Use open, entry, action, gesture, collection, scroll, change, context, refresh, tick or a custom name. Target a specific entry:id, action:id, gesture:id, collection:id, scroll:id or change:topic."
         ]
       },
       {
@@ -1163,8 +1249,10 @@
       "invalid_registration"
     ],
     "related": [
+      "ctx.observe",
       "lumina.emit",
-      "ui.button"
+      "ui.button",
+      "lumina.mount"
     ],
     "result": [
       "返回取消监听的函数，成功移除时返回 true。每次事件最多注册 128 种事件名，下一次事件需重新注册。",
@@ -1215,6 +1303,395 @@
       "全部监听完成或无人监听时 Promise 正常结束。若有监听函数报错，后续监听停止，Promise 拒绝。",
       "所有監聽完成或無人監聽時 Promise 正常完成。若有監聽函式出錯，後續監聽停止，Promise 會被拒絕。",
       "Resolves after all listeners finish or immediately if there are none. A failing listener stops dispatch and rejects the Promise."
+    ]
+  },
+  {
+    "name": "ctx.navigation.items",
+    "signature": "ctx.navigation.items()",
+    "returns": "LuminaNavigationItem[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "读取有序的公开导航快照。基础入口为 home、browse、settings、extensions。另有 extensions.read 时可见已安装的工具和社区标签。",
+      "讀取依序排列的公開導覽快照。基本入口為 home、browse、settings、extensions。另有 extensions.read 時可看到已安裝的工具與社群分頁。",
+      "Read an ordered snapshot of public tabs. Core IDs are home, browse, settings and extensions. With extensions.read, installed tools and community tabs are also visible."
+    ],
+    "example": "ctx.navigation.items().map(tab => ({ id: tab.id, label: tab.label, active: tab.active }))",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.navigation.open",
+      "ctx.extensions.official",
+      "scene.windowControl",
+      "ctx.navigation.entries"
+    ],
+    "result": [
+      "各项含 id、label、kind、active、folded。遵循 contributes.tab，独立于原生布局的隐藏与排序，不包含 page 或 entry 临时工具。",
+      "各項含 id、label、kind、active、folded。遵循 contributes.tab，獨立於原生版面的隱藏與排序，不含 page 或 entry 暫時工具。",
+      "Returns id, label, kind, active and folded. Honors contributes.tab independently of native layout visibility and order. Temporary page and entry tools are excluded."
+    ],
+    "permissionsByTarget": {
+      "official": [
+        "extensions.read"
+      ],
+      "community": [
+        "extensions.read"
+      ]
+    }
+  },
+  {
+    "name": "ctx.navigation.open",
+    "signature": "ctx.navigation.open(id)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "在点击时按可见标签的稳定键打开。这里 create 表示蓝图标签，ctx.navigate(\"create\") 才是新建实例。",
+      "點選時依可見分頁的穩定鍵開啟。此處 create 代表藍圖分頁，ctx.navigate(\"create\") 才是新增實例。",
+      "Open a visible tab by its stable key on click. Here create is the Blueprints tab. ctx.navigate(\"create\") creates an instance."
+    ],
+    "example": "if (ctx.event.type === \"action\") ctx.navigation.open(\"settings\")",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "使用当前 ctx.navigation.items() 返回的 id。不可传网址、标签文字或序号。",
+          "使用目前 ctx.navigation.items() 傳回的 id。不可傳入網址、分頁文字或序號。",
+          "An id returned by the current ctx.navigation.items(). URLs, labels and array indices are invalid."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "gesture_required",
+      "effect_limit"
+    ],
+    "related": [
+      "ctx.navigation.items",
+      "ctx.navigate",
+      "ctx.native.open"
+    ],
+    "result": [
+      "请求一次标签切换。宿主会复核入口。一次操作只能请求一个动作。",
+      "要求切換一次分頁。宿主會再確認入口。每次操作只能要求一個動作。",
+      "Request one tab switch. The host checks availability again. Only one effect is allowed per action."
+    ],
+    "permissionsByTarget": {
+      "official": [
+        "extensions.read"
+      ],
+      "community": [
+        "extensions.read"
+      ]
+    }
+  },
+  {
+    "name": "ctx.observe",
+    "signature": "ctx.observe(...topics)",
+    "returns": "void",
+    "permission": null,
+    "permissionsByTarget": {
+      "tasks": [
+        "tasks.read"
+      ],
+      "settings": [
+        "settings.read"
+      ],
+      "instances": [
+        "instances.read"
+      ],
+      "mods": [
+        "content.read"
+      ],
+      "extensions": [
+        "extensions.read"
+      ],
+      "accounts": [
+        "accounts.show"
+      ]
+    },
+    "gesture": false,
+    "description": [
+      "为当前可见页订阅宿主变化。每次绘制重新声明，重复项合并，无参数时不操作。",
+      "為目前可見頁面訂閱宿主變更。每次繪製重新宣告，重複項目會合併，無參數時不操作。",
+      "Observe host changes while this page is active and visible. Renew on every render. Duplicate topics merge and an empty call does nothing."
+    ],
+    "example": "ctx.observe(\"theme\", \"navigation\")",
+    "params": [
+      {
+        "name": "topics",
+        "type": "LuminaTopic[]",
+        "optional": false,
+        "description": [
+          "theme、navigation、requests 无额外权限。tasks、settings、instances、extensions 需对应的 .read。mods 需 content.read，accounts 需 accounts.show。packs 需 packs.import 或 packs.export。",
+          "theme、navigation、requests 無須額外權限。tasks、settings、instances、extensions 需要對應的 .read。mods 需要 content.read，accounts 需要 accounts.show。packs 需 packs.import 或 packs.export。",
+          "theme, navigation and requests need no extra grants. tasks, settings, instances and extensions require matching .read permissions. mods requires content.read and accounts needs accounts.show. For packs, grant either packs.import or packs.export."
+        ]
+      }
+    ],
+    "result": [
+      "仅接收合并后的 change 事件和 topics 名称，按需重新读取数据。无历史重放、后台任务或 action 权限。",
+      "僅收到合併的 change 事件與 topics 名稱，按需重新讀取資料。無歷史重播、背景工作或 action 權限。",
+      "Receive a coalesced change event with topic names only. Read the data again as needed. No replay, background work or action privileges."
+    ],
+    "errors": [
+      "invalid_argument",
+      "permission_denied"
+    ],
+    "related": [
+      "lumina.on",
+      "ctx.navigation.items",
+      "ctx.mods.page",
+      "ctx.settings.get"
+    ]
+  },
+  {
+    "name": "lumina.mount",
+    "signature": "lumina.mount(key, ...keys)",
+    "returns": "void",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "在脚本顶层排队初始化监听事件的库。所有文件声明结束后，宿主按首次请求顺序加载它们，再分发本次事件。",
+      "在指令碼頂層排入需要監聽事件的函式庫。所有檔案宣告完成後，宿主按首次要求的順序載入，再分派本次事件。",
+      "Queue listener libraries at script top level. After all files declare their libraries, the runtime loads them in request order before dispatching the current event."
+    ],
+    "example": "lumina.mount(\"garden.tools\")\nlumina.define(\"garden.tools\", () => {\n  lumina.on(\"entry:packs\", (_, ctx) => { ctx.state.tab = \"packs\" })\n  return {}\n})",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已定义或稍后定义的库名，至少一个。",
+          "已定義或稍後定義的函式庫名稱，至少一個。",
+          "A library name, defined now or later. At least one is required."
+        ]
+      },
+      {
+        "name": "keys",
+        "type": "string[]",
+        "optional": true,
+        "description": [
+          "其他库名，累计最多 128 个不同的键。",
+          "其他函式庫名稱，累計最多 128 個不同的鍵。",
+          "Additional names. Up to 128 distinct keys in total."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_registration",
+      "invalid_id",
+      "missing_library",
+      "circular_library"
+    ],
+    "related": [
+      "lumina.define",
+      "lumina.use",
+      "lumina.on",
+      "ctx.navigation.entries"
+    ],
+    "result": [
+      "无返回值。重复的键只初始化一次。工厂、回调或 main 内调用会报 invalid_registration。",
+      "無回傳值。重複的鍵只初始化一次。工廠、回呼或 main 內呼叫會回報 invalid_registration。",
+      "Returns nothing. Duplicate keys initialize once. Calling inside a factory, handler or main raises invalid_registration."
+    ]
+  },
+  {
+    "name": "ctx.navigation.entries",
+    "signature": "ctx.navigation.entries()",
+    "returns": "readonly LuminaNavigationEntry[]",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "列出本包声明的功能入口。获得 extensions.read 后，另含其他已启用扩展的入口。官方工具用 items 读取。",
+      "列出本套件宣告的功能入口。取得 extensions.read 後，另含其他已啟用擴充功能的入口。官方工具使用 items 讀取。",
+      "List the tools declared by this package. With extensions.read, include entries from other enabled extensions. Use items for official tools."
+    ],
+    "example": "ctx.observe(\"navigation\")\nconst tools = ctx.navigation.entries().map(({ extension, id, name, title }) => ({ extension, id, label: name + \" · \" + title }))",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.navigation.openEntry",
+      "ctx.navigation.items",
+      "ctx.observe"
+    ],
+    "result": [
+      "只读数组。名称与标题按当前语言显示。用包 ID 和入口 ID 定位，避免使用位置或标题。",
+      "唯讀陣列。名稱與標題依目前語言顯示。以套件 ID 和入口 ID 定位，避免使用位置或標題。",
+      "Read-only array with localized names and titles. Identify a tool by its extension and entry ID pair, never by position or title."
+    ],
+    "permissionsByTarget": {
+      "otherExtensions": [
+        "extensions.read"
+      ]
+    }
+  },
+  {
+    "name": "ctx.navigation.openEntry",
+    "signature": "ctx.navigation.openEntry(extension, id)",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "在真实 action 中请求打开功能入口。打开其他包需要 extensions.read。目标包收到 entry，不继承操作权限。",
+      "在實際 action 中要求開啟功能入口。開啟其他套件需要 extensions.read。目標套件收到 entry，不繼承操作權限。",
+      "Request a tool from a real action. Other packages require extensions.read. The receiving package gets an entry event without action privileges."
+    ],
+    "example": "const tool = ctx.navigation.entries().find(item => item.extension === ctx.extension.id && item.id === \"packs\")\nif (tool && ctx.event.type === \"action\") ctx.navigation.openEntry(tool.extension, tool.id)",
+    "params": [
+      {
+        "name": "extension",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "entries() 返回的所属包 ID。",
+          "entries() 傳回的所屬套件 ID。",
+          "The extension ID returned by entries()."
+        ]
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "该包公开的入口 ID。",
+          "該套件公開的入口 ID。",
+          "The public entry ID in that package."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "permission_denied",
+      "gesture_required",
+      "effect_limit",
+      "not_found"
+    ],
+    "related": [
+      "ctx.navigation.entries",
+      "ctx.navigation.open",
+      "lumina.on"
+    ],
+    "result": [
+      "占用本次操作的一个动作。宿主复核包与入口是否可用，不能附带参数。",
+      "占用本次操作的一個動作。宿主會再確認套件與入口是否可用，不可附加參數。",
+      "Uses the action’s single effect. The host rechecks the enabled package and entry. No payload can be sent."
+    ],
+    "permissionsByTarget": {
+      "otherExtensions": [
+        "extensions.read"
+      ]
+    }
+  },
+  {
+    "name": "ctx.navigation.canGoBack",
+    "signature": "ctx.navigation.canGoBack()",
+    "returns": "boolean",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "检查宿主是否保留上一级页面。用于决定是否显示返回按钮。",
+      "檢查宿主是否保留上一個頁面，決定是否顯示返回按鈕。",
+      "Check whether a parent launcher screen is available before offering Back."
+    ],
+    "example": "ctx.navigation.canGoBack()",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.navigation.back",
+      "ctx.router.canGoBack",
+      "ctx.catalog.current"
+    ],
+    "result": [
+      "有可返回的宿主页面时为 true。扩展内部路由请使用 ctx.router.canGoBack()。",
+      "有可返回的宿主頁面時為 true。擴充功能內部路由請使用 ctx.router.canGoBack()。",
+      "True when the launcher has a parent screen. Use ctx.router.canGoBack() for your own route stack."
+    ]
+  },
+  {
+    "name": "ctx.navigation.back",
+    "signature": "ctx.navigation.back()",
+    "returns": "void",
+    "permission": null,
+    "gesture": true,
+    "description": [
+      "点击后返回调用当前页面的宿主界面。先检查 canGoBack()。",
+      "點選後返回開啟目前頁面的宿主介面。先檢查 canGoBack()。",
+      "On click, return to the launcher screen that opened this view. Check canGoBack() first."
+    ],
+    "example": "if (ctx.navigation.canGoBack()) ctx.navigation.back()",
+    "params": [],
+    "errors": [
+      "gesture_required",
+      "effect_limit",
+      "invalid_argument"
+    ],
+    "related": [
+      "ctx.navigation.canGoBack",
+      "ctx.router.back",
+      "ctx.catalog.open"
+    ],
+    "result": [
+      "父页面恢复 state 和表单，并收到 context。没有父页面时报 invalid_argument。",
+      "上一頁還原 state 與表單，並收到 context。沒有上一頁時會回報 invalid_argument。",
+      "Restores the parent’s state and form and sends context. Without a parent, raises invalid_argument."
+    ]
+  },
+  {
+    "name": "ctx.requests.last",
+    "signature": "ctx.requests.last()",
+    "returns": "LuminaRequestResult | null",
+    "permission": null,
+    "gesture": false,
+    "description": [
+      "读取本包当前页面最近一次脚本操作的请求结果。",
+      "讀取本套件目前頁面最近一次指令碼操作的要求結果。",
+      "Read the latest script request result in the current page session."
+    ],
+    "example": "ctx.observe(\"requests\")\nconst result = ctx.requests.last()",
+    "params": [],
+    "errors": [],
+    "related": [
+      "ctx.observe",
+      "ctx.tasks.list",
+      "ctx.instances.configure",
+      "ctx.accounts.select"
+    ],
+    "result": [
+      "首次为 null。按 sequence 去重。action 对应按钮 ID。accepted 表示已受理，failed 时查看 code。任务进度另查 tasks.list()。",
+      "首次為 null。依 sequence 去重。action 對應按鈕 ID。accepted 表示已受理，failed 時查看 code。工作進度另查 tasks.list()。",
+      "Initially null. Deduplicate by sequence. action is the button ID. accepted means the request was taken. Inspect code on failed. Track completion through tasks.list()."
+    ]
+  },
+  {
+    "name": "ctx.window.resetSize",
+    "signature": "ctx.window.resetSize()",
+    "returns": "void",
+    "permission": "settings.write",
+    "gesture": true,
+    "description": [
+      "恢复启动器的默认窗口尺寸。",
+      "還原啟動器的預設視窗大小。",
+      "Reset the launcher window to its default size."
+    ],
+    "example": "ctx.window.resetSize();",
+    "params": [],
+    "errors": [
+      "permission_denied",
+      "gesture_required",
+      "effect_limit"
+    ],
+    "related": [
+      "ctx.requests.last",
+      "ctx.settings.setWindowWidth"
+    ],
+    "result": [
+      "下一次渲染从 ctx.window 取实际宽高。游戏窗口设置保持不变。",
+      "下次繪製從 ctx.window 取得實際寬高。遊戲視窗設定維持不變。",
+      "Read ctx.window on the next render for the actual size. Game dimensions stay unchanged."
     ]
   }
 ]

@@ -643,16 +643,16 @@
       "從左上角座標繪製矩形。可設定填色 fill、圓角 radius、外框顏色 stroke 和線寬 border，顏色使用 #RRGGBB 或透明度在末尾的 #RRGGBBAA。",
       "Draw a rectangle from its top-left corner. Set fill, corner radius, stroke color and border width using #RRGGBB or #RRGGBBAA colors with alpha last."
     ],
-    "example": "scene.box(24, 20, 200, 80, { fill: \"#12665D\", radius: 16 })",
+    "example": "scene.box(24, 20, 200, 80, { radius: 18, backdrop: { kind: \"liquid\", blur: 2, refraction: 0.7, range: 12 } })",
     "params": [
       {
         "name": "x",
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -660,9 +660,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -687,12 +687,12 @@
       },
       {
         "name": "style",
-        "type": "LuminaLayerStyle",
+        "type": "LuminaLayerStyle & { backdrop?: LuminaMaterialStyle }",
         "optional": true,
         "description": [
-          "fill 填色默认白，radius 圆角 0–600 px，默认 0。stroke 描边默认透明，border 线宽 0–12 px，默认 0。frames 默认空，最多 64 个关键帧，时间严格递增。矩形不显示文字，color、size、weight、align 无视觉效果。",
-          "fill 填色預設白色，radius 圓角 0–600 px，預設 0。stroke 描邊預設透明，border 線寬 0–12 px，預設 0。frames 預設留空，最多 64 個關鍵影格，時間嚴格遞增。矩形不顯示文字，color、size、weight、align 無視覺效果。",
-          "fill defaults to white. radius rounds corners by 0–600 px (0). stroke defaults to transparent, with border width 0–12 px (0). frames defaults to an empty array. Use up to 64 keyframes with strictly increasing times. A box has no text, so color, size, weight and align have no visible effect."
+          "fill 填色默认白，radius 圆角 0–600 px，默认 0。stroke 描边默认透明，border 线宽 0–12 px，默认 0。frames 默认空，最多 64 个关键帧，时间严格递增。矩形不显示文字，color、size、weight、align 无视觉效果。可设 backdrop，填充默认透明。每页最多 24 层材质。",
+          "fill 填色預設白色，radius 圓角 0–600 px，預設 0。stroke 描邊預設透明，border 線寬 0–12 px，預設 0。frames 預設留空，最多 64 個關鍵影格，時間嚴格遞增。矩形不顯示文字，color、size、weight、align 無視覺效果。可設 backdrop，填色預設透明。每頁最多 24 層材質。",
+          "fill defaults to white. radius rounds corners by 0–600 px (0). stroke defaults to transparent, with border width 0–12 px (0). frames defaults to an empty array. Use up to 64 keyframes with strictly increasing times. A box has no text, so color, size, weight and align have no visible effect. Set backdrop for host glass with transparent fill by default. Limit 24 backdrop layers per scene."
         ]
       }
     ],
@@ -730,9 +730,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "中心水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Center x coordinate, −1920 to 1920 logical pixels, increasing to the right."
+          "中心横坐标，−1920 至 8192 个逻辑像素，向右为正。",
+          "中心水平座標，−1920 至 8192 個邏輯像素，向右為正。",
+          "Center x coordinate, −1920 to 8192 logical pixels, increasing to the right."
         ]
       },
       {
@@ -740,9 +740,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "中心垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Center y coordinate, −1200 to 1200 logical pixels, increasing downward."
+          "中心纵坐标，−1200 至 16384 个逻辑像素，向下为正。",
+          "中心垂直座標，−1200 至 16384 個邏輯像素，向下為正。",
+          "Center y coordinate, −1200 to 16384 logical pixels, increasing downward."
         ]
       },
       {
@@ -809,9 +809,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -819,9 +819,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -909,9 +909,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -919,9 +919,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -946,12 +946,12 @@
       },
       {
         "name": "style",
-        "type": "LuminaLayerStyle & { enabled?: boolean }",
+        "type": "LuminaLayerStyle & { enabled?: boolean; backdrop?: LuminaMaterialStyle }",
         "optional": true,
         "description": [
-          "fill 底色默认 #235D53，stroke 描边默认透明。radius 圆角 0–600 px（10），border 线宽 0–12 px（0）。color 字色默认 #FFFFFF，size 字号 8–128 px（16），weight 字重取整数 100–900（600）。align 可选 left、center 或 right，默认 center。frames 默认空，最多 64 个关键帧，时间严格递增且角度为 0。enabled 默认 true，设为 false 可禁用。",
-          "fill 底色預設 #235D53，stroke 描邊預設透明。radius 圓角 0–600 px（10），border 線寬 0–12 px（0）。color 字色預設 #FFFFFF，size 字級 8–128 px（16），weight 字重取整數 100–900（600）。align 可選 left、center 或 right，預設 center。frames 預設留空，最多 64 個關鍵影格，時間嚴格遞增且角度為 0。enabled 預設 true，設為 false 可停用。",
-          "fill sets the background (#235D53) and stroke the outline (transparent). radius rounds corners by 0–600 px (10). border width is 0–12 px (0). Text uses color (#FFFFFF), size 8–128 px (16), integer weight 100–900 (600) and align left, center or right (default center). frames defaults to an empty array. Use up to 64 keyframes with strictly increasing times and angle 0. Set enabled to false to disable the control (default true)."
+          "fill 底色默认 #235D53，stroke 描边默认透明。radius 圆角 0–600 px（10），border 线宽 0–12 px（0）。color 字色默认 #FFFFFF，size 字号 8–128 px（16），weight 字重取整数 100–900（600）。align 可选 left、center 或 right，默认 center。frames 默认空，最多 64 个关键帧，时间严格递增且角度为 0。enabled 默认 true，设为 false 可禁用。可设 backdrop，填充默认透明。每页最多 24 层材质。",
+          "fill 底色預設 #235D53，stroke 描邊預設透明。radius 圓角 0–600 px（10），border 線寬 0–12 px（0）。color 字色預設 #FFFFFF，size 字級 8–128 px（16），weight 字重取整數 100–900（600）。align 可選 left、center 或 right，預設 center。frames 預設留空，最多 64 個關鍵影格，時間嚴格遞增且角度為 0。enabled 預設 true，設為 false 可停用。可設 backdrop，填色預設透明。每頁最多 24 層材質。",
+          "fill sets the background (#235D53) and stroke the outline (transparent). radius rounds corners by 0–600 px (10). border width is 0–12 px (0). Text uses color (#FFFFFF), size 8–128 px (16), integer weight 100–900 (600) and align left, center or right (default center). frames defaults to an empty array. Use up to 64 keyframes with strictly increasing times and angle 0. Set enabled to false to disable the control (default true). Set backdrop for host glass with transparent fill by default. Limit 24 backdrop layers per scene."
         ]
       }
     ],
@@ -1010,9 +1010,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -1020,9 +1020,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -1121,9 +1121,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -1131,9 +1131,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -1232,9 +1232,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -1242,9 +1242,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -1322,9 +1322,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -1332,9 +1332,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -1386,6 +1386,534 @@
     ]
   },
   {
+    "name": "scene.instanceIcon",
+    "signature": "scene.instanceIcon(instanceId, x, y, width, height, style?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "由启动器绘制指定实例的图标。声明 ui.scene 和 instances.read。仅展示图标。需要原生选择与管理动作时使用 scene.part。",
+      "由啟動器繪製指定實例的圖示。宣告 ui.scene 與 instances.read。僅顯示圖示。需要原生選取和管理動作時使用 scene.part。",
+      "Ask Lumina to draw an instance icon. Declare both ui.scene and instances.read. Display only. Use scene.part for native selection and management."
+    ],
+    "example": "const item = ctx.instances.current();\nif (item) scene.instanceIcon(item.id, 12, 12, 48, 48, { alt: item.name })",
+    "params": [
+      {
+        "name": "instanceId",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "目标实例的 id，1–255 个字符，不能全为空白。请使用 list() 中的值。",
+          "目標實例的 id，1–255 個字元，不能全是空白。請使用 list() 中的值。",
+          "Target instance id from list(), 1–255 characters with at least one non-whitespace character."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "style",
+        "type": "{ alt?: string; frames?: readonly LuminaFrame[] }",
+        "optional": true,
+        "description": [
+          "可选替代文字和关键帧。不支持旋转。",
+          "可選替代文字與關鍵幀。不支援旋轉。",
+          "Optional alternative text and keyframes. Rotation is unsupported."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "scene.part",
+      "scene.account",
+      "ctx.instances.list",
+      "ui.scene"
+    ],
+    "result": [
+      "返回实例图标层，只包含实例 ID，无文件路径或像素。",
+      "傳回實例圖示圖層，只包含實例 ID，沒有檔案路徑或像素。",
+      "Returns an icon layer keyed by instance ID. No file paths or pixels are exposed."
+    ],
+    "additionalPermissions": [
+      "instances.read"
+    ]
+  },
+  {
+    "name": "scene.account",
+    "signature": "scene.account(x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "左键打开账号菜单。右键仅执行已启用的快捷操作。放入 scene.popover 后保留绑定。",
+      "左鍵開啟帳號選單。右鍵只執行已啟用的快捷操作。放入 scene.popover 仍保留繫結。",
+      "Left-click for the account menu. Only assigned shortcuts run on right-click. Bindings follow the control into scene.popover."
+    ],
+    "example": "scene.account(24, 48, 192, 44, { radius: 22, content: \"auto\", color: \"#FFFFFF\", fill: \"#123648B0\" })",
+    "params": [
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaPartOptions",
+        "optional": true,
+        "description": [
+          "指定 content、圆角、颜色、材质和关键帧等。默认响应账号操作。仅展示时设 enabled 为 false。",
+          "指定 content、圓角、色彩、材質與關鍵幀等。預設回應帳號操作。僅顯示時設定 enabled 為 false。",
+          "Set content, radius, colors, backdrop and frames. Account actions are enabled by default. Use enabled false for display only."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "scene.part",
+      "scene.popover",
+      "scene.instanceIcon",
+      "ui.scene"
+    ],
+    "result": [
+      "返回账号层。与 part 合计最多 32 层。不会把账号名称、标识、头像像素或交互事件交给脚本。",
+      "傳回帳號圖層。與 part 合計最多 32 層。不會將帳號名稱、識別碼、頭像像素或操作事件交給指令碼。",
+      "Returns an account layer. Combined limit of 32 accounts and parts. No name, ID, avatar pixels or interaction events reach scripts."
+    ]
+  },
+  {
+    "name": "scene.part",
+    "signature": "scene.part(target, x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "移动、重绘或在二级页显示原生控件，保留原操作和已启用的快捷操作。无需脚本 ID，不会触发 action。",
+      "移動、重繪或在次頁面顯示原生控制項，保留原操作與已啟用的快捷操作。無須指令碼 ID，不會觸發 action。",
+      "Move, restyle or nest a native control with its original actions and enabled shortcuts. No script ID or action callback is used."
+    ],
+    "example": "scene.part(\"statusBar\", 24, 48, 136, 44, { content: \"label\", radius: 16, fill: \"#153349\", color: \"#FFFFFF\" })",
+    "params": [
+      {
+        "name": "target",
+        "type": "LuminaPartTarget",
+        "optional": false,
+        "description": [
+          "account 账号、instance 实例、logo 标志、launch 启动、version 版本、statusBar 底栏、camera 截图文件夹。完整实例栏用 scene.rail。",
+          "account 帳號、instance 實例、logo 標誌、launch 啟動、version 版本、statusBar 底列、camera 螢幕擷取畫面資料夾。完整實例列用 scene.rail。",
+          "account, instance, logo, launch, version, statusBar or camera. The camera opens the screenshots folder. Use scene.rail for the entire rail."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaPartOptions & { instanceId?: string }",
+        "optional": true,
+        "description": [
+          "instance 必传当前列表中的 instanceId，其他目标不能传。content 默认 auto。custom 必填非空 alt，并在同一位置另绘可见内容。禁用时设 enabled 为 false。",
+          "instance 必填目前清單中的 instanceId，其他目標不可傳入。content 預設 auto。custom 必填非空白 alt 並在同一位置另繪可見內容。停用時設定 enabled 為 false。",
+          "Pass instanceId from the current list for instance only. It is required there. content defaults to auto. For custom, supply nonblank alt and draw visible content in the same bounds. Set enabled false to disable."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "scene.account",
+      "scene.rail",
+      "scene.instanceIcon",
+      "ui.scene"
+    ],
+    "result": [
+      "返回原生控件层。不能旋转或设置 triggers。与账号共用 32 层上限，材质计入 24 层上限。",
+      "傳回原生控制項圖層。不可旋轉或設定 triggers。與帳號共用 32 層上限，材質計入 24 層上限。",
+      "Returns a native layer without rotation or triggers. Shares a 32-layer limit with account and a 24-layer backdrop budget."
+    ],
+    "permissionsByTarget": {
+      "instance": [
+        "instances.read",
+        "instances.select"
+      ],
+      "version": [
+        "instances.read"
+      ],
+      "launch": [
+        "game.launch"
+      ],
+      "camera": [
+        "instances.read",
+        "instances.openFolder"
+      ]
+    }
+  },
+  {
+    "name": "scene.rail",
+    "signature": "scene.rail(x, y, height)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "additionalPermissions": [
+      "instances.read",
+      "instances.select"
+    ],
+    "gesture": false,
+    "description": [
+      "把完整实例栏移到场景中。默认点击展开，悬停某行可打开模组、实例设置或文件夹。移植栏没有删除操作。",
+      "將完整實例列移至場景。預設點選展開，停留在某列可開啟模組、實例設定或資料夾。移植的實例列沒有刪除操作。",
+      "Move the whole instance rail into a scene. Click to expand, then hover a row for Mods, instance settings or Folder. The relocated rail has no Delete action."
+    ],
+    "example": "scene.rail(16, 24, 384)",
+    "params": [
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "场景内左上角的横坐标。",
+          "場景內左上角的水平座標。",
+          "X coordinate of the top-left corner on the canvas."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "场景内左上角的纵坐标。",
+          "場景內左上角的垂直座標。",
+          "Y coordinate of the top-left corner on the canvas."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "至少 160。高度随画布缩放，启动器限制在可用区域内。",
+          "至少 160。高度隨畫布縮放，啟動器會限制在可用區域內。",
+          "At least 160. Height scales with the canvas and is clamped to available space."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "scene.part",
+      "ctx.instances.current",
+      "ctx.instances.select",
+      "ui.scene"
+    ],
+    "result": [
+      "每个场景限一栏，叠在场景上方。收起和展开的宽度固定为 52 与 264 逻辑像素。继承 instanceRail，不接受样式、动画或脚本 ID。",
+      "每個場景限一列，疊在場景上方。收合與展開的寬度固定為 52 和 264 邏輯像素。沿用 instanceRail，不接受樣式、動畫或指令碼 ID。",
+      "One rail per scene, drawn above its layers. Width stays at 52 logical pixels collapsed or 264 expanded. Inherits instanceRail. No style, animation or script ID options."
+    ]
+  },
+  {
+    "name": "scene.popover",
+    "signature": "scene.popover(id, x, y, width, height, options)",
+    "returns": "LuminaLayer[]",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "给可见内容加悬停面板、侧边菜单或行内展开。启动器负责定位和开合，触发区不发送 action。",
+      "為可見內容加上停留面板、側邊選單或列內展開。啟動器負責定位與開合，觸發區不傳送 action。",
+      "Add a hover panel, side menu or inline disclosure over visible content. Lumina positions and toggles it. The anchor emits no action."
+    ],
+    "example": "scene.popover(\"quick\", 28, 36, 144, 44, { alt: \"Tasks\", placement: \"right\", width: 192, height: 64, layers: [scene.button(\"jobs\", \"Tasks\", 12, 10, 168, 44)] })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一 ID，与控件和手势区共用命名空间，1–64 位。",
+          "頁內唯一 ID，與控制項和手勢區共用命名空間，1–64 碼。",
+          "Unique 1–64 character ID shared with controls and gesture zones."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "触发区左上角横坐标。",
+          "觸發區左上角水平座標。",
+          "X coordinate of the anchor’s top-left corner."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "触发区左上角纵坐标。",
+          "觸發區左上角垂直座標。",
+          "Y coordinate of the anchor’s top-left corner."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "触发区宽度。面板宽度另用 options.width。",
+          "觸發區寬度。面板寬度另用 options.width。",
+          "Anchor width. Set panel width with options.width."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "触发区高度。面板高度另用 options.height。",
+          "觸發區高度。面板高度另用 options.height。",
+          "Anchor height. Set panel height with options.height."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaPopoverOptions",
+        "optional": false,
+        "description": [
+          "必填 alt、width、height、layers。子层按面板左上角定位，权限逐层校验。",
+          "必填 alt、width、height、layers。子層以面板左上角定位，逐層檢查權限。",
+          "Requires alt, width, height and layers. Place children relative to the panel’s top left. Each keeps its own permission checks."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "permission_denied",
+      "too_large"
+    ],
+    "related": [
+      "scene.button",
+      "scene.part",
+      "scene.group",
+      "ui.scene"
+    ],
+    "result": [
+      "返回触发层和子层，保持相邻。每页最多 12 个面板，每个 1–32 层。一次只开一个。不能嵌套 popover、scroll 或 rail。",
+      "回傳觸發層及子圖層，保持相鄰。每頁最多 12 個面板，每個 1–32 層。一次只開一個。不可包含 popover、scroll 或 rail。",
+      "Keep anchor and children together. Up to 12 panels per page, each with 1–32 layers. Only one can open at a time. No nested popover, scroll or rail."
+    ]
+  },
+  {
+    "name": "scene.zone",
+    "signature": "scene.zone(id, x, y, width, height, options)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "在可见内容上方放置透明手势区域。最多 32 个。只产生 gesture，不授予 action 权限。",
+      "在可見內容上方放置透明手勢區域。最多 32 個。只產生 gesture，不授予 action 權限。",
+      "Place a transparent gesture zone above visible content. Up to 32 per scene. Emits gesture events without action privileges."
+    ],
+    "example": "scene.zone(\"map\", 40, 50, 480, 240, { triggers: [\"drag\", \"wheel\", \"key\"], alt: \"Move map\" })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "页内唯一的动作标识，1–64 位。首位为英文字母，其余可用英文字母、数字或 . _ : -，禁用 constructor 和 prototype。",
+          "頁內唯一的動作識別碼，1–64 碼。首碼為英文字母，其餘可用英文字母、數字或 . _ : -，禁用 constructor 和 prototype。",
+          "Unique action ID on this page, 1–64 characters. Start with an ASCII letter and use only ASCII letters, digits or . _ : - after it. Avoid the reserved names constructor and prototype."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "{ triggers: readonly LuminaGestureTrigger[]; alt: string; enabled?: boolean; frames?: readonly LuminaFrame[] }",
+        "optional": false,
+        "description": [
+          "triggers 非空、去重，click 与 double 互斥。alt 为 1–200 字符的非空单行名称。默认启用。可加关键帧，不可旋转。",
+          "triggers 不可為空或重複，click 與 double 互斥。alt 為 1–200 字元的非空單行名稱。預設啟用。可加關鍵幀，不可旋轉。",
+          "Use distinct triggers, at least one. click and double are exclusive. Supply a nonblank single-line alt up to 200 characters. Enabled by default. Frames may not rotate."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_id",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "lumina.on",
+      "scene.box",
+      "scene.button",
+      "ui.scene"
+    ],
+    "result": [
+      "返回透明图层。通过 ctx.event 或 gesture:区域ID 处理坐标、位移和按键。需要启动器操作时用可见按钮。",
+      "傳回透明圖層。透過 ctx.event 或 gesture:區域ID 處理座標、位移和按鍵。需要啟動器操作時請用可見按鈕。",
+      "Returns a transparent layer. Read position, displacement and keys in ctx.event or gesture:zoneId. Use a visible button for launcher commands."
+    ]
+  },
+  {
     "name": "scene.path",
     "signature": "scene.path(commands, x, y, width, height, style?)",
     "returns": "LuminaLayer",
@@ -1413,9 +1941,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -1423,9 +1951,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -1493,9 +2021,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "起点横坐标，−1920 至 1920 个逻辑像素。",
-          "起點水平座標，−1920 至 1920 個邏輯像素。",
-          "Start x coordinate, −1920 to 1920 logical pixels."
+          "起点横坐标，−1920 至 8192 个逻辑像素。",
+          "起點水平座標，−1920 至 8192 個邏輯像素。",
+          "Start x coordinate, −1920 to 8192 logical pixels."
         ]
       },
       {
@@ -1503,9 +2031,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "起点纵坐标，−1200 至 1200 个逻辑像素。",
-          "起點垂直座標，−1200 至 1200 個邏輯像素。",
-          "Start y coordinate, −1200 to 1200 logical pixels."
+          "起点纵坐标，−1200 至 16384 个逻辑像素。",
+          "起點垂直座標，−1200 至 16384 個邏輯像素。",
+          "Start y coordinate, −1200 to 16384 logical pixels."
         ]
       },
       {
@@ -1513,9 +2041,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "终点横坐标，−1920 至 1920 个逻辑像素，与 x1 相差最多 1920。",
-          "終點水平座標，−1920 至 1920 個邏輯像素，與 x1 相差最多 1920。",
-          "End x coordinate, −1920 to 1920 logical pixels, within 1920 of x1."
+          "终点横坐标，−1920 至 8192 个逻辑像素，与 x1 相差最多 1920。",
+          "終點水平座標，−1920 至 8192 個邏輯像素，與 x1 相差最多 1920。",
+          "End x coordinate, −1920 to 8192 logical pixels, within 1920 of x1."
         ]
       },
       {
@@ -1523,9 +2051,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "终点纵坐标，−1200 至 1200 个逻辑像素，与 y1 相差最多 1200。",
-          "終點垂直座標，−1200 至 1200 個邏輯像素，與 y1 相差最多 1200。",
-          "End y coordinate, −1200 to 1200 logical pixels, within 1200 of y1."
+          "终点纵坐标，−1200 至 16384 个逻辑像素，与 y1 相差最多 1200。",
+          "終點垂直座標，−1200 至 16384 個邏輯像素，與 y1 相差最多 1200。",
+          "End y coordinate, −1200 to 16384 logical pixels, within 1200 of y1."
         ]
       },
       {
@@ -1572,9 +2100,9 @@
         "type": "readonly LuminaPoint[]",
         "optional": false,
         "description": [
-          "按连线顺序传入 2–192 个 [x, y] 点。x 在 ±1920 内，y 在 ±1200 内，外接矩形不超过 1920 × 1200 个逻辑像素。",
-          "依連線順序傳入 2–192 個 [x, y] 點。x 在 ±1920 內，y 在 ±1200 內，外接矩形不超過 1920 × 1200 個邏輯像素。",
-          "Pass 2–192 ordered [x, y] points with x in ±1920 and y in ±1200. Limit their bounding rectangle to 1920 × 1200 logical pixels."
+          "按连线顺序传入 2–192 个 [x, y] 点。x 在 −1920…8192 内，y 在 −1200…16384 内，外接矩形不超过 1920 × 1200 个逻辑像素。",
+          "依連線順序傳入 2–192 個 [x, y] 點。x 在 −1920…8192 內，y 在 −1200…16384 內，外接矩形不超過 1920 × 1200 個邏輯像素。",
+          "Pass 2–192 ordered [x, y] points with x in −1920…8192 and y in −1200…16384. Limit their bounding rectangle to 1920 × 1200 logical pixels."
         ]
       },
       {
@@ -1622,9 +2150,9 @@
         "type": "readonly LuminaPoint[]",
         "optional": false,
         "description": [
-          "按连线顺序传入 3–191 个 [x, y] 点。x 在 ±1920 内，y 在 ±1200 内，外接矩形不超过 1920 × 1200 个逻辑像素。",
-          "依連線順序傳入 3–191 個 [x, y] 點。x 在 ±1920 內，y 在 ±1200 內，外接矩形不超過 1920 × 1200 個邏輯像素。",
-          "Pass 3–191 ordered [x, y] points with x in ±1920 and y in ±1200. Limit their bounding rectangle to 1920 × 1200 logical pixels."
+          "按连线顺序传入 3–191 个 [x, y] 点。x 在 −1920…8192 内，y 在 −1200…16384 内，外接矩形不超过 1920 × 1200 个逻辑像素。",
+          "依連線順序傳入 3–191 個 [x, y] 點。x 在 −1920…8192 內，y 在 −1200…16384 內，外接矩形不超過 1920 × 1200 個邏輯像素。",
+          "Pass 3–191 ordered [x, y] points with x in −1920…8192 and y in −1200…16384. Limit their bounding rectangle to 1920 × 1200 logical pixels."
         ]
       },
       {
@@ -1671,9 +2199,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "中心水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Center x coordinate, −1920 to 1920 logical pixels, increasing to the right."
+          "中心横坐标，−1920 至 8192 个逻辑像素，向右为正。",
+          "中心水平座標，−1920 至 8192 個邏輯像素，向右為正。",
+          "Center x coordinate, −1920 to 8192 logical pixels, increasing to the right."
         ]
       },
       {
@@ -1681,9 +2209,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "中心垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Center y coordinate, −1200 to 1200 logical pixels, increasing downward."
+          "中心纵坐标，−1200 至 16384 个逻辑像素，向下为正。",
+          "中心垂直座標，−1200 至 16384 個邏輯像素，向下為正。",
+          "Center y coordinate, −1200 to 16384 logical pixels, increasing downward."
         ]
       },
       {
@@ -1750,9 +2278,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "中心水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Center x coordinate, −1920 to 1920 logical pixels, increasing to the right."
+          "中心横坐标，−1920 至 8192 个逻辑像素，向右为正。",
+          "中心水平座標，−1920 至 8192 個邏輯像素，向右為正。",
+          "Center x coordinate, −1920 to 8192 logical pixels, increasing to the right."
         ]
       },
       {
@@ -1760,9 +2288,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "中心垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Center y coordinate, −1200 to 1200 logical pixels, increasing downward."
+          "中心纵坐标，−1200 至 16384 个逻辑像素，向下为正。",
+          "中心垂直座標，−1200 至 16384 個邏輯像素，向下為正。",
+          "Center y coordinate, −1200 to 16384 logical pixels, increasing downward."
         ]
       },
       {
@@ -1839,9 +2367,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "中心水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Center x coordinate, −1920 to 1920 logical pixels, increasing to the right."
+          "中心横坐标，−1920 至 8192 个逻辑像素，向右为正。",
+          "中心水平座標，−1920 至 8192 個邏輯像素，向右為正。",
+          "Center x coordinate, −1920 to 8192 logical pixels, increasing to the right."
         ]
       },
       {
@@ -1849,9 +2377,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "中心垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Center y coordinate, −1200 to 1200 logical pixels, increasing downward."
+          "中心纵坐标，−1200 至 16384 个逻辑像素，向下为正。",
+          "中心垂直座標，−1200 至 16384 個邏輯像素，向下為正。",
+          "Center y coordinate, −1200 to 16384 logical pixels, increasing downward."
         ]
       },
       {
@@ -1938,9 +2466,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "中心水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Center x coordinate, −1920 to 1920 logical pixels, increasing to the right."
+          "中心横坐标，−1920 至 8192 个逻辑像素，向右为正。",
+          "中心水平座標，−1920 至 8192 個邏輯像素，向右為正。",
+          "Center x coordinate, −1920 to 8192 logical pixels, increasing to the right."
         ]
       },
       {
@@ -1948,9 +2476,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "中心纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "中心垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Center y coordinate, −1200 to 1200 logical pixels, increasing downward."
+          "中心纵坐标，−1200 至 16384 个逻辑像素，向下为正。",
+          "中心垂直座標，−1200 至 16384 個邏輯像素，向下為正。",
+          "Center y coordinate, −1200 to 16384 logical pixels, increasing downward."
         ]
       },
       {
@@ -2017,9 +2545,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -2027,9 +2555,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -2106,9 +2634,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
-          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
-          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
         ]
       },
       {
@@ -2116,9 +2644,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
-          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
-          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
         ]
       },
       {
@@ -2234,9 +2762,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "整组的水平偏移，−1920 至 1920 个逻辑像素。平移后的 x 也要在此范围内。",
-          "整組的水平位移，−1920 至 1920 個邏輯像素。平移後的 x 也要在此範圍內。",
-          "Group offset along x, −1920 to 1920 logical pixels. Each resulting x must stay in this range."
+          "整组的水平偏移，−1920 至 8192 个逻辑像素。平移后的 x 也要在此范围内。",
+          "整組的水平位移，−1920 至 8192 個邏輯像素。平移後的 x 也要在此範圍內。",
+          "Group offset along x, −1920 to 8192 logical pixels. Each resulting x must stay in this range."
         ]
       },
       {
@@ -2244,9 +2772,9 @@
         "type": "number",
         "optional": false,
         "description": [
-          "整组的垂直偏移，−1200 至 1200 个逻辑像素。平移后的 y 也要在此范围内。",
-          "整組的垂直位移，−1200 至 1200 個邏輯像素。平移後的 y 也要在此範圍內。",
-          "Group offset along y, −1200 to 1200 logical pixels. Each resulting y must stay in this range."
+          "整组的垂直偏移，−1200 至 16384 个逻辑像素。平移后的 y 也要在此范围内。",
+          "整組的垂直位移，−1200 至 16384 個邏輯像素。平移後的 y 也要在此範圍內。",
+          "Group offset along y, −1200 to 16384 logical pixels. Each resulting y must stay in this range."
         ]
       },
       {
@@ -2273,9 +2801,9 @@
       "ui.scene"
     ],
     "result": [
-      "返回按原顺序展开的图层副本。只改变 x 和 y，关键帧中的相对位移保持不变。",
-      "回傳依原順序展開的圖層副本。只改變 x 和 y，關鍵影格中的相對位移維持不變。",
-      "Returns flattened layer copies in their original order. Only x and y change, preserving relative motion within keyframes."
+      "返回按原顺序展开的副本。滚动区和弹出面板只平移容器，保留子层局部坐标。最终根图层左上角仍限 x ±1920、y ±1200。",
+      "回傳依原順序展開的複本。捲動區與彈出面板只平移容器，保留子圖層局部座標。最終根圖層左上角仍限 x ±1920、y ±1200。",
+      "Returns flattened copies in order. Regions and popovers move by the anchor only. Child coordinates stay local. Final root origins remain within x ±1920 and y ±1200."
     ]
   },
   {
@@ -2437,9 +2965,9 @@
       "scene.animate"
     ],
     "result": [
-      "返回展开后的图层数组。第一个非空组延迟 start，第二组延迟 start + gap，依此类推。",
-      "回傳展開後的圖層陣列。第一個非空群組延遲 start，第二組延遲 start + gap，依此類推。",
-      "Returns a flat layer array. The first nonempty group is delayed by start, the second by start + gap, and so on."
+      "返回展开后的图层数组。第一个非空组延迟 start，第二组延迟 start + gap，依此类推。 容器不加动效，只延迟子层动画。",
+      "回傳展開後的圖層陣列。第一個非空群組延遲 start，第二組延遲 start + gap，依此類推。 容器不加動效，只延遲子圖層動畫。",
+      "Returns a flat layer array. The first nonempty group is delayed by start, the second by start + gap, and so on. For containers, delay the children’s animations only."
     ]
   },
   {
@@ -2963,9 +3491,9 @@
     "permission": "ui.scene",
     "gesture": false,
     "description": [
-      "按从后到前的顺序绘制 1 到 192 个原生图层，整页最多 768 个关键帧。可设 title、width、height、background 和 play，画布等比居中，改变 play 可重播。",
-      "依由後到前的順序繪製 1 到 192 個原生圖層，整頁最多 768 個關鍵影格。可設定 title、width、height、background 和 play，畫布等比置中，變更 play 可重播。",
-      "Paint 1 to 192 native layers back to front with up to 768 keyframes per page. Set title, width, height, background and play on a centered, uniformly scaled canvas, and change play to replay."
+      "用 Slint 按顺序绘制 1–192 个原生图层。画布等比居中，改变 play 可重播。默认 ctx.window 已扣顶栏 38，自定义全窗可用完整高度。",
+      "用 Slint 依序繪製 1–192 個原生圖層。畫布等比置中，變更 play 可重播。預設 ctx.window 已扣除高 38 的頂列，自訂全視窗可用完整高度。",
+      "Render 1–192 native Slint layers on a centered, uniformly scaled canvas. Change play to replay. By default ctx.window excludes a 38-pixel bar. Custom frames use full height."
     ],
     "example": "ui.scene([scene.button(\"play\", \"Play\", 94, 78, 132, 44)], { width: 320, height: 200, play: \"home\" })",
     "params": [
@@ -2974,9 +3502,9 @@
         "type": "LuminaLayers",
         "optional": false,
         "description": [
-          "从底到顶放置 1–192 个图层，可嵌套 32 层，忽略 null、false、undefined。每页最多 64 个输入框、768 个关键帧和 2048 条路径指令，控件 id 须唯一。",
-          "由下往上放置 1–192 個圖層，可巢狀排列 32 層，忽略 null、false、undefined。每頁最多 64 個輸入框、768 個關鍵影格與 2048 筆路徑指令，控制項 id 須唯一。",
-          "Place 1–192 layers back to front, nested up to 32 levels. null, false and undefined are skipped. Use unique control IDs and at most 64 inputs, 768 keyframes and 2048 path commands per page."
+          "从底到顶放置 1–192 个图层，可嵌套 32 层，忽略 null、false、undefined。每页最多 64 个输入框、768 个关键帧和 2048 条路径指令，控件 id 须唯一。账号与原生控件合计最多 32 层。手势区域另限 32 层。 根层起点限 x ±1920、y ±1200。最多 8 个滚动区，容器与子层都计入总限。",
+          "由下往上放置 1–192 個圖層，可巢狀排列 32 層，忽略 null、false、undefined。每頁最多 64 個輸入框、768 個關鍵影格與 2048 筆路徑指令，控制項 id 須唯一。帳號與原生控制項合計最多 32 層。手勢區域另限 32 層。 根圖層起點限 x ±1920、y ±1200。最多 8 個捲動區，容器和子圖層皆計入總限制。",
+          "Place 1–192 layers back to front, nested up to 32 levels. null, false and undefined are skipped. Use unique control IDs and at most 64 inputs, 768 keyframes and 2048 path commands per page. Up to 32 accounts and parts combined, plus up to 32 gesture zones. Root origins stay within x ±1920 and y ±1200. Up to 8 scroll regions. Anchors and children count toward the layer budget."
         ]
       },
       {
@@ -2984,9 +3512,9 @@
         "type": "LuminaSceneOptions",
         "optional": true,
         "description": [
-          "title 为非空白单行标题，最多 120 字，默认使用扩展名称。width 宽 320–1920、height 高 200–1200，均为整数逻辑像素，默认 900 × 540。background 背景用 #RRGGBB，默认 #F6F5F1。play 是重播标识，规则同按钮 id，默认 main。",
-          "title 為非空白單行標題，最多 120 字元，預設為擴充功能名稱。width 寬 320–1920、height 高 200–1200，均為整數邏輯像素，預設 900 × 540。background 背景用 #RRGGBB，預設 #F6F5F1。play 是重播識別碼，規則同按鈕 id，預設 main。",
-          "title is a nonblank single line of up to 120 characters, defaulting to the extension name. Use integer logical pixels for width (320–1920) and height (200–1200), default 900 × 540. background takes #RRGGBB, default #F6F5F1. The play key follows button ID rules and defaults to main."
+          "title 为非空白单行标题，最多 120 字，默认使用扩展名称。width 宽 320–1920、height 高 200–1200，均为整数逻辑像素，默认 900 × 540。background 背景用 #RRGGBB，默认 #F6F5F1。play 是重播标识，规则同按钮 id，默认 main。仅声明 contributes.window 为 custom 时必填 frame。wallpaper 默认 false，开启后沿用当前壁纸与动效，缺图时显示 background。",
+          "title 為非空白單行標題，最多 120 字元，預設為擴充功能名稱。width 寬 320–1920、height 高 200–1200，均為整數邏輯像素，預設 900 × 540。background 背景用 #RRGGBB，預設 #F6F5F1。play 是重播識別碼，規則同按鈕 id，預設 main。僅當宣告 contributes.window 為 custom 時必填 frame。wallpaper 預設 false，開啟後沿用目前桌布與動效，沒有圖片時顯示 background。",
+          "title is a nonblank single line of up to 120 characters, defaulting to the extension name. Use integer logical pixels for width (320–1920) and height (200–1200), default 900 × 540. background takes #RRGGBB, default #F6F5F1. The play key follows button ID rules and defaults to main. Provide frame only when contributes.window is custom. wallpaper defaults to false. Enable it to show the current wallpaper with motion, falling back to background."
         ]
       }
     ],
@@ -3010,6 +3538,746 @@
       "在 main 中直接返回此页面。scene 字段含画布设置和展开后的图层，启用减少动效时每层仅保留末帧姿态。",
       "在 main 中直接回傳此頁面。scene 欄位含畫布設定與展開後的圖層，啟用減少動態效果時各層只保留末格姿態。",
       "Return this page directly from main. Its scene field holds the canvas settings and flattened layers. With reduced motion, only the final pose of each animated layer is kept."
+    ]
+  },
+  {
+    "name": "scene.collection",
+    "signature": "scene.collection(id, items, options)",
+    "returns": "LuminaLayer & { kind: \"collection\"; collection: LuminaCollectionData }",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "绘制可多选和拖拽排序的原生列表或网格。每页限 8 个列表，共 4096 行。可放在 popover，不能旋转或使用 backdrop。",
+      "繪製可多選與拖曳排序的原生清單或網格。每頁限 8 個清單，共 4096 列。可放入 popover，無法旋轉或使用 backdrop。",
+      "Render a selectable, reorderable native list or grid. Up to 8 lists and 4096 entries per scene. Popovers can host it. Rotation and backdrop are unsupported."
+    ],
+    "example": "scene.collection(\"worlds\", [{ id: \"north\", label: \"North\" }, { id: \"lake\", label: \"Lake\" }], { x: 24, y: 36, width: 420, height: 240, selected: [\"lake\"], reorder: true, duration: 160 })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "唯一控件 ID，供 collection:id 监听。",
+          "唯一控制項 ID，供 collection:id 監聽。",
+          "Unique control ID used for collection:id listeners."
+        ]
+      },
+      {
+        "name": "items",
+        "type": "readonly LuminaCollectionItem[]",
+        "optional": false,
+        "description": [
+          "1–2048 行，每行含稳定唯一的 id 和非空 label。",
+          "1–2048 列，每列含穩定且唯一的 id 與非空 label。",
+          "1–2048 entries, each with a unique stable id and non-empty label."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaCollectionOptions",
+        "optional": false,
+        "description": [
+          "必填 x、y、width、height。默认单列、多选。设 reorder 为 true 开启把手。duration 默认 160 毫秒。",
+          "必填 x、y、width、height。預設單欄、多選。設 reorder 為 true 啟用控點。duration 預設 160 毫秒。",
+          "Requires x, y, width and height. Defaults to one column and multiple selection. Enable reorder for grips. Default duration 160 ms."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_id",
+      "duplicate_id",
+      "too_large"
+    ],
+    "related": [
+      "scene.mergeSelection",
+      "scene.mergeOrder",
+      "scene.popover",
+      "lumina.on"
+    ],
+    "result": [
+      "返回一个列表层。每次提交产生一个 collection 事件。重绘时传回最新行序和选择。即使激活也没有 action 权限。",
+      "傳回一個清單圖層。每次提交產生一個 collection 事件。重繪時傳回最新列序與選取狀態。即使啟用也沒有 action 權限。",
+      "Returns one collection layer and emits one collection event per commit. Supply updated order and selection on redraw. Even activation grants no action privilege."
+    ]
+  },
+  {
+    "name": "scene.mergeSelection",
+    "signature": "scene.mergeSelection(masterSelected, visibleIds, selected)",
+    "returns": "string[]",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "合并筛选后的选择。只替换当前可见项，保留隐藏项的已选状态。",
+      "合併篩選後的選取狀態。只取代目前可見項目，保留已選取的隱藏項目。",
+      "Merge a filtered selection into the full selection. Hidden selected IDs are retained."
+    ],
+    "example": "scene.mergeSelection([\"oak\", \"ice\"], [\"ice\", \"snow\"], [\"snow\"])",
+    "params": [
+      {
+        "name": "masterSelected",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "完整列表原有的已选 ID。",
+          "完整清單原有的已選 ID。",
+          "Previously selected IDs from the full list."
+        ]
+      },
+      {
+        "name": "visibleIds",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "当前筛选结果的全部 ID。",
+          "目前篩選結果的全部 ID。",
+          "All IDs shown in the filtered list."
+        ]
+      },
+      {
+        "name": "selected",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "本次事件的 selected，必须来自 visibleIds。",
+          "本次事件的 selected，必須來自 visibleIds。",
+          "Current event.selected. Every ID must occur in visibleIds."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "duplicate_id",
+      "too_large"
+    ],
+    "related": [
+      "scene.collection",
+      "scene.mergeOrder"
+    ],
+    "result": [
+      "返回新的已选 ID 数组。示例得到 oak、snow。",
+      "傳回新的已選 ID 陣列。範例得到 oak、snow。",
+      "Returns a new selected ID array, oak and snow in this example."
+    ]
+  },
+  {
+    "name": "scene.mergeOrder",
+    "signature": "scene.mergeOrder(masterIds, order)",
+    "returns": "string[]",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "把筛选结果的新顺序合并回完整列表。只替换参与排序的槽位。",
+      "將篩選結果的新順序合併回完整清單。只取代參與排序的位置。",
+      "Merge a filtered reorder back into the full list. Replace only the slots covered by order."
+    ],
+    "example": "scene.mergeOrder([\"ice\", \"oak\", \"snow\"], [\"snow\", \"ice\"])",
+    "params": [
+      {
+        "name": "masterIds",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "完整列表的当前 ID 顺序。",
+          "完整清單的目前 ID 順序。",
+          "Current full sequence of IDs."
+        ]
+      },
+      {
+        "name": "order",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": [
+          "reorder 事件的 order，不重复且都存在于 masterIds。",
+          "reorder 事件的 order，不重複且皆存在於 masterIds。",
+          "Order from a reorder event. Every ID must be unique and present in masterIds."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "duplicate_id",
+      "too_large"
+    ],
+    "related": [
+      "scene.collection",
+      "scene.mergeSelection"
+    ],
+    "result": [
+      "返回新数组。示例得到 snow、oak、ice，中间的 oak 保持原位。",
+      "傳回新陣列。範例得到 snow、oak、ice，中間的 oak 保持原位。",
+      "Returns a new sequence. The example yields snow, oak, ice and keeps oak in place."
+    ]
+  },
+  {
+    "name": "scene.windowControl",
+    "signature": "scene.windowControl(role, x, y, width, height, options?)",
+    "returns": "LuminaWindowControl",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "定义自定义全窗的原生操作区。放入 ui.scene 的 frame，按钮始终在顶层。",
+      "定義自訂全視窗的原生操作區。放入 ui.scene 的 frame，按鈕一律位於頂層。",
+      "Define a native control for a custom window. Put it in ui.scene’s frame above all layers."
+    ],
+    "example": "scene.windowControl(\"close\", 844, 12, 40, 40, { radius: 20, hover: \"#BE4753\" })",
+    "params": [
+      {
+        "name": "role",
+        "type": "LuminaWindowRole",
+        "optional": false,
+        "description": [
+          "close 恰好一个，move 至少一个，minimize 最多一个。",
+          "close 恰好一個，move 至少一個，minimize 最多一個。",
+          "One close, at least one move and at most one minimize."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "左边缘的横坐标，−1920 至 1920 个逻辑像素，向右为正。",
+          "左邊緣的水平座標，−1920 至 1920 個邏輯像素，向右為正。",
+          "Left edge, −1920 to 1920 logical pixels. Positive values move right."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "上边缘的纵坐标，−1200 至 1200 个逻辑像素，向下为正。",
+          "上邊緣的垂直座標，−1200 至 1200 個邏輯像素，向下為正。",
+          "Top edge, −1200 to 1200 logical pixels. Positive values move down."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "按钮宽 24–128。拖移区至少 48。",
+          "按鈕寬 24–128。拖移區至少 48。",
+          "Button width 24–128. Move area at least 48."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "按钮高 24–128。拖移区至少 16。",
+          "按鈕高 24–128。拖移區至少 16。",
+          "Button height 24–128. Move area at least 16."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaWindowControlOptions",
+        "optional": true,
+        "description": [
+          "自绘按钮时用 glyph: \"none\" 和透明填充。move 须透明，直接省略样式。",
+          "自繪按鈕時用 glyph: \"none\" 與透明填色。move 須透明，直接省略樣式。",
+          "Use glyph: \"none\" and transparent fill over custom artwork. Omit styles for a transparent move area."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "invalid_view"
+    ],
+    "related": [
+      "ui.scene",
+      "ctx.navigation.items",
+      "ctx.navigation.open"
+    ],
+    "result": [
+      "返回窗口控件。仅自定义窗口接受 frame，共 2–8 个，矩形须在画布内且互不重叠。按钮和拖移均由宿主处理，无脚本事件。",
+      "傳回視窗控制項。僅自訂視窗接受 frame，共 2–8 個，矩形須在畫布內且互不重疊。按鈕與拖移皆由宿主處理，不產生指令碼事件。",
+      "Returns a frame control. Only custom scenes accept frame, with 2–8 disjoint rectangles inside the canvas. The host handles clicks and moves without script events."
+    ]
+  },
+  {
+    "name": "scene.art",
+    "signature": "scene.art(handle, x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "用启动器代绘项目图标、依赖图标或图库图片。在图片下方保留可见占位。",
+      "由啟動器繪製專案圖示、相依圖示或圖庫圖片。在圖片下方保留可見的替代內容。",
+      "Ask the host to draw catalog, dependency or gallery art. Leave a fallback layer underneath."
+    ],
+    "example": "const info = await ctx.catalog.detail(\"mapDemo\", \"modrinth\")\nif (info.icon) scene.art(info.icon, 32, 32, 64, 64, { alt: info.title })",
+    "params": [
+      {
+        "name": "handle",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "直接使用非空 icon 或 art。不要拼接句柄或传链接、路径、包内素材名。",
+          "直接使用非空 icon 或 art。不可拼接代碼或傳入連結、路徑、套件素材名稱。",
+          "Pass a non-null icon or art handle. Never construct one or supply a URL, file path or asset name."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "{ fit?: \"contain\" | \"cover\" | \"fill\"; alt?: string; frames?: readonly LuminaFrame[] }",
+        "optional": true,
+        "description": [
+          "fit 缩放选 contain（默认，完整显示）、cover（铺满裁剪）或 fill（拉伸）。alt 为单行替代文本，最多 200 字，默认空。frames 默认空，最多 64 个关键帧，时间严格递增。",
+          "fit 縮放可選 contain（預設，完整顯示）、cover（填滿並裁切）或 fill（拉伸）。alt 為單行替代文字，最多 200 字元，預設留空。frames 預設留空，最多 64 個關鍵影格，時間嚴格遞增。",
+          "fit accepts contain (default, show all), cover (crop to fill) or fill (stretch). alt is a single line of up to 200 characters, empty by default. frames defaults to an empty array. Use up to 64 keyframes with strictly increasing times."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "ctx.catalog.detail",
+      "ctx.catalog.file",
+      "scene.image"
+    ],
+    "result": [
+      "返回 art 图层。每个场景最多 32 个不同句柄。缺图或尚未加载时可显示占位，脚本拿不到像素。",
+      "傳回 art 圖層。每個場景最多 32 個不同代碼。缺圖或仍在載入時可顯示替代內容，指令碼無法取得像素。",
+      "Returns an art layer. Up to 32 distinct handles per scene. Missing or pending images may show a placeholder. Scripts never receive pixels."
+    ],
+    "additionalPermissions": [
+      "catalog.read"
+    ]
+  },
+  {
+    "name": "scene.document",
+    "signature": "scene.document(id, body, x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "显示可滚动和选择的长文本。适合项目正文、说明和更新日志。",
+      "顯示可以捲動及選取的長文字。適合專案內文、說明及更新記錄。",
+      "Display scrollable, selectable text for long descriptions, instructions or release notes."
+    ],
+    "example": "scene.document(\"body\", \"Harbour Map\\nDock markers\", 32, 108, 640, 280, { size: 16, color: \"#193447\" })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本场景内唯一且稳定的控件 ID。",
+          "本場景內唯一且穩定的控制項 ID。",
+          "Stable control ID unique within this scene."
+        ]
+      },
+      {
+        "name": "body",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "允许空文本。最多 32768 个 UTF-8 字节，可换行和使用制表符。",
+          "允許空白內文。最多 32768 個 UTF-8 位元組，可換行和使用定位字元。",
+          "May be empty. Up to 32768 UTF-8 bytes, including permitted line breaks and tabs."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "Pick<LuminaLayerStyle, \"size\" | \"color\" | \"fill\" | \"radius\" | \"align\">",
+        "optional": true,
+        "description": [
+          "字号 9–48，默认 16。可设文字颜色、填充、圆角和对齐。",
+          "字級 9–48，預設 16。可設文字顏色、填色、圓角及對齊。",
+          "Font size 9–48, default 16. Set text color, fill, radius and alignment."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "invalid_id",
+      "too_large"
+    ],
+    "related": [
+      "ctx.catalog.detail",
+      "ctx.catalog.changelog",
+      "scene.text"
+    ],
+    "result": [
+      "每场景最多 8 个文档。仅显示纯文本，链接和标记不执行。不能变换、设置动画或接收脚本事件。",
+      "每個場景最多 8 份文件。只顯示純文字，不執行連結及標記。不可變形、設定動畫或接收指令碼事件。",
+      "Up to 8 documents per scene. Markup and links are inert text. No transforms, animations or script events."
+    ]
+  },
+  {
+    "name": "scene.minecraftIcon",
+    "signature": "scene.minecraftIcon(key, x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "在场景内绘制一个启动器内置的 Minecraft 图标。",
+      "在場景內繪製啟動器內建的 Minecraft 圖示。",
+      "Draw a built-in Minecraft icon in a native scene."
+    ],
+    "example": "scene.minecraftIcon(\"mc:grass\", 24, 24, 48, 48, { alt: \"Grass\" })",
+    "params": [
+      {
+        "name": "key",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "已知的 mc: 图标键，不可传入文件名或地址。",
+          "已知的 mc: 圖示鍵，不可傳入檔名或網址。",
+          "A known mc: icon key. Filenames and URLs are not accepted."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "{ alt?: string }",
+        "optional": true,
+        "description": [
+          "alt 为辅助说明，最多 200 个字符。",
+          "alt 是輔助說明，最多 200 個字元。",
+          "An accessible alt label of up to 200 characters."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "too_large"
+    ],
+    "related": [
+      "ctx.instances.icons",
+      "scene.instanceIcon",
+      "ctx.instances.configure"
+    ],
+    "result": [
+      "静态图标层，无交互事件。已知键不需要实例权限。动态列出图标时用 ctx.instances.icons()。",
+      "靜態圖示圖層，不發送互動事件。已知鍵無須實例權限。動態列出圖示時用 ctx.instances.icons()。",
+      "A static icon with no input events. Rendering a known key requires no instance grant. Use ctx.instances.icons() for a dynamic picker."
+    ]
+  },
+  {
+    "name": "scene.accountSlot",
+    "signature": "scene.accountSlot(id, display, x, y, width, height, options?)",
+    "returns": "LuminaLayer",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "由宿主直接绘制某个账号的名字、头像或两者。",
+      "由主程式直接繪製某個帳號的名稱、頭像或兩者。",
+      "Let the host render a slot's display name, avatar or both."
+    ],
+    "example": "const slot = ctx.accounts.current()\nif (slot) scene.accountSlot(slot.id, \"full\", 24, 24, 220, 48, { color: \"#243F42\" })",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "本次 list() 或 current() 返回的临时 ID。不要持久化，也不要用账号名代替。",
+          "此次 list() 或 current() 傳回的暫時 ID。不要儲存到磁碟，也不要以帳號名稱代替。",
+          "An opaque ID from this session’s list() or current(). Do not persist it or substitute a name."
+        ]
+      },
+      {
+        "name": "display",
+        "type": "\"name\" | \"avatar\" | \"full\"",
+        "optional": false,
+        "description": [
+          "只显示名字、只显示头像，或同时显示。",
+          "只顯示名稱、只顯示頭像，或同時顯示。",
+          "Show the name, avatar or both."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层左边缘 −1920 至 1920。滚动子层从内容左侧算，须完整放入宽度不超过 8192 的内容区。",
+          "根圖層左邊緣 −1920 至 1920。捲動子層從內容左側計算，須完整放入寬度不超過 8192 的內容區。",
+          "Root left edge −1920 to 1920. Scroll children use local x and must fit within content up to 8192 wide."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "根层上边缘 −1200 至 1200。滚动子层从内容顶部算，须完整放入高度不超过 16384 的内容区。",
+          "根圖層上邊緣 −1200 至 1200。捲動子層從內容頂部計算，須完整放入高度不超過 16384 的內容區。",
+          "Root top edge −1200 to 1200. Scroll children use local y and must fit within content up to 16384 high."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层宽度，1–1920 个逻辑像素。",
+          "圖層寬度，1–1920 個邏輯像素。",
+          "Layer width, 1–1920 logical pixels."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "图层高度，1–1200 个逻辑像素。",
+          "圖層高度，1–1200 個邏輯像素。",
+          "Layer height, 1–1200 logical pixels."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "{ color?: string; size?: number; align?: \"left\" | \"center\" | \"right\"; weight?: number; alt?: string }",
+        "optional": true,
+        "description": [
+          "字号 8–128，默认 16。字重 100–900，默认 400。默认左对齐。alt 最多 200 个字符。",
+          "字級 8–128，預設 16。字重 100–900，預設 400。預設靠左對齊。alt 最多 200 個字元。",
+          "Size 8–128, default 16. Weight 100–900, default 400. Left-aligned by default. alt allows 200 characters."
+        ]
+      }
+    ],
+    "errors": [
+      "permission_denied",
+      "invalid_argument",
+      "not_found",
+      "too_large"
+    ],
+    "related": [
+      "ctx.accounts.list",
+      "ctx.accounts.select",
+      "ctx.accounts.wardrobe",
+      "scene.account"
+    ],
+    "result": [
+      "纯显示层，无交互事件或原始账号资料。切换账号用独立按钮。保留当前账号的原生菜单用 scene.account。",
+      "純顯示圖層，沒有互動事件或原始帳號資料。切換帳號使用獨立按鈕。保留目前帳號的原生選單請用 scene.account。",
+      "A display layer without input events or raw account data. Use a separate switch button. For the current account's built-in menu use scene.account."
+    ],
+    "additionalPermissions": [
+      "accounts.show"
+    ]
+  },
+  {
+    "name": "scene.scroll",
+    "signature": "scene.scroll(id, x, y, width, height, options)",
+    "returns": "LuminaLayer[]",
+    "permission": "ui.scene",
+    "gesture": false,
+    "description": [
+      "用原生滚动区裁剪图片、文字、按钮、输入框和列表。默认在宿主内滚动，不触发脚本。",
+      "使用原生捲動區裁切圖片、文字、按鈕、輸入框和清單。預設由主程式處理捲動，不觸發指令碼。",
+      "Clip and scroll mixed native layers such as images, labels, buttons, inputs and lists. Scrolling stays in the host by default."
+    ],
+    "example": "scene.scroll(\"prefs\", 16, 16, 280, 148, {\n  contentHeight: 336, alt: \"Settings\",\n  layers: [scene.text(\"Minecraft\", 8, 8, 240, 28),\n    scene.button(\"apply\", \"Apply\", 8, 280, 240, 40)]\n})",
+    "params": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": false,
+        "description": [
+          "稳定且唯一的区域 ID，不与其他控件共用。",
+          "穩定且唯一的區域 ID，不與其他控制項共用。",
+          "Stable region ID unique among controls."
+        ]
+      },
+      {
+        "name": "x",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "可见区左边缘的场景横坐标。",
+          "可見區左邊緣的場景橫座標。",
+          "Left edge of the viewport in scene units."
+        ]
+      },
+      {
+        "name": "y",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "可见区上边缘的场景纵坐标。",
+          "可見區上邊緣的場景縱座標。",
+          "Top edge of the viewport in scene units."
+        ]
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "可见宽度，至少 24，不超过场景宽度。",
+          "可見寬度，至少 24，不超過場景寬度。",
+          "Visible width, from 24 to the scene width."
+        ]
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "optional": false,
+        "description": [
+          "可见高度，至少 20，不超过场景高度。",
+          "可見高度，至少 20，不超過場景高度。",
+          "Visible height, from 20 to the scene height."
+        ]
+      },
+      {
+        "name": "options",
+        "type": "LuminaScrollOptions",
+        "optional": false,
+        "description": [
+          "必填 layers、contentHeight。宽默认同可见区，内容最大 8192 × 16384。子层完整放在内容区内，坐标非负。",
+          "必填 layers、contentHeight。寬度預設等於可見區，內容最大 8192 × 16384。子圖層完整放在內容區內，座標非負。",
+          "Provide layers and contentHeight. Width defaults to viewport width. Content can reach 8192 × 16384. Use nonnegative local coordinates and keep children inside it."
+        ]
+      }
+    ],
+    "errors": [
+      "invalid_argument",
+      "permission_denied",
+      "too_large"
+    ],
+    "related": [
+      "ui.scene",
+      "scene.group",
+      "scene.collection",
+      "lumina.on"
+    ],
+    "result": [
+      "返回容器与子层，整体放进 ui.scene。最多 8 区，每区 1–128 个子层。不可嵌套 scroll、popover 或 rail。notify 为 true 时可在停止滚动后收到 scroll 事件，不能执行受限动作。",
+      "回傳容器與子圖層，整體放進 ui.scene。最多 8 區，每區 1–128 個子圖層。不可包含 scroll、popover 或 rail。notify 為 true 時可在停止捲動後收到 scroll 事件，不可執行受限操作。",
+      "Keep the returned anchor and children together in ui.scene. Up to 8 regions, each with 1–128 children. No nested scroll, popover or rail. notify can emit a settled scroll event without action privileges."
     ]
   }
 ]

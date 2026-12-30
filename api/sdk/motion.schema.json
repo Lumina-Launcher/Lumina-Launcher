@@ -1,0 +1,177 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Lumina · appearance.motion",
+  "description": "Animation graph in wallpaper coordinates. The SDK and launcher also check dependency order, IDs, resource references and total cost.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["layers"],
+  "properties": {
+    "nodes": { "type": "array", "minItems": 1, "maxItems": 128, "items": {"$ref": "#/definitions/node"} },
+    "layers": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": { "oneOf": [{"$ref": "#/definitions/mesh"}, {"$ref": "#/definitions/sprites"}] }
+    }
+  },
+  "definitions": {
+    "id": { "type": "string", "pattern": "^(?!(?:constructor|prototype)$)[A-Za-z][A-Za-z0-9_]{0,31}$" },
+    "asset": {
+      "type": "string",
+      "pattern": "^(?!(?:con|prn|aux|nul|com[1-9]|lpt[1-9]|constructor|prototype)$)[a-z][a-z0-9_-]{0,47}$"
+    },
+    "scalar": { "type": "number", "minimum": -65536, "maximum": 65536 },
+    "input": {
+      "oneOf": [
+        { "$ref": "#/definitions/id" },
+        { "$ref": "#/definitions/scalar" },
+        { "enum": ["$t", "$time", "$u", "$v", "$index", "$count", "$seed", "$pointerX", "$pointerY", "$hover"] }
+      ]
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "op", "args"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "op": { "enum": ["sin", "cos", "abs", "floor", "fract", "sqrt"] },
+            "args": { "type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/definitions/input"} }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "op", "args"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "op": { "enum": ["add", "sub", "mul", "div", "min", "max", "pow", "atan2", "noise"] },
+            "args": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/definitions/input"} }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "op", "args"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "op": { "enum": ["mix", "clamp", "smoothstep"] },
+            "args": { "type": "array", "minItems": 3, "maxItems": 3, "items": {"$ref": "#/definitions/input"} }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "op", "args", "keys"],
+          "properties": {
+            "id": { "$ref": "#/definitions/id" },
+            "op": { "const": "curve" },
+            "args": { "type": "array", "minItems": 1, "maxItems": 1, "items": {"$ref": "#/definitions/input"} },
+            "keys": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 32,
+              "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/definitions/scalar"} }
+            },
+            "ease": { "enum": ["linear", "smooth", "hold"] }
+          }
+        }
+      ]
+    },
+    "rect": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": [
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0, "maximum": 1 },
+        { "type": "number", "minimum": 0.001, "maximum": 1 },
+        { "type": "number", "minimum": 0.001, "maximum": 1 }
+      ]
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "enum": [
+          "home",
+          "overview",
+          "instanceSettings",
+          "mods",
+          "modSearch",
+          "export",
+          "browse",
+          "settings",
+          "accounts",
+          "extensions",
+          "blueprints",
+          "wardrobe",
+          "terrain",
+          "contentDetail",
+          "createInstance",
+          "changeLoader",
+          "taskCenter",
+          "importModpack",
+          "localMod",
+          "modVersions"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "mesh": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "source", "rect", "durationMs", "channels"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "kind": { "const": "mesh" },
+        "source": { "oneOf": [{"$ref": "#/definitions/asset"}, {"const": "@wallpaper"}] },
+        "rect": { "$ref": "#/definitions/rect" },
+        "durationMs": { "type": "integer", "minimum": 200, "maximum": 600000 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "play": { "enum": ["loop", "once", "pingPong"] },
+        "delayMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "pages": { "$ref": "#/definitions/pages" },
+        "mask": { "$ref": "#/definitions/asset" },
+        "feather": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["dx", "dy", "opacity", "red", "green", "blue"] },
+          "additionalProperties": { "$ref": "#/definitions/input" }
+        },
+        "grid": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 64} },
+        "edge": { "enum": ["clamp", "wrap"] }
+      }
+    },
+    "sprites": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "source", "rect", "durationMs", "channels", "size"],
+      "properties": {
+        "id": { "$ref": "#/definitions/id" },
+        "kind": { "const": "sprites" },
+        "source": { "$ref": "#/definitions/asset" },
+        "rect": { "$ref": "#/definitions/rect" },
+        "durationMs": { "type": "integer", "minimum": 200, "maximum": 600000 },
+        "fps": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "play": { "enum": ["loop", "once", "pingPong"] },
+        "delayMs": { "type": "integer", "minimum": 0, "maximum": 600000 },
+        "pages": { "$ref": "#/definitions/pages" },
+        "mask": { "$ref": "#/definitions/asset" },
+        "feather": { "type": "number", "minimum": 0, "maximum": 0.5 },
+        "channels": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["x", "y", "scale", "angle", "tile", "opacity", "red", "green", "blue"] },
+          "additionalProperties": { "$ref": "#/definitions/input" }
+        },
+        "count": { "type": "integer", "minimum": 1, "maximum": 128 },
+        "size": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0.001, "maximum": 1} },
+        "sheet": { "type": "array", "minItems": 2, "maxItems": 2, "items": {"type": "integer", "minimum": 1, "maximum": 32} }
+      }
+    }
+  }
+}

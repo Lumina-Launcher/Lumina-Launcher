@@ -1,0 +1,845 @@
+[
+  {
+    "name": "LuminaBackground",
+    "description": [
+      "原生壁纸的来源、裁切和缩放。",
+      "原生桌布的來源、裁切和縮放。",
+      "Source, crop and zoom for the launcher wallpaper."
+    ],
+    "syntax": "interface LuminaBackground {\n  source: \"package\" | \"user\"\n  fit?: \"cover\" | \"contain\" | \"fill\"\n  alignX?: number\n  alignY?: number\n  zoom?: number\n}",
+    "example": "{\"source\":\"package\",\"fit\":\"cover\",\"alignY\":0.45,\"zoom\":1.1}",
+    "fields": [
+      {
+        "name": "source",
+        "type": "\"package\" | \"user\"",
+        "optional": false,
+        "description": [
+          "package 需要根目录 wallpaper.png。user 只用玩家在启动器选择的图片。",
+          "package 需要根目錄的 wallpaper.png。user 只用玩家在啟動器選擇的圖片。",
+          "package requires wallpaper.png in the root. user relies on an image picked in Lumina."
+        ]
+      },
+      {
+        "name": "fit",
+        "type": "\"cover\" | \"contain\" | \"fill\"",
+        "optional": true,
+        "description": [
+          "默认 cover 铺满裁剪。contain 保留全图。fill 拉伸。",
+          "預設 cover 填滿裁切。contain 保留全圖。fill 拉伸。",
+          "Defaults to cover with cropping. contain fits the whole image. fill stretches it."
+        ]
+      },
+      {
+        "name": "alignX",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "横向对齐 0–1。默认 0.5 居中。",
+          "水平對齊 0–1。預設 0.5 置中。",
+          "Horizontal alignment from 0 to 1. Defaults to 0.5."
+        ]
+      },
+      {
+        "name": "alignY",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "纵向对齐 0–1。默认 0.5 居中。",
+          "垂直對齊 0–1。預設 0.5 置中。",
+          "Vertical alignment from 0 to 1. Defaults to 0.5."
+        ]
+      },
+      {
+        "name": "zoom",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "放大倍率 1–3，默认 1。",
+          "放大倍率 1–3，預設 1。",
+          "Zoom from 1 to 3. Defaults to 1."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMaterialStyle",
+    "description": [
+      "控件材质或场景 backdrop。至少填一项。省略的字段可继承。",
+      "控制項材質或場景 backdrop。至少填一項。省略的欄位可繼承。",
+      "Part material or scene backdrop. Supply at least one field. Unspecified fields may inherit."
+    ],
+    "syntax": "interface LuminaMaterialStyle {\n  kind?: \"liquid\" | \"frosted\" | \"clear\" | \"solid\"\n  tint?: string\n  blur?: number\n  refraction?: number\n  range?: number\n  highlight?: number\n  shadow?: number\n  protection?: number\n  follow?: boolean\n  radius?: number\n}",
+    "example": "{\"kind\":\"liquid\",\"tint\":\"#15395432\",\"blur\":2,\"refraction\":0.8,\"range\":10,\"highlight\":0.35,\"protection\":0.5}",
+    "fields": [
+      {
+        "name": "kind",
+        "type": "\"liquid\" | \"frosted\" | \"clear\" | \"solid\"",
+        "optional": true,
+        "description": [
+          "液态玻璃、毛玻璃、透明或实色。",
+          "液態玻璃、霧面玻璃、透明或純色。",
+          "Liquid glass, frosted glass, clear or solid."
+        ]
+      },
+      {
+        "name": "tint",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "叠色为 #RRGGBB 或 #RRGGBBAA。",
+          "疊色為 #RRGGBB 或 #RRGGBBAA。",
+          "Tint in #RRGGBB or #RRGGBBAA format."
+        ]
+      },
+      {
+        "name": "blur",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "模糊半径 0–32。",
+          "模糊半徑 0–32。",
+          "Blur radius from 0 to 32."
+        ]
+      },
+      {
+        "name": "refraction",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "边缘折射强度 0–2。",
+          "邊緣折射強度 0–2。",
+          "Edge refraction strength from 0 to 2."
+        ]
+      },
+      {
+        "name": "range",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "边缘效果范围 0–64。",
+          "邊緣效果範圍 0–64。",
+          "Edge effect width from 0 to 64."
+        ]
+      },
+      {
+        "name": "highlight",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "高光强度 0–1。",
+          "高光強度 0–1。",
+          "Highlight intensity from 0 to 1."
+        ]
+      },
+      {
+        "name": "shadow",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "阴影强度 0–1。",
+          "陰影強度 0–1。",
+          "Shadow strength from 0 to 1."
+        ]
+      },
+      {
+        "name": "protection",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "文字局部保护强度 0–1。",
+          "文字局部保護強度 0–1。",
+          "Local text protection from 0 to 1."
+        ]
+      },
+      {
+        "name": "follow",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "允许宿主跟随指针调整光线。",
+          "允許宿主跟隨指標調整光線。",
+          "Allow the host to track pointer movement for highlights."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "控件材质圆角 0–64。场景优先用图层圆角。",
+          "控制項材質圓角 0–64。場景優先使用圖層圓角。",
+          "Part radius from 0 to 64. Prefer layer radius in scenes."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaPart",
+    "description": [
+      "原生控件名称。用作 appearance.parts 的键。",
+      "原生控制項名稱。作為 appearance.parts 的鍵。",
+      "A native control name used as a key in appearance.parts."
+    ],
+    "syntax": "type LuminaPart = \"titleBar\" | \"account\" | \"rail\" | \"instance\" | \"hero\" | \"version\" | \"button\" | \"primaryButton\" | \"divider\" | \"statusBar\" | \"panel\" | \"card\" | \"input\"",
+    "example": "\"primaryButton\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPartState",
+    "description": [
+      "状态按声明顺序合并。后面的同名字段优先。",
+      "狀態依宣告順序合併。後面的同名欄位優先。",
+      "States merge in declaration order. Later matching values take precedence."
+    ],
+    "syntax": "type LuminaPartState = \"normal\" | \"selected\" | \"focus\" | \"hover\" | \"pressed\" | \"disabled\"",
+    "example": "\"selected\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPartStates",
+    "description": [
+      "为一个控件指定至少一种状态的材质。",
+      "為一個控制項指定至少一種狀態的材質。",
+      "Material overrides for at least one state of a control."
+    ],
+    "syntax": "type LuminaPartStates = Partial<Record<LuminaPartState, LuminaMaterialStyle>>",
+    "example": "{\"normal\":{\"radius\":12},\"hover\":{\"highlight\":0.65},\"pressed\":{\"range\":6}}",
+    "fields": []
+  },
+  {
+    "name": "LuminaPageRoute",
+    "description": [
+      "可由玩家指定替代布局的页面。contentDetail 需要项目上下文，localMod 和 modVersions 需要已安装模组的文件名。",
+      "玩家可指定替代配置的頁面。contentDetail 需要專案資訊，localMod 及 modVersions 需要已安裝模組的檔名。",
+      "A page the player may reassign. contentDetail requires a project. localMod and modVersions need an installed filename."
+    ],
+    "syntax": "type LuminaPageRoute = \"home\" | \"overview\" | \"instanceSettings\" | \"mods\" | \"modSearch\" | \"export\" | \"browse\" | \"settings\" | \"accounts\" | \"extensions\" | \"blueprints\" | \"wardrobe\" | \"terrain\" | \"contentDetail\" | \"createInstance\" | \"changeLoader\" | \"taskCenter\" | \"importModpack\" | \"localMod\" | \"modVersions\"",
+    "example": "\"modSearch\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaAppearancePage",
+    "description": [
+      "用于调整页面原生外观。比可接管的页面多五个入口。",
+      "用來調整頁面原生外觀。比可接管的頁面多五個入口。",
+      "Native page styling key. Includes five more entries than page replacement."
+    ],
+    "syntax": "type LuminaAppearancePage = LuminaPageRoute | \"detail\" | \"tasks\" | \"community\" | \"create\" | \"import\"",
+    "example": "\"detail\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPaletteToken",
+    "description": [
+      "调色板的颜色名称。用于界面各层的前景、背景和状态。",
+      "調色盤的色彩名稱。用於介面各層的前景、背景和狀態。",
+      "A palette key controlling backgrounds, text, status or emphasis."
+    ],
+    "syntax": "type LuminaPaletteToken = \"bg\" | \"surface\" | \"elevated\" | \"inset\" | \"line\" | \"lineStrong\" | \"fg\" | \"fg2\" | \"fg3\" | \"fgMuted\" | \"accent\" | \"accentFg\" | \"accentHover\" | \"accentSoft\" | \"danger\" | \"warn\" | \"ok\" | \"overlay\" | \"focus\" | \"glow\" | \"shadowColor\"",
+    "example": "\"accentHover\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaPalette",
+    "description": [
+      "按颜色模式覆盖原生配色。使用 #RRGGBB 或 #RRGGBBAA。OLED 继承深色值。",
+      "依色彩模式覆蓋原生配色。使用 #RRGGBB 或 #RRGGBBAA。OLED 繼承深色值。",
+      "Override native colors by mode in #RRGGBB or #RRGGBBAA. OLED inherits dark values."
+    ],
+    "syntax": "type LuminaPalette = Partial<Record<\"light\" | \"dark\" | \"oled\", Partial<Record<LuminaPaletteToken, string>>>>",
+    "example": "{\"light\":{\"fg\":\"#122534\"},\"dark\":{\"surface\":\"#123045\",\"fg\":\"#FFFFFF\"},\"oled\":{\"surface\":\"#000000\"}}",
+    "fields": []
+  },
+  {
+    "name": "LuminaPageAppearance",
+    "description": [
+      "仅在指定页面生效。逐字段继承全局主题，保留原控件。",
+      "僅在指定頁面生效。逐欄位繼承全域佈景主題，保留原控制項。",
+      "Style one native page. Inherit global values field by field and keep native controls."
+    ],
+    "syntax": "interface LuminaPageAppearance {\n  material?: LuminaMaterialStyle\n  parts?: Partial<Record<LuminaPart, LuminaPartStates>>\n  palette?: LuminaPalette\n}",
+    "example": "{\"palette\":{\"dark\":{\"accent\":\"#F3AC7D\"}},\"parts\":{\"hero\":{\"normal\":{\"blur\":3}}}}",
+    "fields": [
+      {
+        "name": "material",
+        "type": "LuminaMaterialStyle",
+        "optional": true,
+        "description": [
+          "设置各控件的基础材质。",
+          "設定各控制項的基礎材質。",
+          "Base material for native controls."
+        ]
+      },
+      {
+        "name": "parts",
+        "type": "Partial<Record<LuminaPart, LuminaPartStates>>",
+        "optional": true,
+        "description": [
+          "按控件和匹配状态覆盖材质。",
+          "依控制項與符合的狀態覆蓋材質。",
+          "Override materials by native part and matching state."
+        ]
+      },
+      {
+        "name": "palette",
+        "type": "LuminaPalette",
+        "optional": true,
+        "description": [
+          "按颜色模式指定原生颜色。",
+          "依色彩模式指定原生色彩。",
+          "Override native colors for each mode."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaMotionInput",
+    "description": [
+      "可填 −65536 到 65536 的有限数值、内置输入名或前面定义的节点 ID。$t 是本轮进度，$time 是本轮秒数。",
+      "可填 −65536 到 65536 的有限數值、內建輸入名稱或先前定義的節點 ID。$t 是本輪進度，$time 是本輪秒數。",
+      "A finite value from −65536 to 65536, a built-in input or an earlier node ID. $t is local progress and $time is local time in seconds."
+    ],
+    "syntax": "type LuminaMotionInput = number | string",
+    "example": "\"$t\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaMotionNode",
+    "description": [
+      "按计算顺序排列。每个节点 ID 唯一，参数个数由 op 决定。只有 curve 使用 keys 和 ease。所有节点都须被层直接或间接引用。",
+      "依計算順序排列。節點 ID 不可重複，參數個數依 op 而定。只有 curve 使用 keys 和 ease。所有節點都須由圖層直接或間接參照。",
+      "Keep nodes in dependency order with unique IDs. The op sets the argument count. Only curve accepts keys and ease. Every node must feed a layer directly or indirectly."
+    ],
+    "syntax": "type LuminaMotionNode = { id: string } & (\n  | { op: \"sin\" | \"cos\" | \"abs\" | \"floor\" | \"fract\" | \"sqrt\", args: readonly [LuminaMotionInput] }\n  | { op: \"add\" | \"sub\" | \"mul\" | \"div\" | \"min\" | \"max\" | \"pow\" | \"atan2\" | \"noise\",\n      args: readonly [LuminaMotionInput, LuminaMotionInput] }\n  | { op: \"mix\" | \"clamp\" | \"smoothstep\", args: readonly [LuminaMotionInput, LuminaMotionInput, LuminaMotionInput] }\n  | { op: \"curve\", args: readonly [LuminaMotionInput], keys: readonly (readonly [number, number])[],\n      ease?: \"linear\" | \"smooth\" | \"hold\" }\n)",
+    "example": "{\"id\":\"phase\",\"op\":\"mul\",\"args\":[\"$t\",6.283185]}",
+    "fields": []
+  },
+  {
+    "name": "LuminaMotionLayer",
+    "description": [
+      "rect 依壁纸宽高指定左、上、宽、高。mesh 用网格偏移采样位置。sprites 使用 PNG。每层至少指定一个通道，时长 200–600000 毫秒，目标 1–60 FPS，默认 24。",
+      "rect 依桌布寬高指定左、上、寬、高。mesh 用網格偏移取樣位置。sprites 使用 PNG。每層至少指定一個通道，時間 200–600000 毫秒，目標 1–60 FPS，預設 24。",
+      "rect sets left, top, width and height as wallpaper fractions. mesh offsets samples on a grid. sprites uses a PNG. Provide at least one channel. Duration 200–600000 ms. Request 1–60 FPS per layer, default 24."
+    ],
+    "syntax": "type LuminaMotionLayer = {\n  id: string\n  rect: readonly [number, number, number, number]\n  durationMs: number\n  fps?: number\n  play?: \"loop\" | \"once\" | \"pingPong\"\n  delayMs?: number\n  pages?: readonly LuminaPageRoute[]\n  mask?: string\n  feather?: number\n} & (\n  | {\n      kind: \"mesh\"\n      source: string\n      grid?: readonly [number, number]\n      edge?: \"clamp\" | \"wrap\"\n      channels: Partial<Record<\"dx\" | \"dy\" | \"opacity\" | \"red\" | \"green\" | \"blue\", LuminaMotionInput>>\n    }\n  | {\n      kind: \"sprites\"\n      source: string\n      count?: number\n      size: readonly [number, number]\n      sheet?: readonly [number, number]\n      channels: Partial<Record<\"x\" | \"y\" | \"scale\" | \"angle\" | \"tile\" | \"opacity\" | \"red\" | \"green\" | \"blue\", LuminaMotionInput>>\n    }\n)",
+    "example": "{\"id\":\"bay\",\"kind\":\"mesh\",\"source\":\"@wallpaper\",\"rect\":[0.2,0.72,0.35,0.1],\"durationMs\":4000,\"channels\":{\"dx\":0.002}}",
+    "fields": []
+  },
+  {
+    "name": "LuminaMotion",
+    "description": [
+      "在 appearance.motion 中声明动态壁纸，必须同时提供 background。宿主按数组顺序合成各层，不执行扩展逐帧脚本。",
+      "在 appearance.motion 宣告動態桌布，須同時提供 background。啟動器依陣列順序合成各層，無須執行逐幀指令碼。",
+      "Declare wallpaper motion in appearance.motion alongside background. Lumina composites layers in order without per-frame extension scripts."
+    ],
+    "syntax": "interface LuminaMotion {\n  nodes?: readonly LuminaMotionNode[]\n  layers: readonly LuminaMotionLayer[]\n}",
+    "example": "{\"nodes\":[{\"id\":\"phase\",\"op\":\"mul\",\"args\":[\"$t\",6.283185]},{\"id\":\"wave\",\"op\":\"sin\",\"args\":[\"phase\"]},{\"id\":\"drift\",\"op\":\"mul\",\"args\":[\"wave\",0.002]}],\"layers\":[{\"id\":\"bay\",\"kind\":\"mesh\",\"source\":\"@wallpaper\",\"rect\":[0.2,0.72,0.35,0.1],\"durationMs\":4000,\"channels\":{\"dx\":\"drift\"}}]}",
+    "fields": [
+      {
+        "name": "nodes",
+        "type": "readonly LuminaMotionNode[]",
+        "optional": true,
+        "description": [
+          "1–128 个计算节点。不需要计算时省略。",
+          "1–128 個計算節點。無須計算時省略。",
+          "1–128 calculation nodes. Omit when none are needed."
+        ]
+      },
+      {
+        "name": "layers",
+        "type": "readonly LuminaMotionLayer[]",
+        "optional": false,
+        "description": [
+          "1–16 层。总矩形面积至多为壁纸的 1.25 倍，重叠处重复计算。",
+          "1–16 層。矩形總面積最多為桌布的 1.25 倍，重疊處重複計算。",
+          "1–16 layers. Total rectangle area up to 1.25 times the wallpaper, counting overlaps."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaInstanceRail",
+    "description": [
+      "控制整个实例栏。默认点击展开，展开后悬停某一行会显示该实例的小操作面板。至少指定一项。",
+      "控制整個實例列。預設點選展開，展開後停留在某一列會顯示該實例的小型操作面板。至少指定一項。",
+      "Configure the whole rail. It opens on click by default. Hover a row in the expanded list for that instance’s actions. Set at least one option."
+    ],
+    "syntax": "interface LuminaInstanceRail {\n  expand?: \"click\" | \"hover\"\n  collapse?: \"outside\" | \"leave\" | \"pick\"\n  wheel?: \"compact\" | \"auto\" | \"off\"\n  overlay?: \"modal\" | \"floating\"\n}",
+    "example": "{\"expand\":\"click\",\"collapse\":\"outside\",\"wheel\":\"auto\",\"overlay\":\"modal\"}",
+    "fields": [
+      {
+        "name": "expand",
+        "type": "\"click\" | \"hover\"",
+        "optional": true,
+        "description": [
+          "默认点击展开。hover 让指针悬停约 220 毫秒后展开。",
+          "預設點選展開。hover 可在游標停留約 220 毫秒後展開。",
+          "Open on click by default or after hovering for about 220 ms."
+        ]
+      },
+      {
+        "name": "collapse",
+        "type": "\"outside\" | \"leave\" | \"pick\"",
+        "optional": true,
+        "description": [
+          "默认点外部收起。leave 移出后收起，pick 选中后收起。",
+          "預設點外部收合。leave 移出後收合，pick 選取後收合。",
+          "Close on outside click by default, after leaving, or after picking an instance."
+        ]
+      },
+      {
+        "name": "wheel",
+        "type": "\"compact\" | \"auto\" | \"off\"",
+        "optional": true,
+        "description": [
+          "默认只在收起时切换实例。auto 扩展到标题和短列表。off 关闭滚轮切换。",
+          "預設只在收合時切換實例。auto 延伸到標題與短清單。off 關閉滾輪切換。",
+          "Switch instances while compact by default. auto includes the header and short lists. off disables wheel switching."
+        ]
+      },
+      {
+        "name": "overlay",
+        "type": "\"modal\" | \"floating\"",
+        "optional": true,
+        "description": [
+          "默认 modal 拦截外部点击。floating 可继续操作主区。",
+          "預設 modal 攔截外部點選。floating 可繼續操作主區。",
+          "modal blocks outside clicks by default. floating keeps the main area interactive."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaBindingAction",
+    "description": [
+      "default 沿用默认行为。self 打开本包页面。entry:<id> 打开本包已声明的入口。后两者都需要脚本。",
+      "default 沿用預設行為。self 開啟本套件頁面。entry:<id> 開啟本套件已宣告的入口。後兩者都需要指令碼。",
+      "default keeps the native behavior. self opens this package’s page. entry:<id> opens one of its declared tools. Both require a script."
+    ],
+    "syntax": "type LuminaBindingAction = Exclude<LuminaPageRoute, \"contentDetail\" | \"localMod\" | \"modVersions\"> | \"self\" | \"default\" | \"tasks\" | \"create\" | \"import\" | \"toggleRail\" | \"manager\" | `entry:${string}`",
+    "example": "\"toggleRail\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaBindings",
+    "description": [
+      "在 contributes.bindings 中声明。context 为右键松开，middle 为中键松开，activate 为双击主键。玩家可逐项选择。",
+      "在 contributes.bindings 宣告。context 為放開右鍵，middle 為放開中鍵，activate 為連按兩下主要按鈕。玩家可逐項選擇。",
+      "Declare under contributes.bindings. context and middle trigger on release, activate on a primary double-click. Players choose individual shortcuts."
+    ],
+    "syntax": "interface LuminaBindings {\n  account?: Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>\n  logo?: Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>\n  instance?: Partial<Record<\"context\" | \"middle\" | \"activate\", LuminaBindingAction>>\n  launch?: Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>\n  version?: Partial<Record<\"context\" | \"middle\" | \"activate\", LuminaBindingAction>>\n  statusBar?: Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>\n}",
+    "example": "{\"account\":{\"context\":\"wardrobe\"},\"instance\":{\"activate\":\"overview\"},\"statusBar\":{\"middle\":\"tasks\"}}",
+    "fields": [
+      {
+        "name": "account",
+        "type": "Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "账号右键和中键。右键默认不跳转。启用 context 为 wardrobe 的操作后才打开所选衣橱。",
+          "帳號右鍵與中鍵。右鍵預設不跳轉。啟用 context 為 wardrobe 的操作後才開啟所選衣櫥。",
+          "Right and middle clicks on the account. Right-click has no default destination. Activate context with wardrobe to open the selected wardrobe."
+        ]
+      },
+      {
+        "name": "logo",
+        "type": "Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "启动器标志，可设置右键或中键。",
+          "啟動器標誌，可設定右鍵或中鍵。",
+          "Right or middle mouse button on the launcher logo."
+        ]
+      },
+      {
+        "name": "instance",
+        "type": "Partial<Record<\"context\" | \"middle\" | \"activate\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "实例项，可设置右键、中键或双击。",
+          "實例項目，可設定右鍵、中鍵或按兩下。",
+          "Right, middle or double-click on an instance item."
+        ]
+      },
+      {
+        "name": "launch",
+        "type": "Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "启动按钮，可设置右键或中键。",
+          "啟動按鈕，可設定右鍵或中鍵。",
+          "Right or middle mouse button on the launch control."
+        ]
+      },
+      {
+        "name": "version",
+        "type": "Partial<Record<\"context\" | \"middle\" | \"activate\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "版本标签，可设置右键、中键或双击。",
+          "版本標籤，可設定右鍵、中鍵或按兩下。",
+          "Right, middle or double-click on the version tag."
+        ]
+      },
+      {
+        "name": "statusBar",
+        "type": "Partial<Record<\"context\" | \"middle\", LuminaBindingAction>>",
+        "optional": true,
+        "description": [
+          "底栏，可设置右键或中键。",
+          "底列，可設定右鍵或中鍵。",
+          "Right or middle mouse button on the status bar."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaContributes",
+    "description": [
+      "至少声明一项。可提供原生布局、主标签、页面、快捷操作、自定义窗口和工具入口。",
+      "至少宣告一項。可提供原生版面、主分頁、頁面、快捷操作、自訂視窗與工具入口。",
+      "Declare at least one of a native layout, tab, pages, shortcuts, custom window or tools."
+    ],
+    "syntax": "interface LuminaContributes {\n  tab?: boolean\n  entries?: ReadonlyArray<{ id: string, title: string | Record<\"zh-CN\" | \"zh-TW\" | \"en\", string> }>\n  window?: \"custom\"\n  pages?: readonly LuminaPageRoute[]\n  bindings?: LuminaBindings\n  layout?: LuminaNativeLayout\n}",
+    "example": "{entries:[{id:\"packs\",title:\"Resource packs\"}],bindings:{version:{middle:\"entry:packs\"}}}",
+    "fields": [
+      {
+        "name": "tab",
+        "type": "boolean",
+        "optional": true,
+        "description": [
+          "仅有脚本时可用。true 添加独立主标签，false 不添加。省略时仅未声明 pages、bindings、layout、entries 的脚本包默认添加。",
+          "只有指令碼套件可用。true 加入獨立主分頁，false 不加入。省略時只有未宣告 pages、bindings、layout、entries 的指令碼套件預設加入。",
+          "Scripted packages only. Explicitly add or omit a dedicated tab. The default adds one only without pages, bindings, layout and entries."
+        ]
+      },
+      {
+        "name": "entries",
+        "type": "ReadonlyArray<{ id: string, title: string | Record<\"zh-CN\" | \"zh-TW\" | \"en\", string> }>",
+        "optional": true,
+        "description": [
+          "有脚本的包可提供 1–8 个入口，标题为单个字符串或三语对象，每种语言 1–36 字符。",
+          "有指令碼的套件可提供 1–8 個入口，標題為單一字串或三語物件，每種語言 1–36 字元。",
+          "A scripted package can offer 1–8 entries. Use one title or all three translations, each 1–36 characters."
+        ]
+      },
+      {
+        "name": "window",
+        "type": "\"custom\"",
+        "optional": true,
+        "description": [
+          "设为 custom 时，每个场景都必须提供 frame。需要 ui.scene 和 main.js。",
+          "設為 custom 時，每個場景都必須提供 frame。需要 ui.scene 和 main.js。",
+          "Set custom to require a frame on every scene. Requires ui.scene and main.js."
+        ]
+      },
+      {
+        "name": "pages",
+        "type": "readonly LuminaPageRoute[]",
+        "optional": true,
+        "description": [
+          "1–20 个不同页面，须有 main.js 和 ui.scene。首页用 home。contentDetail 另需 catalog.read，localMod 和 modVersions 另需 instances.read 与 content.read。",
+          "1–20 個不同頁面，須有 main.js 與 ui.scene。首頁用 home。contentDetail 另需 catalog.read，localMod 及 modVersions 另需 instances.read 與 content.read。",
+          "1–20 distinct pages. Requires main.js and ui.scene. Use home for Home. Add catalog.read for contentDetail and instances.read plus content.read for localMod and modVersions."
+        ]
+      },
+      {
+        "name": "bindings",
+        "type": "LuminaBindings",
+        "optional": true,
+        "description": [
+          "按控件和手势提供快捷操作。无需 appearance 权限。只有 self 需要 main.js。",
+          "依控制項與手勢提供快捷操作。不需要 appearance 權限。只有 self 需要 main.js。",
+          "Shortcuts by control and gesture. No appearance permission required. Only the self target needs main.js."
+        ]
+      },
+      {
+        "name": "layout",
+        "type": "LuminaNativeLayout",
+        "optional": true,
+        "description": [
+          "原生布局与外观、页面和快捷操作独立。只改布局无需额外权限或脚本。",
+          "原生版面與外觀、頁面和快捷操作獨立。只改版面無須額外權限或指令碼。",
+          "Layout edits are independent of styles, pages and shortcuts. Static edits need no script or extra permission."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaAppearance",
+    "description": [
+      "清单里的原生主题。需要 appearance 权限和玩家主动应用。",
+      "資訊清單裡的原生佈景主題。需要 appearance 權限與玩家主動套用。",
+      "Native styling in the manifest. Requires the appearance permission and player opt-in."
+    ],
+    "syntax": "interface LuminaAppearance {\n  accentLight?: string\n  accentDark?: string\n  radius?: number\n  motionScale?: number\n  railSide?: \"left\" | \"right\"\n  homeAlign?: \"left\" | \"center\" | \"right\"\n  background?: LuminaBackground\n  material?: LuminaMaterialStyle\n  parts?: Partial<Record<LuminaPart, LuminaPartStates>>\n  palette?: LuminaPalette\n  pages?: Partial<Record<LuminaAppearancePage, LuminaPageAppearance>>\n  motion?: LuminaMotion\n  instanceRail?: LuminaInstanceRail\n}",
+    "example": "{\"background\":{\"source\":\"user\"},\"material\":{\"kind\":\"liquid\",\"blur\":3},\"parts\":{\"primaryButton\":{\"hover\":{\"highlight\":0.7}}}}",
+    "fields": [
+      {
+        "name": "accentLight",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "浅色模式强调色 #RRGGBB。与 accentDark 配对。",
+          "淺色模式強調色 #RRGGBB。與 accentDark 搭配。",
+          "Light accent in #RRGGBB. Provide accentDark as well."
+        ]
+      },
+      {
+        "name": "accentDark",
+        "type": "string",
+        "optional": true,
+        "description": [
+          "深色模式强调色 #RRGGBB。与 accentLight 配对。",
+          "深色模式強調色 #RRGGBB。與 accentLight 搭配。",
+          "Dark accent in #RRGGBB. Provide accentLight as well."
+        ]
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "基础圆角为 0–20 的整数。",
+          "基礎圓角為 0–20 的整數。",
+          "Base corner radius from 0 to 20, integer."
+        ]
+      },
+      {
+        "name": "motionScale",
+        "type": "number",
+        "optional": true,
+        "description": [
+          "动效时长倍数 0–2。设为 0 关闭动效。",
+          "動畫時長倍數 0–2。設為 0 關閉動畫。",
+          "Motion duration multiplier from 0 to 2. Set 0 to disable motion."
+        ]
+      },
+      {
+        "name": "railSide",
+        "type": "\"left\" | \"right\"",
+        "optional": true,
+        "description": [
+          "实例栏靠左或靠右。",
+          "實例列靠左或靠右。",
+          "Place the instance rail on the left or right."
+        ]
+      },
+      {
+        "name": "homeAlign",
+        "type": "\"left\" | \"center\" | \"right\"",
+        "optional": true,
+        "description": [
+          "首页内容左对齐、居中或右对齐。",
+          "首頁內容靠左、置中或靠右。",
+          "Align home content to the left, center or right."
+        ]
+      },
+      {
+        "name": "background",
+        "type": "LuminaBackground",
+        "optional": true,
+        "description": [
+          "指定壁纸来源、填充方式和裁剪。",
+          "指定桌布來源、填滿方式與裁切。",
+          "Wallpaper source, fitting mode and crop."
+        ]
+      },
+      {
+        "name": "material",
+        "type": "LuminaMaterialStyle",
+        "optional": true,
+        "description": [
+          "设置各控件的基础材质。",
+          "設定各控制項的基礎材質。",
+          "Base material for native controls."
+        ]
+      },
+      {
+        "name": "parts",
+        "type": "Partial<Record<LuminaPart, LuminaPartStates>>",
+        "optional": true,
+        "description": [
+          "按控件和匹配状态覆盖材质。",
+          "依控制項與符合的狀態覆蓋材質。",
+          "Override materials by native part and matching state."
+        ]
+      },
+      {
+        "name": "palette",
+        "type": "LuminaPalette",
+        "optional": true,
+        "description": [
+          "按颜色模式指定原生颜色。",
+          "依色彩模式指定原生色彩。",
+          "Override native colors for each mode."
+        ]
+      },
+      {
+        "name": "pages",
+        "type": "Partial<Record<LuminaAppearancePage, LuminaPageAppearance>>",
+        "optional": true,
+        "description": [
+          "逐页调整原生外观，替换界面用 contributes.pages。",
+          "逐頁調整原生外觀，替換介面用 contributes.pages。",
+          "Style the original controls per page. Use contributes.pages for replacement layouts."
+        ]
+      },
+      {
+        "name": "motion",
+        "type": "LuminaMotion",
+        "optional": true,
+        "description": [
+          "需要 background。覆盖包内壁纸时隐藏针对原图设计的区域动画，还原后恢复。",
+          "需要 background。覆蓋套件桌布時隱藏針對原圖設計的區域動畫，還原後恢復。",
+          "Requires background. A local wallpaper override hides animation designed for the package image until reset."
+        ]
+      },
+      {
+        "name": "instanceRail",
+        "type": "LuminaInstanceRail",
+        "optional": true,
+        "description": [
+          "调整实例栏展开、收起、滚轮与遮罩行为。",
+          "調整實例列展開、收合、滾輪與遮罩行為。",
+          "Customize expansion, collapse, wheel and overlay behavior."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaLayoutTarget",
+    "description": [
+      "允许隐藏的原生控件。仅影响启动器内置布局。",
+      "允許隱藏的原生控制項。只影響啟動器內建版面。",
+      "A hideable native target. Only the built-in layout is affected."
+    ],
+    "syntax": "type LuminaLayoutTarget =\n  \"title.logo\" | \"title.home\" | \"title.browse\" | \"title.settings\" | \"title.blueprints\" |\n  \"title.terrain\" | \"title.extensions\" | \"title.community\" | \"title.account\" | \"title.minimize\" |\n  \"status.info\" | \"status.version\" | \"status.tasks\" | \"rail.create\" | \"rail.toggle\" |\n  \"rail\" | \"home.hero\" | \"home.current\" | \"home.version\" | \"home.identity\" |\n  \"home.icon\" | \"home.name\" | \"home.played\" | \"home.message\" | \"home.edit\" |\n  \"home.launch\" | \"home.camera\" | \"home.divider\" | \"home.overview\" | \"home.mods\" |\n  \"home.folder\" | \"home.shaderpacks\" | \"home.resourcepacks\" | \"home.emptyIcon\" | \"home.emptyTitle\" |\n  \"home.emptyDescription\" | \"home.import\" | \"home.create\" | \"account.manage\" | \"instance.folder\" |\n  \"instance.mods\" | \"instance.duplicate\" | \"instance.remove\" | \"mods.heading\" | \"mods.loader\" |\n  \"mods.refresh\" | \"mods.search\" | \"mods.folder\" | \"mods.browse\" | \"mods.selectAll\" |\n  \"mods.sort\" | \"mods.filters\" | \"settings.subtitle\" | \"settings.saved\" | \"settings.resetWindow\" |\n  \"settings.diagnostics\" | \"settings.probe\" | \"settings.report\" | \"settings.javaDownload\" | \"settings.javaImport\" |\n  \"settings.javaRemove\"",
+    "example": "\"home.camera\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaLayoutTool",
+    "description": [
+      "工具组内可插入的项。* 在原位保留其余默认项，entry 仅限本包入口，page 打开页面。",
+      "工具群組內可插入的項目。* 在原處保留其餘預設項，entry 僅限本套件入口，page 開啟頁面。",
+      "Insert remaining defaults with *, a local entry with entry: or a destination with page:."
+    ],
+    "syntax": "type LuminaLayoutTool = \"*\" | `entry:${string}` |\n  \"page:home\" | \"page:browse\" | \"page:settings\" | \"page:accounts\" |\n  \"page:extensions\" | \"page:blueprints\" | \"page:wardrobe\" | \"page:terrain\" |\n  \"page:overview\" | \"page:instanceSettings\" | \"page:mods\" | \"page:modSearch\" |\n  \"page:export\" | \"page:createInstance\" | \"page:changeLoader\" | \"page:taskCenter\" |\n  \"page:importModpack\"",
+    "example": "\"page:settings\"",
+    "fields": []
+  },
+  {
+    "name": "LuminaLayoutRows",
+    "description": [
+      "原生工具组的顺序。每组 1–12 个不同项，只能引用本组默认控件。",
+      "原生工具群組的順序。每組 1–12 個相異項目，只能參照本組預設控制項。",
+      "Native row order. Each group contains 1–12 distinct items and accepts native controls from its own group only."
+    ],
+    "syntax": "interface LuminaLayoutRows {\n  \"home.tools\"?: ReadonlyArray<LuminaLayoutTool | \"home.overview\" | \"home.mods\" | \"home.folder\" | \"home.shaderpacks\" | \"home.resourcepacks\">\n  \"home.empty\"?: ReadonlyArray<LuminaLayoutTool | \"home.import\" | \"home.create\">\n  \"instance.menu\"?: ReadonlyArray<LuminaLayoutTool | \"instance.folder\" | \"instance.mods\" | \"instance.duplicate\" | \"instance.remove\">\n  \"account.menu\"?: ReadonlyArray<LuminaLayoutTool | \"account.manage\">\n  \"mods.tools\"?: ReadonlyArray<LuminaLayoutTool | \"mods.folder\" | \"mods.browse\" | \"mods.selectAll\" | \"mods.sort\">\n  \"title.tabs\"?: ReadonlyArray<LuminaLayoutTool | \"title.browse\" | \"title.settings\" | \"title.blueprints\" | \"title.terrain\" | \"title.community\">\n  \"settings.tools\"?: ReadonlyArray<LuminaLayoutTool>\n}",
+    "example": "{ \"home.tools\": [\"home.mods\", \"*\", \"page:settings\"] }",
+    "fields": [
+      {
+        "name": "home.tools",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"home.overview\" | \"home.mods\" | \"home.folder\" | \"home.shaderpacks\" | \"home.resourcepacks\">",
+        "optional": true,
+        "description": [
+          "首页实例操作栏。",
+          "首頁實例操作列。",
+          "Home actions for the current instance."
+        ]
+      },
+      {
+        "name": "home.empty",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"home.import\" | \"home.create\">",
+        "optional": true,
+        "description": [
+          "没有实例时的首页操作。",
+          "沒有實例時的首頁操作。",
+          "Home actions when the list is empty."
+        ]
+      },
+      {
+        "name": "instance.menu",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"instance.folder\" | \"instance.mods\" | \"instance.duplicate\" | \"instance.remove\">",
+        "optional": true,
+        "description": [
+          "实例菜单。入口事件可附带有权限读取的目标实例 ID。",
+          "實例選單。入口事件可附帶有權限讀取的目標實例 ID。",
+          "Instance menu. Its entry events may carry a permitted target instance ID."
+        ]
+      },
+      {
+        "name": "account.menu",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"account.manage\">",
+        "optional": true,
+        "description": [
+          "账号菜单。添加页面入口无需改动账号手势。",
+          "帳號選單。加入頁面入口無須變更帳號手勢。",
+          "Account menu. Add a page without changing account gestures."
+        ]
+      },
+      {
+        "name": "mods.tools",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"mods.folder\" | \"mods.browse\" | \"mods.selectAll\" | \"mods.sort\">",
+        "optional": true,
+        "description": [
+          "模组页工具栏。",
+          "模組頁工具列。",
+          "Mods page toolbar."
+        ]
+      },
+      {
+        "name": "title.tabs",
+        "type": "ReadonlyArray<LuminaLayoutTool | \"title.browse\" | \"title.settings\" | \"title.blueprints\" | \"title.terrain\" | \"title.community\">",
+        "optional": true,
+        "description": [
+          "原生导航标签。title.community 代表所有社区标签。首页和扩展入口单独控制。",
+          "原生導覽分頁。title.community 代表所有社群分頁。首頁與擴充入口獨立控制。",
+          "Navigation tabs. title.community groups community tabs. Home and Extensions are independent."
+        ]
+      },
+      {
+        "name": "settings.tools",
+        "type": "ReadonlyArray<LuminaLayoutTool>",
+        "optional": true,
+        "description": [
+          "设置页额外工具。没有默认项。",
+          "設定頁的附加工具。沒有預設項目。",
+          "Additional Settings tools. No native defaults."
+        ]
+      }
+    ]
+  },
+  {
+    "name": "LuminaNativeLayout",
+    "description": [
+      "不重绘页面，隐藏控件、重排或补充工具。至少声明一项。",
+      "無須重繪頁面，即可隱藏控制項、重排或加入工具。至少宣告一項。",
+      "Hide native controls or rearrange and add tools without redrawing the page. Supply at least one option."
+    ],
+    "syntax": "interface LuminaNativeLayout {\n  hide?: readonly LuminaLayoutTarget[]\n  rows?: LuminaLayoutRows\n}",
+    "example": "{ hide: [\"home.camera\"], rows: { \"home.tools\": [\"home.mods\", \"*\", \"page:settings\"] } }",
+    "fields": [
+      {
+        "name": "hide",
+        "type": "readonly LuminaLayoutTarget[]",
+        "optional": true,
+        "description": [
+          "非空且不重复。即使 rows 列出，已隐藏的控件也不显示。",
+          "非空且不重複。即使 rows 列出，已隱藏的控制項也不顯示。",
+          "Nonempty list of distinct native targets. Hidden targets stay hidden even when listed in rows."
+        ]
+      },
+      {
+        "name": "rows",
+        "type": "LuminaLayoutRows",
+        "optional": true,
+        "description": [
+          "至少一组。未声明的组保持原样。已声明组未列出的默认项须用 * 保留。",
+          "至少一組。未宣告的群組保持原樣。已宣告群組未列出的預設項目須用 * 保留。",
+          "Specify one or more groups. Untouched groups keep their defaults. Use * to keep unlisted defaults in an edited group."
+        ]
+      }
+    ]
+  }
+]

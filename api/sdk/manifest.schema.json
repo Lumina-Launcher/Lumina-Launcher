@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Lumina Extension API 1 · lumina.json",
-  "description": "Source manifest. The Lumina CLI checks addresses, source syntax and package size. Put local PNGs in assets/ and omit the assets field here. The CLI adds it only to the packed file.",
+  "description": "Source manifest. The CLI checks addresses, source syntax, assets and package size. Put PNGs in assets/ and a packaged theme background in wallpaper.png. Only the CLI adds the assets and wallpaper fields.",
   "type": "object",
   "additionalProperties": false,
   "required": ["api", "id", "version", "author", "name", "permissions"],
@@ -47,14 +47,18 @@
     "support": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 160 }] },
     "license": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 80 }] },
     "permissions": {
-      "description": "Request only the permissions needed. An empty array is valid. Include style.css with ui.webview2. Local assets/*.png require ui.scene, with at most 16 PNGs, 262144 Base64 characters and 2097152 pixels in total.",
+      "description": "An empty array is valid. Include style.css with ui.webview2. ui.scene and ui.webview2 are exclusive. Local assets/*.png require ui.scene or an appearance.motion reference, with at most 32 PNGs, 2097152 Base64 characters and 4194304 pixels in total.",
       "type": "array",
       "uniqueItems": true,
       "items": {
         "enum": [
           "storage", "instances.read", "content.read", "blueprints.read", "network",
           "servers.status", "game.launch", "game.join", "clipboard.write", "files.export", "appearance",
-          "ui.webview2", "ui.scene", "tasks.read", "settings.read", "instances.select", "catalog.read", "tasks.cancel", "settings.write"
+          "ui.webview2", "ui.scene", "tasks.read", "tasks.cancel", "settings.read", "settings.write", "instances.select", "catalog.read",
+          "instances.details", "instances.openFolder", "mods.toggle", "extensions.read",
+          "versions.read", "game.install", "content.install", "game.control", "instances.reorder", "mods.manage",
+          "accounts.show", "accounts.select", "instances.write", "mods.identify", "java.manage", "data.openFolder",
+          "packs.import", "packs.export"
         ]
       }
     },
@@ -89,6 +93,113 @@
       "minimum": 3000,
       "maximum": 3600000
     },
+    "contributes": {
+      "description": "Entries, pages, layout, shortcuts and window options are independent. Script-free packages can use appearance, layout and bindings.",
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "tab": {
+          "description": "Show a standalone tab for main.js. Defaults to true only when the script declares none of pages, bindings, layout or entries.",
+          "type": "boolean"
+        },
+        "window": {
+          "description": "Use the full window for this extension's scenes. Requires ui.scene, main.js and a complete host control frame.",
+          "const": "custom"
+        },
+        "pages": {
+          "description": "Offer native scene replacements for these routes. Requires ui.scene and main.js, plus catalog.read for contentDetail or instances.read and content.read for localMod and modVersions. The user chooses which replacements to activate.",
+          "type": "array", "minItems": 1, "uniqueItems": true,
+          "items": { "enum": ["home", "overview", "instanceSettings", "mods", "modSearch", "export", "browse", "settings", "accounts", "extensions", "blueprints", "wardrobe", "terrain", "contentDetail", "createInstance", "changeLoader", "taskCenter", "importModpack", "localMod", "modVersions"] }
+        },
+        "entries": {
+          "description": "Named tool entry points. Requires main.js. Give each entry a distinct ID within this package.",
+          "type": "array", "minItems": 1, "maxItems": 8, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "title"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$" },
+              "title": {
+                "oneOf": [
+                  { "$ref": "#/definitions/entryTitle" },
+                  {
+                    "allOf": [
+                      { "$ref": "#/definitions/translations" },
+                      { "additionalProperties": { "$ref": "#/definitions/entryTitle" } }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "layout": {
+          "description": "Native hide and reorder rules. No permission or main.js is needed for static changes. Each entry:<id> must be declared by this package.",
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "hide": {
+              "type": "array", "minItems": 1, "uniqueItems": true,
+              "items": { "enum": [
+                  "title.logo", "title.home", "title.browse", "title.settings", "title.blueprints", "title.terrain",
+                  "title.extensions", "title.community", "title.account", "title.minimize", "status.info", "status.version",
+                  "status.tasks", "rail.create", "rail.toggle", "rail", "home.hero", "home.current",
+                  "home.version", "home.identity", "home.icon", "home.name", "home.played", "home.message",
+                  "home.edit", "home.launch", "home.camera", "home.divider", "home.overview", "home.mods",
+                  "home.folder", "home.shaderpacks", "home.resourcepacks", "home.emptyIcon", "home.emptyTitle", "home.emptyDescription",
+                  "home.import", "home.create", "account.manage", "instance.folder", "instance.mods", "instance.duplicate",
+                  "instance.remove", "mods.heading", "mods.loader", "mods.refresh", "mods.search", "mods.folder",
+                  "mods.browse", "mods.selectAll", "mods.sort", "mods.filters", "settings.subtitle", "settings.saved",
+                  "settings.resetWindow", "settings.diagnostics", "settings.probe", "settings.report", "settings.javaDownload", "settings.javaImport",
+                  "settings.javaRemove"
+              ] }
+            },
+            "rows": {
+              "type": "object", "minProperties": 1, "additionalProperties": false,
+              "properties": {
+                "home.tools": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["home.overview","home.mods","home.folder","home.shaderpacks","home.resourcepacks"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "home.empty": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["home.import","home.create"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "instance.menu": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["instance.folder","instance.mods","instance.duplicate","instance.remove"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "account.menu": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["account.manage"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "mods.tools": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["mods.folder","mods.browse","mods.selectAll","mods.sort"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "title.tabs": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "oneOf": [{ "enum": ["title.browse","title.settings","title.blueprints","title.terrain","title.community"] }, { "$ref": "#/definitions/layoutTool" }] }
+                },
+                "settings.tools": {
+                  "type": "array", "minItems": 1, "maxItems": 12, "uniqueItems": true,
+                  "items": { "$ref": "#/definitions/layoutTool" }
+                }
+              }
+            }
+          }
+        },
+        "bindings": {
+          "description": "Native shortcuts are independent of appearance. Use self only with main.js, or entry:<id> for an entry declared by this package.",
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "account": { "$ref": "#/definitions/binding" },
+            "logo": { "$ref": "#/definitions/binding" },
+            "instance": { "$ref": "#/definitions/activationBinding" },
+            "launch": { "$ref": "#/definitions/binding" },
+            "version": { "$ref": "#/definitions/activationBinding" },
+            "statusBar": { "$ref": "#/definitions/binding" }
+          }
+        }
+      }
+    },
     "appearance": {
       "description": "Launcher appearance options. Requires appearance permission. Supply both accent colors together.",
       "type": "object",
@@ -100,12 +211,102 @@
         "radius": { "type": "integer", "minimum": 0, "maximum": 20 },
         "motionScale": { "type": "number", "minimum": 0, "maximum": 2 },
         "railSide": { "enum": ["left", "right"] },
-        "homeAlign": { "enum": ["left", "center", "right"] }
+        "homeAlign": { "enum": ["left", "center", "right"] },
+        "instanceRail": {
+          "type": "object", "minProperties": 1, "additionalProperties": false,
+          "properties": {
+            "expand": { "enum": ["click", "hover"], "default": "click" },
+            "collapse": { "enum": ["outside", "leave", "pick"], "default": "outside" },
+            "wheel": { "enum": ["compact", "auto", "off"], "default": "compact" },
+            "overlay": { "enum": ["modal", "floating"], "default": "modal" }
+          }
+        },
+        "background": {
+          "type": "object", "required": ["source"], "additionalProperties": false,
+          "properties": {
+            "source": { "enum": ["package", "user"], "description": "package uses wallpaper.png (≤4 MiB, up to 4096 per axis and 8388608 pixels) with optional local override. user uses a local image chosen in the launcher." },
+            "fit": { "enum": ["cover", "contain", "fill"], "default": "cover" },
+            "alignX": { "allOf": [{ "$ref": "#/definitions/unit" }], "default": 0.5 },
+            "alignY": { "allOf": [{ "$ref": "#/definitions/unit" }], "default": 0.5 },
+            "zoom": { "type": "number", "minimum": 1, "maximum": 3, "default": 1 }
+          }
+        },
+        "material": { "$ref": "#/definitions/material" },
+        "parts": { "$ref": "#/definitions/parts" },
+        "palette": { "$ref": "#/definitions/palette" },
+        "pages": {
+          "description": "Override native styles by route. Use contributes.pages for scene replacements.",
+          "type": "object", "minProperties": 1,
+          "propertyNames": { "enum": ["home", "overview", "instanceSettings", "mods", "modSearch", "export", "browse", "settings", "accounts", "extensions", "blueprints", "wardrobe", "terrain", "contentDetail", "createInstance", "changeLoader", "taskCenter", "importModpack", "localMod", "modVersions", "detail", "tasks", "community", "create", "import"] },
+          "additionalProperties": {
+            "type": "object", "minProperties": 1, "additionalProperties": false,
+            "properties": {
+              "material": { "$ref": "#/definitions/material" },
+              "parts": { "$ref": "#/definitions/parts" },
+              "palette": { "$ref": "#/definitions/palette" }
+            }
+          }
+        },
+        "motion": { "$ref": "motion.schema.json" }
       },
-      "dependencies": { "accentLight": ["accentDark"], "accentDark": ["accentLight"] }
+      "dependencies": { "accentLight": ["accentDark"], "accentDark": ["accentLight"], "motion": ["background"] }
     }
   },
   "allOf": [
+    {
+      "if": {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": { "required": ["pages"], "properties": { "pages": { "contains": { "enum": ["localMod", "modVersions"] } } } }
+        }
+      },
+      "then": { "properties": { "permissions": { "allOf": [{ "contains": { "const": "instances.read" } }, { "contains": { "const": "content.read" } }] } } }
+    },
+    {
+      "if": {
+        "required": ["contributes"],
+        "properties": {
+          "contributes": { "required": ["pages"], "properties": { "pages": { "contains": { "const": "contentDetail" } } } }
+        }
+      },
+      "then": { "properties": { "permissions": { "contains": { "const": "catalog.read" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "game.install" } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "versions.read" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "enum": ["content.install", "mods.identify"] } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "catalog.read" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "enum": ["mods.toggle", "mods.manage", "mods.identify"] } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "content.read" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "enum": ["instances.details", "instances.openFolder", "game.control", "instances.reorder", "mods.manage", "instances.write", "mods.identify", "packs.export"] } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "instances.read" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "instances.write" } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "instances.details" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "accounts.select" } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "accounts.show" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "java.manage" } } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "settings.read" } } } }
+    },
+    {
+      "if": { "required": ["contributes"], "properties": { "contributes": { "anyOf": [{ "required": ["pages"] }, { "required": ["window"] }] } } },
+      "then": { "properties": { "permissions": { "contains": { "const": "ui.scene" } } } }
+    },
+    {
+      "if": { "properties": { "permissions": { "contains": { "const": "ui.webview2" } } } },
+      "then": { "properties": { "permissions": { "not": { "contains": { "const": "ui.scene" } } } } }
+    },
     {
       "if": { "properties": { "permissions": { "contains": { "const": "network" } } } },
       "then": { "required": ["origins"], "properties": { "origins": { "minItems": 1 } } },
@@ -123,6 +324,62 @@
     }
   ],
   "definitions": {
+    "layoutTool": {
+      "oneOf": [
+        { "enum": ["*","page:home","page:browse","page:settings","page:accounts","page:extensions","page:blueprints","page:wardrobe","page:terrain","page:overview","page:instanceSettings","page:mods","page:modSearch","page:export","page:createInstance","page:changeLoader","page:taskCenter","page:importModpack"] },
+        { "type": "string", "pattern": "^entry:[a-z][a-z0-9_-]{0,31}$" }
+      ]
+    },
+    "bindingAction": {
+      "oneOf": [
+        { "enum": ["home", "overview", "instanceSettings", "mods", "modSearch", "export", "browse", "settings", "accounts", "extensions", "blueprints", "wardrobe", "terrain", "createInstance", "changeLoader", "taskCenter", "importModpack", "self", "default", "tasks", "create", "import", "toggleRail", "manager"] },
+        { "type": "string", "pattern": "^entry:[a-z][a-z0-9_-]{0,31}$" }
+      ]
+    },
+    "binding": {
+      "type": "object", "minProperties": 1, "propertyNames": { "enum": ["context", "middle"] },
+      "additionalProperties": { "$ref": "#/definitions/bindingAction" }
+    },
+    "activationBinding": {
+      "type": "object", "minProperties": 1, "propertyNames": { "enum": ["context", "middle", "activate"] },
+      "additionalProperties": { "$ref": "#/definitions/bindingAction" }
+    },
+    "unit": { "type": "number", "minimum": 0, "maximum": 1 },
+    "tint": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}(?:[a-fA-F0-9]{2})?$" },
+    "material": {
+      "type": "object", "minProperties": 1, "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["liquid", "frosted", "clear", "solid"] },
+        "tint": { "$ref": "#/definitions/tint" },
+        "blur": { "type": "number", "minimum": 0, "maximum": 32 },
+        "refraction": { "type": "number", "minimum": 0, "maximum": 2 },
+        "range": { "type": "number", "minimum": 0, "maximum": 64 },
+        "highlight": { "$ref": "#/definitions/unit" },
+        "shadow": { "$ref": "#/definitions/unit" },
+        "protection": { "$ref": "#/definitions/unit" },
+        "follow": { "type": "boolean" },
+        "radius": { "type": "number", "minimum": 0, "maximum": 64 }
+      }
+    },
+    "parts": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "enum": ["titleBar", "account", "rail", "instance", "hero", "version", "button", "primaryButton", "divider", "statusBar", "panel", "card", "input"] },
+      "additionalProperties": {
+        "description": "Merge matching states field by field, in the order normal, selected, focus, hover, pressed, disabled.",
+        "type": "object", "minProperties": 1,
+        "propertyNames": { "enum": ["normal", "selected", "focus", "hover", "pressed", "disabled"] },
+        "additionalProperties": { "$ref": "#/definitions/material" }
+      }
+    },
+    "palette": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "enum": ["light", "dark", "oled"] },
+      "additionalProperties": {
+        "type": "object", "minProperties": 1,
+        "propertyNames": { "enum": ["bg", "surface", "elevated", "inset", "line", "lineStrong", "fg", "fg2", "fg3", "fgMuted", "accent", "accentFg", "accentHover", "accentSoft", "danger", "warn", "ok", "overlay", "focus", "glow", "shadowColor"] },
+        "additionalProperties": { "$ref": "#/definitions/tint" }
+      }
+    },
     "text": {
       "type": "string",
       "minLength": 1,
@@ -134,6 +391,7 @@
       "propertyNames": { "enum": ["en", "zh-CN", "zh-TW"] }
     },
     "name": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 32 }] },
+    "entryTitle": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 36 }] },
     "description": { "allOf": [{ "$ref": "#/definitions/text" }, { "maxLength": 240 }] },
     "color": { "type": "string", "pattern": "^#[a-fA-F0-9]{6}$" }
   }

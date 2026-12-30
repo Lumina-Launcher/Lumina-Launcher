@@ -1,5 +1,5 @@
 // Shared by the local CLI and the handbook. The SDK has no runtime dependencies.
-export const groups = ["core", "native", "services", "kits", "webview"];
+export const groups = ["core", "appearance", "native", "services", "kits", "webview"];
 
 export function localizeType(entry, lang) {
   const index = lang === "zh-CN" ? 0 : lang === "zh-TW" ? 1 : 2;

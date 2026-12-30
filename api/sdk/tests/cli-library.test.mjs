@@ -56,6 +56,7 @@ test('blank scaffolds a permission-free native page without any sample files', t
   ok('new', path, 'blank');
   const manifest = JSON.parse(read(join(path, 'lumina.json')));
   assert.deepEqual(manifest.permissions, []);
+  assert.ok(JSON.parse(read(join(path, 'jsconfig.json'))).include.includes('*.d.ts'));
   assert.equal(existsSync(join(path, 'assets')), false);
   assert.equal(existsSync(join(path, 'lib')), false);
   assert.match(read(join(path, 'main.js')), /ui\.page/);
@@ -69,8 +70,29 @@ function reject(pattern, ...args) {
   assert.match(result.stderr, pattern);
 }
 
+test('check compiles the exact host parameter scope and maps bundled errors without running code', t => {
+  const { dir, lib } = project(t);
+  mkdirSync(lib);
+  const helper = join(lib, 'tool.js');
+  for (const name of ['ui', 'html', 'lumina', 'scene']) {
+    writeFileSync(helper, '/* library */\nconst ' + name + ' = {};');
+    reject(/lib\/tool\.js:2:7/, 'check', dir);
+  }
+  writeFileSync(helper, 'const shared = {};\r\nthrow Error("this must never run");');
+  writeFileSync(join(dir, 'main.js'), '// entry\nconst shared = 7;\n' + code);
+  reject(/main\.js:2:7/, 'check', dir);
+  writeFileSync(join(dir, 'main.js'), code);
+  writeFileSync(helper, 'const invalid =');
+  reject(/lib\/tool\.js:1:16/, 'check', dir);
+  writeFileSync(helper, 'lumina.mount("after");\nlumina.define("after", () => ({}));');
+  ok('check', dir);
+  const packed = join(dir, 'test.lumina.json');
+  writeFileSync(packed, JSON.stringify({ ...manifest, main: 'const scene = {};\n' + code }));
+  reject(/main\.js:1:7/, 'check', packed);
+});
+
 test('docs covers every installed reference file and returns localized JSON without a banner', () => {
-  const rows = readdirSync(reference).filter(name => name.endsWith('.json')).sort()
+  const rows = readdirSync(reference).filter(name => name.endsWith('.json') && name !== 'contract.json').sort()
     .flatMap(name => JSON.parse(read(join(reference, name))).map(row => ({
       ...row, library: /^kit-(.+)\.json$/.exec(name)?.[1] ?? null
     })));
@@ -115,7 +137,7 @@ test('docs rejects broken reference files and never evaluates example strings', 
   const refs = join(root, 'reference');
   mkdirSync(tools);
   mkdirSync(refs);
-  for (const file of ['cli.mjs', 'examples.mjs', 'validate.mjs']) copyFileSync(join(sdk, file), join(tools, file));
+  for (const file of ['cli.mjs', 'examples.mjs', 'contract.mjs', 'validate.mjs', 'motion.mjs']) copyFileSync(join(sdk, file), join(tools, file));
   const file = join(refs, 'offline.json');
   const entry = { name: 'sample', signature: 'sample()', returns: 'string', gesture: false, permission: null,
     description: ['简体说明', '繁體說明', 'Offline sample'], example: 'throw Error("Never execute")' };

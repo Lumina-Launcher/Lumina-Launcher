@@ -17,7 +17,7 @@
 
 1. 拖动时间轴后松开，或点下方的时刻。每天从 06:00 开始，最后一刻是次日 05:59。拖动以 10 刻为一步，输入「日内刻数」可精确到 1 刻。
 2. 用加减按钮或输入框选世界天数，按回车确认。第 0 天是满月，月相每 8 天重复。点「预演一天」，三角游标用 8 秒走完一圈，原选择不变。系统减少动效时仍可手动选时刻。
-3. 点「复制时间指令」。浏览器预览会先让你核对文本。在有指令权限的主世界里粘贴并执行，世界天数也会一起改变。示例不会读取存档、连接服务器或执行指令。
+3. 点「复制时间指令」。浏览器预览只写入本页的模拟剪贴板，桌面版直接复制。在有指令权限的主世界里粘贴并执行，世界天数也会一起改变。示例不会读取存档、连接服务器或执行指令。
 
 **示例**　世界天数填 1，日内刻数填 18200。界面显示 00:12，复制得到 `/time set 42200`。计算方式是 `1 × 24000 + 18200`。若要保留世界天数，请先填入游戏中的当前天数。
 
@@ -29,7 +29,7 @@
 
 1. 拖曳時間軸後放開，或按下方的時刻。每天從 06:00 開始，最後一刻是隔日 05:59。滑桿每次移動 10 刻，輸入「當日刻數」可精確到 1 刻。
 2. 用加減按鈕或輸入框選世界天數，按 Enter 確認。第 0 天是滿月，月相每 8 天重複。按「預演一天」，三角游標用 8 秒走完一圈，原選擇不變。系統減少動態效果時仍可手動選時刻。
-3. 按「複製時間指令」。瀏覽器預覽會先讓你核對文字。在有指令權限的主世界裡貼上並執行，世界天數也會一起改變。範例不會讀取存檔、連線至伺服器或執行指令。
+3. 按「複製時間指令」。瀏覽器預覽只寫入此頁的模擬剪貼簿，桌面版直接複製。在有指令權限的主世界裡貼上並執行，世界天數也會一起改變。範例不會讀取存檔、連線至伺服器或執行指令。
 
 **範例**　世界天數填 1，當日刻數填 18200。介面顯示 00:12，複製得到 `/time set 42200`。計算方式是 `1 × 24000 + 18200`。若要保留世界天數，請先填入遊戲中的目前天數。
 
@@ -41,7 +41,7 @@ Plan a shot for the Minecraft Java Edition Overworld. The lake is an offline ill
 
 1. Drag and release the slider or pick a time below it. A day runs from 06:00 to just before the next 06:00. The slider moves in 10-tick steps. Enter an exact value in **Ticks in day**.
 2. Adjust **World day** with the buttons or type a number and press Enter. Day 0 has a full moon. The phases repeat every eight days. **Preview day** moves the triangular cursor through one cycle in eight seconds and keeps your selection. Manual selection works with reduced motion.
-3. Select **Copy time command**. The browser preview asks you to check the text first. Paste and run it in an Overworld where you have permission to use commands. Running it also sets the world day. The extension never reads saves, contacts a server or runs the command.
+3. Select **Copy time command**. The browser preview writes to its own simulated clipboard. The desktop app copies directly. Paste and run it in an Overworld where you have permission to use commands. Running it also sets the world day. The extension never reads saves, contacts a server or runs the command.
 
 **Example**　Day 1 and tick 18200 give 00:12 and `/time set 42200`, since `1 × 24000 + 18200 = 42200`. To preserve your world's day, enter the current day from your game first.
 

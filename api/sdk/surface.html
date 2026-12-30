@@ -2,7 +2,7 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-QYJuEK06I0J03WzAB7dC6fNnuTTQ0lbx9lgGyCDCVEQ='; style-src 'unsafe-inline'; img-src data:; frame-src 'none'; connect-src 'none'; object-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; script-src 'sha256-OZIMFYJjNJJz5nqPs5HmEa9ANdOYJaceFD0JZTmsHs4='; style-src 'unsafe-inline'; img-src data:; frame-src 'none'; connect-src 'none'; object-src 'none'; font-src 'none'; media-src 'none'; worker-src 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lumina</title>
@@ -391,9 +391,26 @@ th { font-size:12px; font-weight:600; color:var(--muted); }
     }
     return Object.fromEntries(entries);
   }
+  // Check the rendered control only when a trusted event arrives. In
+  // particular, opacity and transforms can change without a new page revision.
+  function actionable(node) {
+    if (!node.isConnected || node.matches(':disabled') || node.closest('[hidden],[inert]')) return false;
+    if (typeof node.checkVisibility === 'function') {
+      if (!node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true, contentVisibilityAuto: true })) return false;
+    } else {
+      for (let item = node; item; item = item.parentElement) {
+        const style = getComputedStyle(item);
+        if (style.visibility !== 'visible' || style.display === 'none' ||
+            style.contentVisibility === 'hidden' || Number(style.opacity) === 0) return false;
+      }
+    }
+    const box = node.getBoundingClientRect();
+    return box.width > 0 && box.height > 0 && box.right > 0 && box.bottom > 0 &&
+      box.left < innerWidth && box.top < innerHeight;
+  }
   function action(node, value) {
     const id = node.dataset.action;
-    if (!actions.get(id)?.includes(node) || node.matches(':disabled')) return;
+    if (!actions.get(id)?.includes(node) || !actionable(node)) return;
     if (editFrame) cancelAnimationFrame(editFrame);
     editFrame = 0;
     emit({ type: 'action', id, value, form: form(), revision, editVersion });

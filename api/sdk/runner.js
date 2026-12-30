@@ -31,7 +31,7 @@
       const main = build(sdk.ui, sdk.html, sdk.lumina, sdk.scene);
       if (typeof main !== "function") throw TypeError("Expected function main(ctx)");
       const output = JSON.stringify(await sdk.run(main));
-      if (new TextEncoder().encode(output).length > 524288) throw Error("too_large");
+      if (new TextEncoder().encode(output).length > 524288) throw Error("too_large · JSON ≤512 KiB");
       send({ type: "output", output });
     } catch (error) {
       const at = String(error?.stack ?? "").match(/main\.js:(\d+):(\d+)/);

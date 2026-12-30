@@ -149,6 +149,50 @@ test('appearance, refresh and UTF-8 package budgets', () => {
   assert.throws(() => validatePackage(manifest), /main/);
 });
 
+test('a script-free binding project round trips without inventing a page or a main script', t => {
+  const root = workspace(t);
+  const file = join(root, 'lumina.json');
+  const output = join(root, 'bindings.lumina.json');
+  const bindings = { account: { context: 'settings' }, instance: { activate: 'mods' } };
+  const source = { ...manifest, contributes: { bindings } };
+  writeFileSync(file, JSON.stringify(source));
+  ok(sdk, 'check', root);
+  ok(sdk, 'pack', root, output);
+  assert.deepEqual(json(output), source);
+  ok(sdk, 'check', output);
+  rejected(/main\.js/, sdk, 'lib', root, 'example');
+  assert.equal(existsSync(join(root, 'lib')), false);
+  bindings.account.context = 'self';
+  writeFileSync(file, JSON.stringify(source));
+  rejected(/self/, sdk, 'check', root);
+  writeFileSync(join(root, 'main.js'), ' ');
+  rejected(/main\.js/, sdk, 'check', root);
+  writeFileSync(join(root, 'main.js'), main);
+  ok(sdk, 'check', root);
+});
+
+test('layout-only projects check and pack without a script, and explicit tab choices require main.js', t => {
+  const root = workspace(t), file = join(root, 'lumina.json'), output = join(root, 'layout.lumina.json');
+  const layout = { hide: ['rail.toggle', 'home.camera'], rows: { 'home.tools': ['page:accounts', '*'] } };
+  const source = { ...manifest, contributes: { layout } };
+  writeFileSync(file, JSON.stringify(source));
+  ok(sdk, 'check', root);
+  ok(sdk, 'pack', root, output);
+  assert.deepEqual(json(output), source);
+  ok(sdk, 'check', output);
+  source.contributes.tab = false;
+  writeFileSync(file, JSON.stringify(source));
+  rejected(/contributes.tab/, sdk, 'check', root);
+  writeFileSync(join(root, 'main.js'), main);
+  ok(sdk, 'check', root);
+  layout.rows['home.tools'].unshift('entry:one');
+  writeFileSync(file, JSON.stringify(source));
+  rejected(/home\.tools/, sdk, 'check', root);
+  source.contributes.entries = [{ id: 'one', title: 'One' }];
+  writeFileSync(file, JSON.stringify(source));
+  ok(sdk, 'check', root);
+});
+
 test('full-page projects bind styles to permission without changing the source manifest', () => {
   const screen = { ...manifest, permissions: ['ui.webview2'] };
   validateManifest(screen);
@@ -170,9 +214,11 @@ test('new → check → pack → check in an isolated project, without executing
   const template = join(root, 'examples', 'hello');
   const dir = join(root, '我的 Garden');
   mkdirSync(localSdk);
-  for (const file of ['cli.mjs', 'examples.mjs', 'validate.mjs', 'manifest.schema.json']) copyFileSync(join(sdk, file), join(localSdk, file));
+  for (const file of ['cli.mjs', 'examples.mjs', 'contract.mjs', 'validate.mjs', 'motion.mjs',
+    'motion.d.ts', 'motion.schema.json', 'manifest.schema.json']) copyFileSync(join(sdk, file), join(localSdk, file));
   writeFileSync(join(localSdk, 'lumina.d.ts'), 'declare const mock: unknown;\n');
   writeFileSync(join(localSdk, 'scene.d.ts'), 'declare const mockScene: unknown;\n');
+  writeFileSync(join(localSdk, 'appearance.d.ts'), 'interface LuminaAppearance {}\n');
   writeFileSync(join(localSdk, 'designs.d.ts'), 'declare const mockDesign: unknown;\n');
   writeFileSync(join(localSdk, 'LICENSE'), 'Example license');
   const code = 'throw Error("Never execute a project in Node");\n' + main;
@@ -183,6 +229,7 @@ test('new → check → pack → check in an isolated project, without executing
   assert.ok(existsSync(join(dir, 'lumina.d.ts')));
   assert.ok(existsSync(join(dir, 'designs.d.ts')));
   assert.ok(existsSync(join(dir, 'scene.d.ts')));
+  assert.ok(existsSync(join(dir, 'appearance.d.ts')));
   assert.equal(json(join(dir, 'jsconfig.json')).compilerOptions.checkJs, true);
   assert.equal(json(join(dir, '.vscode', 'settings.json'))['json.schemas'][0].url, './manifest.schema.json');
   assert.deepEqual(json(join(dir, 'manifest.schema.json')), json(join(sdk, 'manifest.schema.json')));
@@ -322,6 +369,21 @@ function local(url, path, options = {}) {
   });
 }
 
+test('unchanged preview polls skip package reads while downloads are always fresh', async t => {
+  let reads = 0, tag = 'one';
+  const { server, url } = await startPreview(() => { reads++; return { ...manifest, main }; }, null, () => tag);
+  t.after(() => server.close());
+  const headers = { 'X-Lumina-Preview': '1' };
+  const poll = () => local(url, '/project.preview.json', { headers });
+  headers['If-None-Match'] = (await poll()).headers.etag;
+  assert.equal((await poll()).status, 304);
+  assert.equal(reads, 1);
+  assert.equal((await local(url, '/project.lumina.json', { headers })).status, 200);
+  tag = 'two';
+  assert.equal((await poll()).status, 200);
+  assert.equal(reads, 3);
+});
+
 test('preview binds loopback only, never exposes a directory or accepts cross-site requests', async t => {
   let count = 0;
   const { server, url } = await startPreview(() => { count++; return { ...manifest, main }; });
@@ -389,9 +451,13 @@ test('book serves the public guides, type contracts and demos from loopback only
   t.after(() => server.close());
   assert.equal(server.address().address, '127.0.0.1');
   assert.match(url, /\/api\/\?lang=zh-TW$/);
-  for (const path of ['/api/?lang=zh-CN', '/api/ai/en.md', '/api/llms.txt', '/api/ai/index.json',
-    '/api/reference/ui.json', '/api/examples/orbit/lib/color.js', '/api/sdk/preview.html?demo=hello',
-    '/api/sdk/manifest.schema.json', '/api/sdk/scene.d.ts', '/api/sdk/native.mjs',
+  for (const path of ['/api/?lang=zh-CN', '/api/ai/en.md', '/api/llms.txt', '/api/ai/index.json', '/api/motion-guide.mjs',
+    '/api/reference/ui.json', '/api/reference/contract.json', '/api/examples/orbit/lib/color.js', '/api/sdk/preview.html?demo=hello',
+    '/api/sdk/manifest.schema.json', '/api/sdk/scene.d.ts', '/api/sdk/native.mjs', '/api/sdk/popover-preview.mjs',
+    '/api/sdk/contract.mjs', '/api/sdk/motion.mjs', '/api/sdk/motion.d.ts', '/api/sdk/motion.d.mts',
+    '/api/sdk/motion.schema.json', '/api/sdk/motion-preview.mjs', '/api/sdk/collection-preview.mjs', '/api/sdk/scroll-preview.mjs',
+    '/api/sdk/appearance.d.ts', '/api/sdk/appearance-preview.mjs', '/api/sdk/appearance-preview.css',
+    '/api/examples/seaglass/wallpaper.png', '/api/examples/seaglass/assets/glimmer.png', '/api/art/ripples.png',
     '/api/art/hello-zh-TW.webp', '/api/examples/studio-native/assets/menu.png', '/api/examples/hello/lib/portal.js',
     '/api/tools/glass/?lang=en&demo=studio-native', '/api/tools/glass/workbench.mjs',
     '/api/tools/glass/optics.mjs', '/api/tools/glass/png.mjs', '/api/tools/glass/project.mjs']) {

@@ -20,19 +20,38 @@ const [gameServer] = extension.servers;
 const configured = { ...extension, origins: ["https://chat.example.net"], servers: ["play.example.net:25566"] };
 const rejected = (promise, code) => assert.rejects(promise, error => error.code === code);
 
+// Some systems assign ephemeral ports from a range that overlaps Fetch's
+// blocked ports. Probe only our own fixture before any guest or POST exists.
+async function fixtureOrigin(t, servers, clock) {
+  for (let attempt = 1; ; attempt++) {
+    const server = await startSocialService({ port: 0, servers, clock });
+    const close = async () => {
+      const closed = once(server, "close");
+      server.close();
+      server.closeAllConnections();
+      await closed;
+    };
+    try {
+      const { address, port } = server.address();
+      assert.equal(address, "127.0.0.1");
+      const local = "http://127.0.0.1:" + port;
+      const probe = await fetch(local + "/v1/status", {
+        method: "HEAD", redirect: "error", signal: AbortSignal.timeout(3000)
+      });
+      assert.equal(probe.status, 405);
+      t.after(close);
+      return local;
+    } catch (error) {
+      await close();
+      if (attempt >= 5 || !(error instanceof TypeError) || error.cause?.message !== "bad port") throw error;
+    }
+  }
+}
+
 async function fixture(t, { manifest = extension, preview = true } = {}) {
   let now = Date.UTC(2026, 0, 1);
   const [serviceOrigin] = manifest.origins;
-  const server = await startSocialService({ clock: () => now, servers: manifest.servers });
-  t.after(async () => {
-    const closed = once(server, "close");
-    server.close();
-    server.closeAllConnections();
-    await closed;
-  });
-  const { address, port } = server.address();
-  assert.equal(address, "127.0.0.1");
-  const local = "http://127.0.0.1:" + port;
+  const local = await fixtureOrigin(t, manifest.servers, () => now);
   const calls = [];
   async function post(url, body) {
     const target = new URL(url);

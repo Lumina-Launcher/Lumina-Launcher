@@ -28,10 +28,20 @@ function session(options = {}) {
     for (const layer of layers) {
       assert.ok(layer.x >= 0 && layer.y >= 0 && layer.x + layer.width <= width && layer.y + layer.height <= height);
     }
-    return { width, layers, play, state, effect: output.effect, calls,
+    return { window: app.ctx.window, width, height, layers, play, state, effect: output.effect, calls,
       byId: id => layers.find(layer => layer.id === id),
       text: layers.map(layer => layer.text).join("\n") };
   };
+}
+
+function expectLayout(view, width, height, canvasHeight) {
+  // ctx.window excludes Lumina's 38 px protected title bar. Workbench keeps
+  // the five rows readable on its own logical canvas, then Slint fits it.
+  assert.deepEqual(view.window, { width, height, scale: 1, custom: false, insetTop: 38 });
+  assert.equal(view.height, canvasHeight);
+  assert.equal(view.width, Math.round(canvasHeight * width / height));
+  const fit = Math.min(width / view.width, height / view.height);
+  assert.ok(width - fit * view.width < 1 && height - fit * view.height < 1);
 }
 
 for (const locale of ["zh-CN", "zh-TW", "en"]) {
@@ -39,7 +49,7 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
     const render = session({ locale });
     const first = await render();
     assert.match(first.text, /Atlas\.jar/);
-    assert.equal(first.width, 900);
+    expectLayout(first, 900, 522, 560);
     assert.ok(first.layers.some(layer => layer.kind === "image" && layer.text === "gear"));
     assert.ok(!first.byId("list.prev").enabled && first.byId("list.next").enabled);
     for (let i = 0; i < 5; i++) {
@@ -68,9 +78,9 @@ for (const locale of ["zh-CN", "zh-TW", "en"]) {
 }
 
 test("compact theme, reduced motion, no instance, failures and context changes", async () => {
-  const run = session({ locale: "en", theme: "oled", width: 480, height: 640, reducedMotion: true });
+  const run = session({ locale: "en", theme: "oled", width: 820, height: 746, reducedMotion: true });
   const first = await run();
-  assert.equal(first.width, 510);
+  expectLayout(first, 820, 746, 680);
   assert.ok(first.layers.every(layer => layer.frames.every(key => key.at === 0 && key.opacity === 1)));
   await run("list.next");
   const changed = await run({ type: "context" }, {}, { input: { current: "garden" } });

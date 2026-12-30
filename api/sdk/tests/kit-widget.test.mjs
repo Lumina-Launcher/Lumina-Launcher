@@ -266,7 +266,7 @@ test("grid and IDs enforce the same boundaries as composed pages", () => {
 
 test("all documented components run independently in three locales with only the listed permission", async () => {
   const { kit: k } = load();
-  const names = readdirSync(join(sdk, "..", "reference")).filter(file => file.endsWith(".json"))
+  const names = readdirSync(join(sdk, "..", "reference")).filter(file => file.endsWith(".json") && file !== "contract.json")
     .flatMap(file => JSON.parse(read("../reference/" + file)).map(r => r.name));
   assert.deepEqual(entries.map(e => e.name).sort(), Object.keys(k).map(key => "widgetKit." + key).sort());
   const triple = text => {

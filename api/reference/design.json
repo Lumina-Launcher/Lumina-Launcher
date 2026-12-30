@@ -1992,9 +1992,9 @@
     "permission": "ui.webview2",
     "gesture": false,
     "description": [
-      "把 html 片段变成整页界面，需在项目中提供 style.css，选项有 title、page、className 和 motion。页面最多 128 KiB、256 个不同动作和 64 个不同名字段，改变 page 会重置滚动位置。",
-      "將 html 片段轉成整頁介面，需在專案中提供 style.css，選項有 title、page、className 和 motion。頁面最多 128 KiB、256 個不同動作和 64 個不同名欄位，變更 page 會重設捲動位置。",
-      "Build a full page from an html fragment with a project style.css and optional title, page, className or motion. Pages allow 128 KiB, 256 distinct actions and 64 unique fields, and changing page resets scroll."
+      "把 html 片段变成整页界面，需在项目中提供 style.css，选项有 title、page、className 和 motion。页面最多 128 KiB、256 个不同动作和 64 个不同名字段，改变 page 会重置滚动位置。仅独立页可用，与 ui.scene、逐页接管和自定义窗口互斥。",
+      "將 html 片段轉成整頁介面，需在專案中提供 style.css，選項有 title、page、className 和 motion。頁面最多 128 KiB、256 個不同動作和 64 個不同名欄位，變更 page 會重設捲動位置。僅獨立頁面可用，與 ui.scene、逐頁接管和自訂視窗互斥。",
+      "Build a full page from an html fragment with a project style.css and optional title, page, className or motion. Pages allow 128 KiB, 256 distinct actions and 64 unique fields, and changing page resets scroll. Standalone only. Excludes ui.scene, replacement pages and custom frames."
     ],
     "example": "return ui.webview2(html.header(\"My launcher\", \"Welcome\"), { page: \"home\", motion: \"rise\" })",
     "params": [

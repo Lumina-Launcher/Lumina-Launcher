@@ -1,12 +1,18 @@
 # Lumina Extension API 1
 
-> Developer preview for community extensions. Use the public SDK, TypeScript declarations and tested examples. Desktop installation requires a compatible Lumina build. Browser previews use simulated data.
+> In development. APIs and behavior may change. Use the public SDK, TypeScript declarations and tested examples. Desktop installation requires a compatible Lumina build. Browser previews use simulated data.
 
 ## Start with one locale
 
 - [简体中文](https://lumina-launcher.github.io/Lumina-Launcher/api/ai/zh-CN.md)
 - [繁體中文](https://lumina-launcher.github.io/Lumina-Launcher/api/ai/zh-TW.md)
 - [English](https://lumina-launcher.github.io/Lumina-Launcher/api/ai/en.md)
+
+## Choose an integration
+
+For individual native edits start at #layout/controls and views.nativeLayout. Read layout.hide, layout.rows and layout.pages in reference/contract.json. Static contributes.layout edits need no script or permission. Only scripted packages can set contributes.tab. A dedicated tab is added by default only for scripts without pages, bindings, layout or entries.
+
+For a complete redesign, start with #layout/integration and views.redesign in ai/index.json. Use contributes.pages for player-selected replacements and contributes.window set to custom for full-window layout. Move native roles with scene.account, scene.part and scene.rail. Lumina handles sign-in and file selection. No manager button or menu is required. Use ctx.native.dialog("community") only on an explicit user action if your design includes one. Use appearance for in-place styling and contributes.bindings for independent shortcuts.
 
 ## Resolve a method
 
@@ -17,25 +23,84 @@
 From the repository root use Node.js 22.13 or later.
 
 ```sh
+node api/sdk/cli.mjs new my-theme seaglass
+node api/sdk/cli.mjs types LuminaAppearance --lang en --json
+node api/sdk/cli.mjs docs scene.part --lang en --json
+node api/sdk/cli.mjs docs scene.rail --lang zh-CN --json
+node api/sdk/cli.mjs docs scene.popover --lang en --json
+node api/sdk/cli.mjs types LuminaMotionLayer --lang zh-TW --json
+node api/sdk/cli.mjs docs scene.collection --lang zh-CN --json
+node api/sdk/cli.mjs docs scene.windowControl --lang en --json
 node api/sdk/cli.mjs docs ui.scene --lang en --json
 node api/sdk/cli.mjs types LuminaStatus --lang en --json
 node api/sdk/cli.mjs docs --lang zh-CN --json
 node api/sdk/cli.mjs docs curveKit.wave --lang zh-TW --json
 ```
 
-Without Node, resolve index paths against https://lumina-launcher.github.io/Lumina-Launcher/api/ and select the row by exact name. Use `sections` for methods and `dictionary` for data types and fields. Raw localized arrays use [zh-CN, zh-TW, en]. Read params, result, permission, gesture, errors and library requirements before using the example.
+Without Node, resolve index paths against https://lumina-launcher.github.io/Lumina-Launcher/api/ and select the row by exact name. Use `sections` for methods and `dictionary` for data types and fields. Raw localized arrays use [zh-CN, zh-TW, en]. Read params, result, permission, additionalPermissions, permissionsByTarget, gesture, errors and library requirements before using the example.
 
 ## Examples and glass
 
-Use the `projects` map in ai/index.json. Each directory is relative to api/. Read the manifest, ordered source list, PNGs, permissions and browser preview URL before copying a scene. The blank CLI scaffold creates a permission-free form. All eleven gallery templates render native Slint scenes.
+Read the `projects` map in ai/index.json before copying a template. The blank scaffold creates a permission-free form. Use seaglass with the appearance permission for in-place themes. Shortcuts alone use contributes.bindings and zero permissions. Script-free packages must provide appearance or bindings and omit main entirely. Empty scripts fail. The self and entry:<id> shortcuts require main.js.
+
+Use ui.scene and main.js for native replacement pages. List each route explicitly in contributes.pages, including home. Players choose pages, shortcuts, native layout and appearance separately. appearance.pages styles existing controls. Unassigned pages use built-in defaults.
 
 [Glass workshop](https://lumina-launcher.github.io/Lumina-Launcher/api/tools/glass/?lang=en) exports a texture and scene layers or a complete .lumina.json with a locally compressed background. Keep its browser code outside extensions. Use ui.scene with PNG files in assets/. Changing the background or position requires a fresh texture.
+
+Read ctx.app.features for capabilities and ctx.has for grants. Check views.preview for desktop presets. A 900 × 560 window gives normal scenes 900 × 522 logical pixels. Themes and contributes.window set to custom use the full area. A custom scene requires a frame with one close control, at least one move area and an optional minimize button. Get tab IDs from ctx.navigation.items(). Call ctx.navigation.open(id) on a real action.
+
+Use ui.scene with wallpaper: true to keep the active wallpaper and its motion, leaving visible areas transparent. Set background as fallback. No appearance grant or wallpaper read access is needed.
+
+Declare public tools in contributes.entries in scripted packages. Tools can be opened by ID from the community manager or a custom button. An entry:<id> shortcut targets the same package. For a custom menu use ctx.navigation.entries() and observe navigation. Cross-package discovery or opening requires extensions.read. Call ctx.navigation.openEntry(extension,id) from an action. Only the host can supply an optional instanceId on an instance.menu entry with instances.read. Entry events grant no action privileges. See #layout/entries.
+
+Call lumina.mount at script top level for libraries that register listeners before event dispatch. Use lumina.use for lazy helpers. Type local APIs through LuminaLibraries and LuminaCommands in a root project.d.ts. See #library/mount.
+
+For per-instance controls see #launcher/target and authoring.scope. Resolve ctx.instances.at(id) on each render from a stable ID. Only scope.open(section) selects and navigates. scope.mods.reveal(name) reveals an exact filename.
+
+For local controls see #local. Use ctx.game.state() before playWorld, cancelStart or stop. Pass only current IDs from ctx.game.worlds(). Stage drag ordering in scene.collection and commit one ctx.instances.move(id,before) on a separate user click.
+
+For localMod and modVersions, use ui.scene, instances.read and content.read. Open with ctx.mods.open or ctx.mods.openVersions using an exact installed filename. Read ctx.mods.current() on the receiving page. Keep the .disabled suffix. Follow authoring.localMods in the index for pin, update and release grants. Use trashPage to recover the actual restore name. No forced overwrite or permanent deletion.
+
+See #system for settings.patch, Java runtimes, per-instance memory and built-in network diagnostics. Each privileged write needs a real action. Check only the writable keys in LuminaSettingsPatch and refresh status on settings.
+
+For installations see #downloads and authoring.downloads. Browse Minecraft and loader releases with ctx.versions. Query only providers returned by ctx.catalog.sources(). Keep source, projectId and fileId together. Use ctx.catalog.versions for file history. Use ctx.install.create, loader, content or modpack on a visible action. The host verifies and queues the job directly. Observe tasks for progress. A request result alone does not imply completion. For byte rates use ctx.tasks.summary() and handle null totals.
+
+Search with gameVersions or loaders, one array per group. Batch-check local Mod bindings with ctx.catalog.installed(items, instanceId). Verify exact files with ctx.catalog.status(). Use mods.page({ metadata: true }) for local titles and IDs.
+
+Use #packs and authoring.packs for import and export. Grant packs.import to build an import preview from ctx.packs.pick() or a catalog download. Grant packs.export and instances.read to edit an export checklist and request a system save. Observe packs for completion. No file paths or archive contents are exposed.
+
+For a custom resource page see #details and views.sheets. Declare contentDetail in contributes.pages with ui.scene and catalog.read. Enter through ctx.catalog.open. Use ctx.catalog.current, detail, file, changelog and status. Render catalog handles with scene.art and inert long text with scene.document. Never bind or navigate to the bare contentDetail route. Use ctx.navigation.back only if ctx.navigation.canGoBack().
+
+Per event, allow 12 async calls including at most 4 combined GET, POST and server status calls. Provider traffic also has independent rate limits in serviceLimits. Never request provider keys or raw download URLs.
+
+Use scene.box or scene.button with backdrop for dynamic host glass. Keep scene.account or scene.part identity for host menus and shortcuts, even in scene.popover. They emit no script actions. Use scene.zone for nonprivileged gestures and scene.collection for selection, reordering and animated shifts. Only an action event satisfies gesture: true.
+
+For a fixed header or footer around long mixed content see #layout/scroll (sceneScroll). Keep scene.scroll children together at local positions. Slint scrolls without JS by default. See #layout/settled for optional notify:true and scroll:<id> offsets. Scroll events grant no action privileges.
+Use scene.rail with portableRail for a relocated native instance list. Click opens the rail. Hover a row for its actions. With scenePopovers use scene.popover for a custom hover menu or inline expansion. See horizon’s actionsFor in main.js. A camera part opens the selected instance’s screenshots folder.
+
+Use appearance.motion with appearance.background for mesh and sprite layers. The Node helpers buildMotion, validateMotion and compileMotion are authoring tools. Ship a declarative graph. See #motion for the graph and #theme/sprites for the four-frame PNG.
+
+For a custom wardrobe see #layout/wardrobe. Add contributes.pages ["wardrobe"] and contributes.bindings.account.context "wardrobe". Right-click on scene.account has no default action. Players choose the shortcut and the page independently, or use Install and apply. Only ui.scene is required for the replacement. No account data or skin editing is granted.
+
+Renew ctx.observe on every active render. A coalesced change contains topic names only. Re-read affected data. Use ctx.content.page and ctx.mods.page for directories, check truncated and stop on next === null. Submit 1–64 exact names to ctx.mods.setEnabled in one real action. The launcher checks the entire group before changing files.
+
+Use #profiles for account slots and instance settings. Keep scene.account for a movable current-account menu. A custom switcher uses accounts.show and scene.accountSlot. Add accounts.select only for switching. Use ctx.instances.profile and a minimal LuminaInstancePatch for the selected instance. Observe requests and read ctx.requests.last. Status is accepted or failed. Check task progress or refreshed records for completion.
+
+Slice project detail blocks from the original UTF-16 body with body.slice(start,end). Render the full plain body if there are no blocks. See #details/sections.
+
+Lumina grants access when the package is installed. Only an update expanding the grant needs a new prompt. Preserve selected page, shortcut and appearance providers. A click runs an authorized action directly after host checks. Never trigger hidden actions or repeat them on change.
+
+For an unrecognized local mod see #local/identify. ctx.mods.identify sends one fingerprint to the selected service through the host on click. Add mods.identify with instances.read, content.read and catalog.read. Watch mods and requests, then read project from ctx.mods.detail.
 
 ## Contracts
 
 - [Context and host](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/lumina.d.ts)
+- [API 1 vocabulary and budgets](https://lumina-launcher.github.io/Lumina-Launcher/api/reference/contract.json)
+- [Wallpaper graph data](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/motion.d.ts)
+- [Node authoring helpers](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/motion.d.mts)
+- [Native themes](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/appearance.d.ts)
 - [Native scenes](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/scene.d.ts)
 - [Source manifest](https://lumina-launcher.github.io/Lumina-Launcher/api/sdk/manifest.schema.json)
 - [Self-hosted guest service](https://github.com/Lumina-Launcher/Lumina-Launcher/tree/main/api/examples/social-service)
 
-Default to Slint ui.page or ui.scene. Only use WebView2 on explicit author request. A library can combine capabilities within a project. It cannot grant new host permissions. Keep player confirmations and recovery controls. Never request account secrets or official API keys.
+Default to Slint ui.page or ui.scene. Only use WebView2 on explicit author request. A library can combine capabilities within a project. It cannot grant new host permissions. Require a real click for actions. Read #install/enable for install-time permissions. Never request account secrets or official API keys.

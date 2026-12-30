@@ -34,7 +34,7 @@ function session(options = {}) {
 
 for (const locale of ["zh-CN", "zh-TW", "en"]) {
   test(locale + " · stack choices, checkmarks, pending filter and export", async () => {
-    const render = session({ locale, width: 360, height: 640, theme: "dark" });
+    const render = session({ locale, width: 820, height: 702, theme: "dark" });
     assert.match((await render()).text, /204/);
     const first = await render("stack.0");
     assert.match(first.find("stack.0").text, /^16 /);

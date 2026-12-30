@@ -107,18 +107,17 @@ test("unconfigured native package never contacts or joins the placeholder hosts"
   assert.match(app.text(), /origins\[0\]/);
 });
 
-test("compact schedule shows long event details without contacting the server again", async () => {
+test("schedule details fit the smallest desktop window without contacting the server again", async () => {
   const long = "Collect supplies for the lighthouse — meet at the north end of the promenade.";
   const app = fixture("server", req => ok(req.method === "status" ? ping :
     { ...news, events: [{ title: long, time: "Sunday 12:00 UTC" }] }),
-    { window: { width: 360, height: 640, scale: 1 } });
+    { window: { width: 820, height: 442, scale: 1 } });
   await app.open();
-  await app.click("schedule");
   await app.click("agenda");
   assert.match(app.text(), /promenade/);
   assert.match(app.text(), /Sunday 12:00 UTC/);
   await app.click("back");
-  assert.ok(app.control("schedule"));
+  assert.ok(app.control("agenda"));
   assert.equal(app.calls.length, 2);
 });
 
@@ -268,7 +267,7 @@ test("large Unicode folders keep a bounded page and only reread the selected fol
 test("rescan compares names, sizes and enabled status across unfiltered folders", async () => {
   let mods = [file("Kept.jar"), file("Size.jar"), file("Status.jar"), file("Removed.jar")];
   const app = fixture("instance-kit", ({ kind }) => ok(kind === "mods" ? mods : content[kind]),
-    { ...selected, window: { width: 360, height: 640, scale: 1 } });
+    { ...selected, window: { width: 820, height: 702, scale: 1 } });
   await app.open();
   assert.equal(app.control("changes").enabled, false);
   await app.click("query", { query: "kept" });
